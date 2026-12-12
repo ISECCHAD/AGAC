@@ -74,7 +74,7 @@ export const PILLARS: Pillar[] = [
       c("Bibliothèque de publications avec métadonnées vérifiées", "Publications library with verified metadata", "live"),
       c("Recherche et filtres (type, thème, géographie, langue)", "Search and filters (type, theme, geography, language)", "live"),
       c("Collections thématiques et références croisées", "Thematic collections and cross-references", "planned"),
-      c("Exploration documentaire assistée par IA, avec citations", "AI-assisted document exploration with citations", "planned"),
+      c("Assistant documentaire IA, avec citations (membres connectés)", "AI document assistant with citations (signed-in members)", "preview"),
     ],
   },
   {
@@ -102,11 +102,11 @@ export const PILLARS: Pillar[] = [
       fr: "Appels à projets, bourses, programmes et assistance technique — un espace de découverte et de mise en relation, pas un fonds.",
       en: "Calls for projects, scholarships, programmes and technical assistance — a discovery and connection space, not a fund.",
     },
-    status: "planned", phase: "Phase 6",
+    status: "preview", phase: "Phase 6 → V2",
     users: { fr: "Innovateurs, porteurs de projets, institutions", en: "Innovators, project leads, institutions" },
     capabilities: [
-      c("Annuaire d'opportunités vérifiées", "Directory of verified opportunities", "planned"),
-      c("Appels à projets, prix et bourses", "Calls, awards and scholarships", "planned"),
+      c("Annuaire d'opportunités vérifiées (page officielle contrôlée)", "Directory of verified opportunities (official page checked)", "live"),
+      c("Appels à projets, prix et bourses, avec dates limites et favoris", "Calls, awards and scholarships, with deadlines and saved items", "live"),
       c("Vitrine de projets", "Project showcase", "planned"),
       c("Mise en relation institutionnelle", "Institutional matchmaking", "planned"),
     ],

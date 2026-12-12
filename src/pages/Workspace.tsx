@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, LogOut, MessagesSquare, Newspaper, Shield, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Users } from "lucide-react";
+import { innovationApi, type Opportunity } from "@/lib/innovation";
+import { DeadlineBadge } from "./Innovation";
 import { LANG_NAME, THEMES, labelOf } from "@/content/library";
 import { learningApi, pick, type Enrolment } from "@/lib/learning";
 import { contentApi } from "@/lib/content";
@@ -31,6 +33,8 @@ function WorkspaceInner() {
     { href: to("adminNews"), icon: Newspaper, label: fr ? "Actualités (CMS)" : "News (CMS)", show: auth.isStaff },
     { href: to("adminLibrary"), icon: BookOpen, label: fr ? "Bibliothèque (CMS)" : "Library (CMS)", show: auth.isStaff },
     { href: to("adminCourses"), icon: GraduationCap, label: fr ? "Formations (CMS)" : "Courses (CMS)", show: auth.isStaff },
+    { href: to("adminOpportunities"), icon: Lightbulb, label: fr ? "Opportunités (CMS)" : "Opportunities (CMS)", show: auth.isStaff },
+    { href: to("assistant"), icon: Sparkles, label: fr ? "Assistant documentaire" : "Document assistant", show: true },
     { href: to("adminCommunities"), icon: MessagesSquare, label: fr ? "Communautés (CMS)" : "Communities (CMS)", show: auth.isStaff },
     { href: to("connect"), icon: MessagesSquare, label: "AGAC Connect", show: !auth.isStaff },
     { href: to("adminUsers"), icon: Users, label: fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
@@ -62,6 +66,7 @@ function WorkspaceInner() {
               </ul>
             </div>
             <MyCourses />
+            <MySaved />
             <div>
               <h2 className="mb-4 text-h3">{fr ? "Mes modules" : "My modules"}</h2>
               <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">
@@ -225,6 +230,37 @@ function MyCourses() {
                 <li key={e.id} className="flex items-center justify-between gap-3 p-4 text-small">
                   <Link to={to("formation", e.courses.slug)} lang={t.lang} className="font-medium hover:text-canopy">{t.text}</Link>
                   <span className="tabular text-caption text-ink-secondary">{n}/{mods.length} {fr ? "modules terminés" : "modules done"}</span>
+                </li>
+              );
+            })}
+          </ul>}
+    </div>
+  );
+}
+
+function MySaved() {
+  const { to, lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const uid = auth.session?.user.id;
+  const [rows, setRows] = useState<Opportunity[] | "error" | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    innovationApi.saved(uid).then((r) => setRows(r.map((x) => x.opportunities).filter((o): o is Opportunity => !!o)), () => setRows("error"));
+  }, [uid]);
+  return (
+    <div>
+      <h2 className="mb-4 text-h3">{fr ? "Opportunités enregistrées" : "Saved opportunities"}</h2>
+      {rows === null ? <p className="text-small text-ink-secondary">{fr ? "Chargement…" : "Loading…"}</p>
+        : rows === "error" ? <p role="alert" className="text-small text-status-error">{fr ? "Impossible de charger vos opportunités." : "Could not load your opportunities."}</p>
+        : rows.length === 0 ? <p className="text-small text-ink-secondary">{fr ? "Aucune opportunité enregistrée. " : "No saved opportunities. "}<Link to={to("innovation")} className="link">{fr ? "Parcourir les opportunités" : "Browse opportunities"}</Link></p>
+        : <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">
+            {rows.map((o) => {
+              const t = pick(o, lang);
+              return (
+                <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-small">
+                  <Link to={to("innovation", o.slug)} lang={t.lang} className="font-medium hover:text-canopy">{t.text}</Link>
+                  <DeadlineBadge o={o} />
                 </li>
               );
             })}

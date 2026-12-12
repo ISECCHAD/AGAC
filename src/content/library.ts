@@ -63,3 +63,16 @@ export const COURSE_FORMAT: Record<CourseFormat, L> = {
   in_person: { fr: "En présentiel", en: "In person" },
   hybrid: { fr: "Hybride", en: "Hybrid" },
 };
+
+// ---------- Innovation & Opportunities ----------
+export type OpportunityKind = "call_for_projects" | "grant" | "scholarship" | "fellowship" | "training" | "award" | "technical_assistance" | "event";
+export const OPP_KIND: Record<OpportunityKind, L> = {
+  call_for_projects: { fr: "Appel à projets", en: "Call for projects" },
+  grant: { fr: "Subvention (organisme externe)", en: "Grant (external organisation)" },
+  scholarship: { fr: "Bourse d'études", en: "Scholarship" },
+  fellowship: { fr: "Programme de fellowship", en: "Fellowship" },
+  training: { fr: "Formation / renforcement de capacités", en: "Training / capacity building" },
+  award: { fr: "Prix / concours", en: "Award / competition" },
+  technical_assistance: { fr: "Assistance technique", en: "Technical assistance" },
+  event: { fr: "Événement", en: "Event" },
+};

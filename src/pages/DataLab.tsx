@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpenText, Search } from "lucide-react";
+import { ArrowRight, BookOpenText, Search, Sparkles } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { GEO, LANG_NAME, PUBLICATION_TYPE, THEMES, labelOf, type PublicationType } from "@/content/library";
 import { PILLARS } from "@/content/pillars";
@@ -34,6 +34,12 @@ export default function DataLab() {
         <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{p.phase}</Tag></div>
       </PageHeader>
       <Section className="!pt-10">
+        <Link to={to("assistant")} className="group mb-10 flex items-start gap-4 rounded-lg border border-canopy/30 bg-surface-elevated p-5 hover:shadow-lg">
+          <Sparkles aria-hidden className="mt-0.5 size-6 shrink-0 text-moss-ink" />
+          <span><span className="block text-h3">{fr ? "Assistant documentaire AGAC" : "AGAC document assistant"} <span className="ml-1 align-middle text-caption font-normal text-ink-secondary">({fr ? "aperçu" : "preview"})</span></span>
+            <span className="mt-1 block text-small text-ink-secondary">{fr ? "Posez une question : réponse fondée uniquement sur les contenus publiés de la plateforme, avec sources numérotées." : "Ask a question: answered only from the platform's published content, with numbered sources."}</span></span>
+          <ArrowRight aria-hidden className="ml-auto mt-1 size-5 shrink-0 text-ink-secondary group-hover:text-canopy" />
+        </Link>
         <h2 className="mb-6 text-h2">{fr ? "Bibliothèque de recherche" : "Research library"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={BookOpenText} title={fr ? "Bibliothèque non connectée" : "Library not connected"}>

@@ -60,6 +60,17 @@ const EDITOR_ID = '00000000-0000-4000-8000-000000000002';
 const MEMBERS = [{ community_id: 'k1', user_id: EDITOR_ID, role: 'member', joined_at: '2026-12-01T00:00:00Z' }];
 const POSTS = [{ id: 'q1', community_id: 'k1', author_id: EDITOR_ID, body: 'Bienvenue à toutes et à tous !', created_at: '2026-12-02T09:00:00Z', edited_at: null, hidden: false, hidden_reason: null }];
 const REPORTS = [];
+// ── Phase 6: opportunities, saved items, assistant
+const iso = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
+const OPP = (id, slug, fr, en, status, extra = {}) => ({ id, slug, kind: 'scholarship', title_fr: fr, title_en: en, summary_fr: 'Résumé ' + fr, summary_en: 'Summary ' + en,
+  eligibility_fr: 'Être âgé·e de **18 à 30 ans**.', eligibility_en: 'Be **18 to 30** years old.', organiser: 'Fondation Exemple', official_url: 'https://example.org/' + slug,
+  deadline: iso(40), rolling: false, geographies: ['TD', 'sahel'], themes: ['eau'], languages: ['fr'], source_checked_on: iso(-2), status, published_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01', ...extra });
+const OPPS = [
+  OPP('o1', 'bourse-hydrologie', 'Bourse hydrologie', 'Hydrology scholarship', 'published'),
+  OPP('o2', 'prix-clos', 'Prix clos', 'Closed award', 'published', { kind: 'award', deadline: iso(-10) }),
+  OPP('o3', 'appel-en-revue', 'Appel en revue', 'Call under review', 'pending_validation', { summary_en: null, source_checked_on: null }),
+];
+const SAVED = []; const ASKED = [];
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -210,6 +221,39 @@ async function mock(page, log) {
       const vis = REPORTS.filter((r) => r.reporter === me[1].id || canMod(cidOf(r.post_id)));
       if (method === 'GET') return rows(filt(vis, url).filter((r) => !r.resolved_at).map(({ reporter, ...r }) => r));
       if (method === 'PATCH') { const b2 = body(); filt(vis, url).filter((r) => canMod(cidOf(r.post_id))).forEach((r) => Object.assign(r, b2)); log.push('RESOLVE ' + url.search); return route.fulfill({ status: 204 }); }
+    }
+    // ── Phase 6
+    if (path === '/rest/v1/opportunities') {
+      const vis = isStaff ? OPPS : OPPS.filter((o) => o.status === 'published');
+      if (method === 'GET') return rows(filt(vis, url));
+      if (!isStaff) return denied();
+      if (method === 'POST') { const b2 = body(); const row = { ...OPP('o' + (OPPS.length + 1), '', '', '', 'draft'), summary_fr: null, summary_en: null, official_url: null, deadline: null, source_checked_on: null, themes: [], ...b2 }; OPPS.unshift(row); log.push('INSERT opportunities ' + JSON.stringify(b2)); return json(201, wantsObject ? { id: row.id } : [{ id: row.id }]); }
+      if (method === 'PATCH') { const b2 = body(); const target = filt(OPPS, url);
+        if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        target.forEach((o) => Object.assign(o, b2)); log.push('PATCH opportunities ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { if (!isAdmin) return denied(); filt(OPPS, url).forEach((o) => OPPS.splice(OPPS.indexOf(o), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/saved_opportunities') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const mine = SAVED.filter((x) => x.user_id === me[1].id);
+      if (method === 'GET') return rows(filt(mine, url).map((x) => ({ ...x, opportunities: OPPS.find((o) => o.id === x.opportunity_id && o.status === 'published') ?? null })));
+      if (method === 'POST') { const b2 = body(); if (!OPPS.some((o) => o.id === b2.opportunity_id && o.status === 'published')) return denied();
+        SAVED.push({ user_id: me[1].id, opportunity_id: b2.opportunity_id, created_at: '2026-12-12' }); log.push('SAVE ' + me[0] + ' ' + b2.opportunity_id); return route.fulfill({ status: 201 }); }
+      if (method === 'DELETE') { filt(mine, url).forEach((x) => SAVED.splice(SAVED.indexOf(x), 1)); log.push('UNSAVE ' + url.search); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/rpc/assistant_remaining') return me ? json(200, 17) : json(401, { message: 'JWT required' });
+    if (path === '/functions/v1/assistant') {
+      if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+      const cors = { 'access-control-allow-origin': '*' };
+      const fn = (status, b) => route.fulfill({ status, contentType: 'application/json', headers: cors, body: JSON.stringify(b) });
+      if (!me) return fn(401, { error: 'sign_in_required' });
+      const b2 = body(); ASKED.push({ who: me[0], ...b2, auth: auth.slice(0, 7) });
+      if (/quota/.test(b2.question)) return fn(429, { error: 'quota' });
+      if (/serveur/.test(b2.question)) return fn(503, { error: 'not_configured' });
+      if (/introuvable/.test(b2.question)) return fn(200, { status: 'no_sources', segments: [], sources: [], remaining: 16 });
+      return fn(200, { status: 'answered', remaining: 16,
+        segments: [{ text: 'La formation « Gouvernance climatique » compte deux modules', cites: [1] }, { text: ', et une bourse en hydrologie est ouverte', cites: [2] }, { text: '.', cites: [] }],
+        sources: [{ n: 1, kind: 'course', slug: 'gouvernance-climatique', title: 'Gouvernance climatique', lang: 'fr' }, { n: 2, kind: 'opportunity', slug: 'bourse-hydrologie', title: 'Bourse hydrologie', lang: 'fr' }] });
     }
     if (path === '/rest/v1/rpc/delete_my_account') {
       if (!me) return json(401, { message: 'Not signed in' });
@@ -622,6 +666,111 @@ async function mock(page, log) {
   await page.getByRole('button', { name: 'Fermer', exact: true }).last().click();
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (connect)');
+
+  // ── Phase 6: opportunities (signed out)
+  await page.goto(U + '/fr/innovation-opportunites');
+  ok(await wait(page.getByRole('link', { name: 'Bourse hydrologie' })), 'published, open opportunity listed');
+  ok(await wait(page.getByText('Pas de fonds, pas de levée de fonds')), 'no-fund notice shown');
+  ok(!(await page.getByText('Prix clos').count()), 'closed opportunity hidden by default');
+  ok(!(await page.getByText('Appel en revue').count()), 'opportunity under review not listed');
+  ok(!(await page.getByRole('button', { name: /Enregistrer/ }).count()), 'no save button for visitors');
+  await axeOk('opportunities list');
+  await page.getByLabel(/Afficher les opportunités clôturées/).check();
+  ok(await wait(page.getByRole('link', { name: 'Prix clos' })) && await wait(page.getByText(/Clôturé ·/)), 'closed opportunity shown on request, labelled in text');
+  await page.getByLabel(/Afficher les opportunités clôturées/).uncheck();
+  await page.getByLabel("Type d'opportunité").selectOption('scholarship');
+  ok(await wait(page.getByRole('link', { name: 'Bourse hydrologie' })), 'type filter keeps matching opportunity');
+  await page.getByRole('link', { name: 'Bourse hydrologie' }).click();
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Bourse hydrologie' })), 'opportunity page renders');
+  ok((await page.getByRole('link', { name: /Candidater sur le site officiel/ }).getAttribute('href')) === 'https://example.org/bourse-hydrologie', 'official page link (https) shown');
+  ok(await wait(page.getByText(/Vérifié le/)), 'source check date shown');
+  ok((await page.locator('article strong, main strong', { hasText: '18 à 30 ans' }).count()) >= 1, 'eligibility rendered from safe markdown');
+  await axeOk('opportunity page');
+  await page.goto(U + '/fr/innovation-opportunites/prix-clos');
+  ok(await wait(page.getByText(/Clôturé ·/)) && !(await page.getByRole('link', { name: /Candidater sur le site officiel/ }).count()), 'closed opportunity: no apply button');
+  await page.goto(U + '/fr/innovation-opportunites/appel-en-revue');
+  ok(await wait(page.getByText('Opportunité introuvable')), 'unpublished opportunity URL → not found');
+  await page.goto(U + '/en/innovation-opportunities/bourse-hydrologie');
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Hydrology scholarship' })), 'opportunity page in English');
+  await page.goto(U + '/fr');
+  await page.getByRole('button', { name: /Rechercher/ }).first().click();
+  await page.getByRole('combobox', { name: 'Rechercher' }).fill('hydrologie');
+  ok(await wait(page.getByRole('option', { name: /Bourse hydrologie.*Opportunité/ })), 'search finds published opportunity');
+  await page.getByRole('combobox', { name: 'Rechercher' }).fill('appel en revue');
+  ok(await wait(page.getByText('Aucun résultat publié pour cette recherche.')), 'search never returns opportunities under review');
+  await page.keyboard.press('Escape');
+  await page.goto(U + '/fr/assistant');
+  ok(await wait(page.getByText('Connexion requise')), 'assistant asks visitors to sign in');
+  ok(!ASKED.length, 'no assistant call made for visitors');
+  await axeOk('assistant signed out');
+
+  // ── Phase 6: learner saves an opportunity and uses the assistant
+  await page.goto(U + '/fr/connexion?next=/fr/innovation-opportunites');
+  await page.getByLabel('Adresse e-mail').fill('learner@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-3');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/innovation-opportunites');
+  await page.getByRole('button', { name: /Enregistrer : Bourse hydrologie/ }).click();
+  ok(await wait(page.getByRole('button', { name: /Enregistrée : Bourse hydrologie/ })), 'learner saves an opportunity (aria-pressed state)');
+  ok(log.some((l) => l === 'SAVE learner@agac.test o1'), 'save written for the signed-in user');
+  await page.goto(U + '/fr/espace');
+  ok(await wait(page.getByRole('heading', { name: 'Opportunités enregistrées' })) && await wait(page.getByRole('link', { name: 'Bourse hydrologie' })), 'workspace lists saved opportunities');
+  await page.goto(U + '/fr/assistant');
+  ok(await wait(page.getByText('17 question(s) restante(s) sur 24 h')), 'remaining quota shown');
+  await page.getByRole('button', { name: 'Poser la question' }).click();
+  ok(await wait(page.getByText("Posez une question d'au moins 3 caractères.")), 'empty question rejected client-side');
+  await page.getByLabel('Votre question').fill('Quelles formations et bourses sur l\'eau ?');
+  await page.getByRole('button', { name: 'Poser la question' }).click();
+  ok(await wait(page.getByRole('heading', { name: 'Réponse' })), 'answer displayed');
+  ok(ASKED.length === 1 && ASKED[0].lang === 'fr' && ASKED[0].auth === 'Bearer ' && /eau/.test(ASKED[0].question), 'function called with the user session token, question and language');
+  ok(await wait(page.getByRole('link', { name: 'Source 1' })) && (await page.getByRole('link', { name: 'Source 2' }).getAttribute('href')) === '#source-2', 'inline citations link to the source list');
+  ok((await page.getByRole('link', { name: 'Gouvernance climatique' }).last().getAttribute('href')) === '/fr/formation/gouvernance-climatique', 'cited course links to its platform page');
+  ok((await page.getByRole('link', { name: 'Bourse hydrologie' }).last().getAttribute('href')) === '/fr/innovation-opportunites/bourse-hydrologie', 'cited opportunity links to its platform page');
+  ok(await wait(page.getByText('16 question(s) restante(s) sur 24 h')), 'remaining quota updated from the reply');
+  await axeOk('assistant answer');
+  await page.getByLabel('Votre question').fill('Sujet introuvable');
+  await page.getByRole('button', { name: 'Poser la question' }).click();
+  ok(await wait(page.getByText('Aucun contenu publié ne répond à cette question')), 'no-source reply says so honestly');
+  await page.getByLabel('Votre question').fill('Question serveur');
+  await page.getByRole('button', { name: 'Poser la question' }).click();
+  ok(await wait(page.getByText("L'assistant n'est pas encore activé sur ce serveur.")), 'unconfigured server explained');
+  await page.getByLabel('Votre question').fill('Question quota');
+  await page.getByRole('button', { name: 'Poser la question' }).click();
+  ok(await wait(page.getByText(/limite de questions pour les dernières 24 heures/)), 'daily limit explained');
+  ok(await page.getByRole('button', { name: 'Poser la question' }).isDisabled(), 'ask button disabled once the limit is reached');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'learner signed out (phase 6)');
+
+  // ── Phase 6: editor and admin manage opportunities
+  await page.goto(U + '/fr/connexion?next=/fr/admin/opportunites');
+  await page.getByLabel('Adresse e-mail').fill('editor@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-2');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/admin/opportunites');
+  ok(await wait(page.getByRole('row', { name: /Appel en revue/ }).getByText(/Manque : .*résumés FR et EN.*date de vérification/)), 'CMS lists missing summary and source check');
+  await axeOk('opportunities CMS');
+  await page.getByRole('button', { name: 'Nouvelle opportunité' }).click();
+  await page.getByLabel('Titre (FR)').fill('Appel innovation eau');
+  await page.getByLabel('Page officielle (https)').fill('http://insecure.example');
+  await page.getByRole('button', { name: "Enregistrer l'opportunité" }).click();
+  ok(await wait(page.getByRole('dialog').getByText('La page officielle doit commencer par https://')), 'official page must be https');
+  await page.getByLabel('Page officielle (https)').fill('https://example.org/appel');
+  await page.getByRole('button', { name: "Vérifiée aujourd'hui" }).click();
+  await axeOk('opportunity editor drawer');
+  await page.getByRole('button', { name: "Enregistrer l'opportunité" }).click();
+  ok(await wait(page.getByText('Opportunité enregistrée.')), 'opportunity saved');
+  ok(log.some((l) => l.startsWith('INSERT opportunities') && l.includes('"slug":"appel-innovation-eau"') && l.includes('"status":"draft"') && l.includes('"source_checked_on":"20')), 'inserted as draft with slug and check date');
+  ok(!(await page.getByRole('button', { name: /Valider & publier/ }).count()), 'editor has no publish button');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'editor signed out (phase 6)');
+  await page.goto(U + '/fr/connexion?next=/fr/admin/opportunites');
+  await page.getByLabel('Adresse e-mail').fill('admin@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-1');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/admin/opportunites');
+  ok(await page.getByRole('row', { name: /Appel en revue/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'admin publish disabled while incomplete');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (phase 6)');
 
   // ── Phase 4: learner deletes own account (English UI)
   await page.goto(U + '/en/sign-in');

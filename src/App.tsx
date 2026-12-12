@@ -9,7 +9,10 @@ import { AuthProvider } from "@/lib/auth";
 // Secondary pages are code-split to keep the first load light on mobile networks.
 const About = lazy(() => import("@/pages/About"));
 const Intelligence = lazy(() => import("@/pages/Intelligence"));
-const ModulePage = lazy(() => import("@/pages/ModulePage"));
+const Innovation = lazy(() => import("@/pages/Innovation"));
+const Opportunity = lazy(() => import("@/pages/Opportunity"));
+const AdminOpportunities = lazy(() => import("@/pages/AdminOpportunities"));
+const Assistant = lazy(() => import("@/pages/Assistant"));
 const Partners = lazy(() => import("@/pages/Partners"));
 const PartnerProfile = lazy(() => import("@/pages/PartnerProfile"));
 const Archive = lazy(() => import("@/pages/Archive"));
@@ -57,7 +60,9 @@ export default function App() {
             {both("datalab", <Publication />, "/:slug")}
             {both("connect", <Connect />)}
             {both("connect", <Community />, "/:slug")}
-            {both("innovation", <ModulePage pillar="innovation" />)}
+            {both("innovation", <Innovation />)}
+            {both("innovation", <Opportunity />, "/:slug")}
+            {both("assistant", <Assistant />)}
             {both("partners", <Partners />)}
             {both("partners", <PartnerProfile />, "/:slug")}
             {both("archive", <Archive />)}
@@ -73,6 +78,7 @@ export default function App() {
             {both("adminLibrary", <AdminLibrary />)}
             {both("adminCourses", <AdminCourses />)}
             {both("adminCommunities", <AdminCommunities />)}
+            {both("adminOpportunities", <AdminOpportunities />)}
             {both("explore", <Explore />)}
             {both("design", <DesignSystem />)}
             {both("admin", <AdminPartners />)}

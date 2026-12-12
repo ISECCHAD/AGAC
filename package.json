@@ -14,7 +14,8 @@
     "test:e2e": "node tests/e2e-local.cjs",
     "test:e2e:supabase": "node tests/e2e-supabase-mocked.cjs",
     "test:a11y": "node tests/a11y.cjs",
-    "build:supabase-mock": "VITE_SUPABASE_URL=http://mock.supabase.test VITE_SUPABASE_ANON_KEY=anon-test-key vite build --outDir dist-mock"
+    "build:supabase-mock": "VITE_SUPABASE_URL=http://mock.supabase.test VITE_SUPABASE_ANON_KEY=anon-test-key vite build --outDir dist-mock",
+    "test:assistant": "tsc -p supabase/functions/tsconfig.check.json && node scripts/test-assistant.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -26,6 +27,7 @@
     "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
     "@electric-sql/pglite": "^0.6.3",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
