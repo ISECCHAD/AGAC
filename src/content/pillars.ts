@@ -1,0 +1,122 @@
+import type { L } from "@/i18n/locale";
+import type { RouteKey } from "@/i18n/routes";
+import type { FeatureStatus } from "./ui";
+
+export type Capability = { label: L; status: FeatureStatus };
+export type Pillar = {
+  id: "intelligence" | "formation" | "datalab" | "connect" | "innovation";
+  route: RouteKey;
+  index: string;
+  name: L;
+  tagline: L;
+  summary: L;
+  /** Overall module status today */
+  status: FeatureStatus;
+  phase: string;
+  users: L;
+  capabilities: Capability[];
+  /** Data-viz tone used for the pillar glyph */
+  tone: "vegetation" | "water" | "climate" | "forest" | "canopy";
+};
+
+const c = (fr: string, en: string, status: FeatureStatus): Capability => ({ label: { fr, en }, status });
+
+export const PILLARS: Pillar[] = [
+  {
+    id: "intelligence", route: "intelligence", index: "01", tone: "water",
+    name: { fr: "AGAC Intelligence", en: "AGAC Intelligence" },
+    tagline: { fr: "Intelligence climatique et territoriale", en: "Climate & territorial intelligence" },
+    summary: {
+      fr: "Comprendre les réalités climatiques, les pressions environnementales et les dynamiques territoriales — en commençant par le Tchad.",
+      en: "Understand climate realities, environmental pressures and territorial dynamics — starting with Chad.",
+    },
+    status: "preview", phase: "MVP → V2",
+    users: { fr: "Analystes, chercheurs, décideurs publics", en: "Analysts, researchers, public decision-makers" },
+    capabilities: [
+      c("Catalogue d'indicateurs avec métadonnées complètes", "Indicator catalogue with full metadata", "live"),
+      c("Inspection des sources et méthodologies", "Source and methodology inspection", "live"),
+      c("Tableaux de bord et séries temporelles", "Dashboards and time series", "inDevelopment"),
+      c("Cartes interactives (MapLibre)", "Interactive maps (MapLibre)", "planned"),
+      c("Comparaisons géographiques et export", "Geographic comparison and export", "planned"),
+    ],
+  },
+  {
+    id: "formation", route: "formation", index: "02", tone: "vegetation",
+    name: { fr: "AGAC Formation", en: "AGAC Learning" },
+    tagline: { fr: "Éducation climatique et renforcement des capacités", en: "Climate education & capacity development" },
+    summary: {
+      fr: "Parcours d'apprentissage, cohortes et ressources conçus pour le mobile et les connexions à faible débit.",
+      en: "Learning pathways, cohorts and resources designed for mobile and low-bandwidth connections.",
+    },
+    status: "planned", phase: "Phase 4",
+    users: { fr: "Jeunes leaders, apprenants, formateurs", en: "Young leaders, learners, trainers" },
+    capabilities: [
+      c("Catalogue de cours", "Course catalogue", "planned"),
+      c("Parcours, quiz et suivi de progression", "Pathways, quizzes and progress tracking", "planned"),
+      c("Gestion des cohortes", "Cohort management", "planned"),
+      c("Ressources téléchargeables hors ligne", "Offline-ready downloadable resources", "planned"),
+      c("Certificats délivrés sur achèvement vérifié", "Certificates issued on verified completion", "planned"),
+    ],
+  },
+  {
+    id: "datalab", route: "datalab", index: "03", tone: "canopy",
+    name: { fr: "AGAC Data Lab", en: "AGAC Data Lab" },
+    tagline: { fr: "Recherche, connaissances et politiques publiques", en: "Research, knowledge & policy intelligence" },
+    summary: {
+      fr: "Bibliothèque de recherche, notes de politique et analyses de gouvernance climatique, chaque document étant sourcé et daté.",
+      en: "A research library, policy briefs and climate governance analysis — every document sourced and dated.",
+    },
+    status: "planned", phase: "Phase 4",
+    users: { fr: "Chercheurs, analystes, décideurs", en: "Researchers, analysts, decision-makers" },
+    capabilities: [
+      c("Bibliothèque de publications", "Publications library", "planned"),
+      c("Notes de politique et notes stratégiques", "Policy briefs and strategic notes", "planned"),
+      c("Recherche avancée et collections thématiques", "Advanced search and thematic collections", "planned"),
+      c("Exploration documentaire assistée par IA, avec citations", "AI-assisted document exploration with citations", "planned"),
+    ],
+  },
+  {
+    id: "connect", route: "connect", index: "04", tone: "forest",
+    name: { fr: "AGAC Connect", en: "AGAC Connect" },
+    tagline: { fr: "Réseau panafricain de leadership climatique", en: "Pan-African climate leadership network" },
+    summary: {
+      fr: "Profils professionnels, annuaire d'experts, alumni et communautés thématiques — avec un contrôle total de la confidentialité.",
+      en: "Professional profiles, an expert directory, alumni and thematic communities — with full privacy control.",
+    },
+    status: "planned", phase: "Phase 5",
+    users: { fr: "Jeunes leaders, experts, alumni, mentors", en: "Young leaders, experts, alumni, mentors" },
+    capabilities: [
+      c("Profils et annuaire d'experts", "Profiles and expert directory", "planned"),
+      c("Réseau des alumni AGAC", "AGAC alumni network", "planned"),
+      c("Communautés et groupes de travail", "Communities and working groups", "planned"),
+      c("Mentorat et messagerie avec consentement", "Mentorship and consent-based messaging", "planned"),
+    ],
+  },
+  {
+    id: "innovation", route: "innovation", index: "05", tone: "climate",
+    name: { fr: "Innovation & Opportunités", en: "Innovation & Opportunities" },
+    tagline: { fr: "Découverte d'opportunités et mise en relation", en: "Opportunity discovery & connection" },
+    summary: {
+      fr: "Appels à projets, bourses, programmes et assistance technique — un espace de découverte et de mise en relation, pas un fonds.",
+      en: "Calls for projects, scholarships, programmes and technical assistance — a discovery and connection space, not a fund.",
+    },
+    status: "planned", phase: "Phase 6",
+    users: { fr: "Innovateurs, porteurs de projets, institutions", en: "Innovators, project leads, institutions" },
+    capabilities: [
+      c("Annuaire d'opportunités vérifiées", "Directory of verified opportunities", "planned"),
+      c("Appels à projets, prix et bourses", "Calls, awards and scholarships", "planned"),
+      c("Vitrine de projets", "Project showcase", "planned"),
+      c("Mise en relation institutionnelle", "Institutional matchmaking", "planned"),
+    ],
+  },
+];
+
+export const CHAIN: L[] = [
+  { fr: "Données", en: "Evidence" },
+  { fr: "Connaissances", en: "Knowledge" },
+  { fr: "Compétences", en: "Skills" },
+  { fr: "Leadership", en: "Leadership" },
+  { fr: "Collaboration", en: "Collaboration" },
+  { fr: "Solutions", en: "Solutions" },
+  { fr: "Impact", en: "Impact" },
+];
