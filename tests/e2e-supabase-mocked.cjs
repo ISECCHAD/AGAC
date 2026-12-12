@@ -47,6 +47,19 @@ const COURSES = [
 ];
 const MODULES = [MOD('m1', 'c1', 1, 'Introduction', 'Introduction'), MOD('m2', 'c1', 2, 'Les acteurs', 'The actors')];
 const ENROL = []; const PROGRESS = [];
+// ── Phase 5: Connect (directory view, communities, posts, reports)
+const DIR = [
+  { id: 'd1', display_name: 'Amina Experte', headline: 'Juriste en droit de l\'environnement', organisation: 'Institut Z', country_code: 'TD', bio: 'Dix ans de plaidoyer climatique.', expertise: ['gouvernance'], languages: ['fr', 'ar'], verified_expert: true, public_roles: ['expert'], visibility: 'public' },
+  { id: 'd2', display_name: 'Moussa Membre', headline: 'Étudiant', organisation: null, country_code: 'NE', bio: null, expertise: ['eau'], languages: ['fr'], verified_expert: false, public_roles: [], visibility: 'members' },
+];
+const COMMS = [
+  { id: 'k1', slug: 'gouvernance-locale', name_fr: 'Gouvernance locale', name_en: 'Local governance', description_fr: 'Échanges sur la gouvernance climatique locale.', description_en: 'Discussions on local climate governance.', theme: 'gouvernance', status: 'published', updated_at: '2026-12-01' },
+  { id: 'k2', slug: 'communaute-brouillon', name_fr: 'Communauté brouillon', name_en: 'Draft community', description_fr: 'En préparation.', description_en: null, theme: null, status: 'pending_validation', updated_at: '2026-12-01' },
+];
+const EDITOR_ID = '00000000-0000-4000-8000-000000000002';
+const MEMBERS = [{ community_id: 'k1', user_id: EDITOR_ID, role: 'member', joined_at: '2026-12-01T00:00:00Z' }];
+const POSTS = [{ id: 'q1', community_id: 'k1', author_id: EDITOR_ID, body: 'Bienvenue à toutes et à tous !', created_at: '2026-12-02T09:00:00Z', edited_at: null, hidden: false, hidden_reason: null }];
+const REPORTS = [];
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -141,6 +154,63 @@ async function mock(page, log) {
         PROGRESS.push({ user_id: me[1].id, module_id: m.id }); return route.fulfill({ status: 201 }); }
       if (method === 'DELETE') { filt(mine, url).forEach((p) => PROGRESS.splice(PROGRESS.indexOf(p), 1)); return route.fulfill({ status: 204 }); }
     }
+    // ── Phase 5: Connect
+    const isMember = (cid) => me && MEMBERS.some((m) => m.community_id === cid && m.user_id === me[1].id);
+    const canMod = (cid) => isAdmin || (me && MEMBERS.some((m) => m.community_id === cid && m.user_id === me[1].id && m.role === 'moderator'));
+    const body = () => JSON.parse(req.postData() || '{}');
+    const denied = () => json(403, { code: '42501', message: 'new row violates row-level security policy' });
+    if (path === '/rest/v1/directory') return rows(DIR.filter((d) => d.visibility === 'public' || me).map(({ visibility, ...d }) => d));
+    if (path === '/rest/v1/community_overview') return rows(filt(COMMS.filter((c) => c.status === 'published'), url).map(({ status, updated_at, ...c }) => ({ ...c, member_count: MEMBERS.filter((m) => m.community_id === c.id).length })));
+    if (path === '/rest/v1/communities') {
+      if (method === 'GET') return rows(filt(isStaff ? COMMS : COMMS.filter((c) => c.status === 'published'), url));
+      if (!isStaff) return denied();
+      if (method === 'POST') { const b2 = body(); COMMS.unshift({ id: 'k' + (COMMS.length + 1), updated_at: '2026-12-12', theme: null, ...b2 }); log.push('INSERT communities ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const b2 = body(); const target = filt(COMMS, url);
+        if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        if (b2.status === 'published' && target.some((c) => !c.description_fr || !c.description_en)) return json(400, { code: 'P0001', message: 'Cannot publish: French and English descriptions are required' });
+        target.forEach((c) => Object.assign(c, b2)); log.push('PATCH communities ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { if (!isAdmin) return denied(); filt(COMMS, url).forEach((c) => COMMS.splice(COMMS.indexOf(c), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/community_members') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const visible = MEMBERS.filter((m) => m.user_id === me[1].id || canMod(m.community_id));
+      if (method === 'GET') return rows(filt(visible, url));
+      if (method === 'POST') { const b2 = body(); const c = COMMS.find((x) => x.id === b2.community_id);
+        if (!c || c.status !== 'published' || (b2.role && b2.role !== 'member')) return denied();
+        MEMBERS.push({ community_id: c.id, user_id: me[1].id, role: 'member', joined_at: '2026-12-12T00:00:00Z' }); log.push('JOIN ' + me[0] + ' ' + c.id); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { if (!isAdmin) return denied(); const b2 = body(); filt(MEMBERS, url).forEach((m) => Object.assign(m, b2)); log.push('ROLE ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { filt(visible, url).filter((m) => m.user_id === me[1].id || canMod(m.community_id)).forEach((m) => MEMBERS.splice(MEMBERS.indexOf(m), 1)); log.push('LEAVE ' + url.search); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/community_feed') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const vis = POSTS.filter((p) => (isMember(p.community_id) && (!p.hidden || p.author_id === me[1].id)) || canMod(p.community_id))
+        .map((p) => ({ ...p, author_name: byId(p.author_id)?.[1].name ?? null, hidden_reason: canMod(p.community_id) || p.author_id === me[1].id ? p.hidden_reason : null }));
+      return rows(filt(vis, url).sort((a, b) => b.created_at.localeCompare(a.created_at)));
+    }
+    if (path === '/rest/v1/community_posts') {
+      if (!me) return json(401, { message: 'JWT required' });
+      if (method === 'POST') { const b2 = body(); if (!isMember(b2.community_id)) return denied();
+        POSTS.push({ id: 'q' + (POSTS.length + 1), author_id: me[1].id, created_at: '2026-12-12T1' + POSTS.length + ':00:00Z', edited_at: null, hidden: false, hidden_reason: null, ...b2 }); log.push('POST ' + me[0]); return route.fulfill({ status: 201 }); }
+      const target = filt(POSTS, url);
+      if (method === 'PATCH') { const b2 = body();
+        for (const p of target) {
+          if ('body' in b2 && p.author_id !== me[1].id) return json(400, { code: 'P0001', message: 'Only the author can edit a post' });
+          if ('hidden' in b2 && !canMod(p.community_id)) return json(400, { code: 'P0001', message: 'Only moderators can hide or restore a post' });
+          Object.assign(p, b2, 'body' in b2 ? { edited_at: '2026-12-12T12:00:00Z' } : {});
+        }
+        log.push('PATCH post ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { target.filter((p) => p.author_id === me[1].id || isAdmin).forEach((p) => POSTS.splice(POSTS.indexOf(p), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/post_reports') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const cidOf = (pid) => POSTS.find((p) => p.id === pid)?.community_id;
+      if (method === 'POST') { const b2 = body(); if (!isMember(cidOf(b2.post_id))) return denied();
+        if (REPORTS.some((r) => r.post_id === b2.post_id && r.reporter === me[1].id)) return json(409, { code: '23505', message: 'duplicate key value violates unique constraint' });
+        REPORTS.push({ id: 'r' + REPORTS.length, reporter: me[1].id, created_at: '2026-12-12', resolved_at: null, ...b2 }); log.push('REPORT ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      const vis = REPORTS.filter((r) => r.reporter === me[1].id || canMod(cidOf(r.post_id)));
+      if (method === 'GET') return rows(filt(vis, url).filter((r) => !r.resolved_at).map(({ reporter, ...r }) => r));
+      if (method === 'PATCH') { const b2 = body(); filt(vis, url).filter((r) => canMod(cidOf(r.post_id))).forEach((r) => Object.assign(r, b2)); log.push('RESOLVE ' + url.search); return route.fulfill({ status: 204 }); }
+    }
     if (path === '/rest/v1/rpc/delete_my_account') {
       if (!me) return json(401, { message: 'Not signed in' });
       RPC.push(me[0]);
@@ -202,9 +272,12 @@ async function mock(page, log) {
   ok(!(await page.getByText('Gestion des partenaires').count()), 'learner has no admin shortcut');
   await page.getByLabel('Pays (code ISO, facultatif)').fill('td');
   await page.getByLabel('Apparaître dans l\'annuaire des membres d\'AGAC Connect.').check();
+  await page.getByLabel('Titre professionnel (facultatif)').fill('Analyste climat');
+  await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).click();
+  ok((await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).getAttribute('aria-pressed')) === 'true', 'expertise chip toggles (aria-pressed)');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   ok(await wait(page.getByText('Profil enregistré.')), 'profile saves');
-  ok(log.some((l) => l.startsWith('PROFILE') && l.includes('"country_code":"TD"') && l.includes('"consent_directory":true')), 'profile PATCH carries normalised values');
+  ok(log.some((l) => l.startsWith('PROFILE') && l.includes('"country_code":"TD"') && l.includes('"consent_directory":true') && l.includes('"expertise":["gouvernance"]') && l.includes('"headline":"Analyste climat"')), 'profile PATCH carries normalised values and directory fields');
   await page.getByLabel('Pays (code ISO, facultatif)').fill('T1');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   ok(await wait(page.getByText('Code pays : deux lettres (ex. TD).')), 'invalid country code rejected client-side');
@@ -439,6 +512,116 @@ async function mock(page, log) {
   ok(PROGRESS.length === 0, 'unenrolling cleared progress');
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'learner signed out');
+
+  // ── Phase 5: AGAC Connect — directory and communities (signed out)
+  await page.goto(U + '/fr/connect');
+  ok(await wait(page.getByRole('heading', { name: 'Amina Experte' })), 'directory lists a public, consenting profile');
+  ok(!(await page.getByText('Moussa Membre').count()), 'members-only profile hidden from visitors');
+  ok(await wait(page.getByText('Expert·e vérifié·e').first()), 'verified badge shown with label');
+  ok(await wait(page.getByRole('link', { name: 'Gouvernance locale' })), 'published community listed');
+  ok(!(await page.getByText('Communauté brouillon').count()), 'draft community not listed');
+  ok(!log.some((l) => /GET \/rest\/v1\/profiles\?/.test(l) && !l.includes('id=eq.')), 'directory never reads the profiles table');
+  await axeOk('connect directory');
+  await page.getByPlaceholder('Nom, fonction, organisation…').fill('zzz');
+  ok(await wait(page.getByText('Aucun profil ne correspond')), 'directory search filters');
+  await page.getByPlaceholder('Nom, fonction, organisation…').fill('');
+  await page.getByRole('link', { name: 'Gouvernance locale' }).click();
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Gouvernance locale' })), 'community page renders');
+  ok(await wait(page.getByText('Discussions réservées aux membres')), 'feed hidden from visitors');
+  ok(!(await page.getByText('Bienvenue à toutes').count()), 'no post content for visitors');
+  ok(await wait(page.getByRole('link', { name: 'Se connecter pour rejoindre' })), 'visitor invited to sign in to join');
+  await axeOk('community page signed out');
+  await page.goto(U + '/fr/connect/communaute-brouillon');
+  ok(await wait(page.getByText('Communauté introuvable')), 'draft community URL → not found');
+  await page.getByRole('button', { name: /Rechercher/ }).first().click();
+  const sc = page.getByRole('combobox', { name: 'Rechercher' });
+  await sc.fill('gouvernance locale');
+  ok(await wait(page.getByRole('option', { name: /Gouvernance locale.*Communauté/ })), 'search finds published community');
+  await sc.fill('amina');
+  ok(await wait(page.getByRole('option', { name: /Amina Experte.*Membre/ })), 'search finds public directory entry');
+  await sc.fill('moussa');
+  ok(await wait(page.getByText('Aucun résultat publié pour cette recherche.')), 'search never returns members-only profiles to visitors');
+  await sc.fill('brouillon communauté');
+  ok(await wait(page.getByText('Aucun résultat publié pour cette recherche.')), 'search never returns draft communities');
+  await page.keyboard.press('Escape');
+
+  // ── Phase 5: learner joins, posts, edits, reports
+  await page.goto(U + '/fr/connexion?next=/fr/connect/gouvernance-locale');
+  await page.getByLabel('Adresse e-mail').fill('learner@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-3');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/connect/gouvernance-locale');
+  await page.getByRole('button', { name: 'Rejoindre' }).click();
+  ok(await wait(page.getByText('Bienvenue dans la communauté !')), 'learner joins');
+  ok(log.some((l) => l === 'JOIN learner@agac.test k1'), 'membership written for the signed-in user');
+  ok(await wait(page.getByText('Bienvenue à toutes et à tous !')), 'member reads the feed');
+  await page.getByRole('button', { name: 'Publier' }).click();
+  ok(await wait(page.getByText('Le message est vide.')), 'empty post rejected client-side');
+  await page.getByLabel('Nouveau message').last().fill('Qui travaille sur les plans locaux ?');
+  await page.getByRole('button', { name: 'Publier' }).click();
+  ok(await wait(page.getByText('Qui travaille sur les plans locaux ?')), 'post published and shown');
+  const myPost = page.getByRole('listitem').filter({ hasText: 'Qui travaille sur les plans locaux ?' });
+  await myPost.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByLabel('Modifier le message').fill('Qui travaille sur les plans climat locaux ?');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText('Qui travaille sur les plans climat locaux ?')), 'author edits own post');
+  ok(await wait(page.getByText('· modifié')), 'edited post marked');
+  const other = page.getByRole('listitem').filter({ hasText: 'Bienvenue à toutes' });
+  ok(!(await other.getByRole('button', { name: 'Modifier' }).count()), 'no edit on others\' posts');
+  ok(!(await page.getByRole('button', { name: 'Masquer' }).count()), 'members have no moderation tools');
+  await other.getByRole('button', { name: 'Signaler' }).click();
+  await page.getByLabel('Motif du signalement').fill('Hors sujet');
+  await page.getByRole('button', { name: 'Envoyer le signalement' }).click();
+  ok(await wait(page.getByText('Signalement envoyé aux modérateur·rice·s.')), 'report sent');
+  ok(log.some((l) => l.startsWith('REPORT') && l.includes('"post_id":"q1"')), 'report written');
+  await axeOk('community page member');
+  await page.goto(U + '/fr/connect');
+  ok(await wait(page.getByRole('heading', { name: 'Moussa Membre' })), 'members-only profile visible once signed in');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'learner signed out (connect)');
+  await page.goto(U + '/fr/connect');
+  ok(await wait(page.getByRole('heading', { name: 'Amina Experte' })) && !(await page.getByText('Moussa Membre').count()), 'members-only profile hidden again after sign-out');
+
+  // ── Phase 5: admin moderates and manages communities
+  await page.goto(U + '/fr/connexion?next=/fr/connect/gouvernance-locale');
+  await page.getByLabel('Adresse e-mail').fill('admin@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-1');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/connect/gouvernance-locale');
+  ok(await wait(page.getByText('1 signalement(s)')), 'moderator sees open report');
+  await page.getByRole('button', { name: 'Marquer comme traités' }).click();
+  ok(await wait(page.getByText('Signalements traités.')), 'reports resolved');
+  const lp = page.getByRole('listitem').filter({ hasText: 'plans climat locaux' });
+  await lp.getByRole('button', { name: 'Masquer' }).click();
+  await page.getByLabel('Motif du masquage (visible par l\'auteur·e)').fill('Doublon');
+  await page.getByRole('button', { name: 'Masquer le message' }).click();
+  ok(await wait(page.getByText('Masqué par la modération — Doublon')), 'moderator hides a post with a reason');
+  ok(await wait(page.getByRole('button', { name: 'Rétablir' })), 'hidden post can be restored');
+  await axeOk('community page moderator');
+  await page.goto(U + '/fr/espace');
+  ok(await wait(page.getByRole('link', { name: /Communautés \(CMS\)/ })), 'staff sees communities CMS shortcut');
+  await page.goto(U + '/fr/admin/communautes');
+  ok(await wait(page.getByRole('row', { name: /Communauté brouillon/ }).getByText(/Manque/)), 'community CMS flags missing EN description');
+  ok(await page.getByRole('row', { name: /Communauté brouillon/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'publish disabled while incomplete');
+  await axeOk('communities CMS');
+  await page.getByRole('button', { name: 'Nouvelle communauté' }).click();
+  await page.getByLabel('Nom (FR)').fill('Eau et résilience');
+  await page.getByRole('button', { name: 'Enregistrer la communauté' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('Indiquez les noms FR et EN.')), 'both names required');
+  await page.getByLabel('Nom (EN)').fill('Water and resilience');
+  await axeOk('community editor drawer');
+  await page.getByRole('button', { name: 'Enregistrer la communauté' }).click();
+  ok(await wait(page.getByText('Communauté enregistrée.')), 'community saved');
+  ok(log.some((l) => l.startsWith('INSERT communities') && l.includes('"slug":"eau-et-resilience"') && l.includes('"status":"draft"')), 'community inserted as draft with slug');
+  await page.getByRole('row', { name: /Gouvernance locale/ }).getByRole('button', { name: 'Membres' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('Léa Learner').or(page.getByRole('dialog').getByText('Membre sans nom').first())), 'members panel lists members');
+  await page.getByRole('dialog').getByRole('button', { name: /Nommer modérateur·rice/ }).first().click();
+  ok(await wait(page.getByRole('dialog').getByRole('button', { name: /Retirer la modération/ })), 'admin appoints a moderator');
+  ok(log.some((l) => l === 'ROLE {"role":"moderator"}'), 'role change sent to server');
+  await axeOk('members panel');
+  await page.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (connect)');
 
   // ── Phase 4: learner deletes own account (English UI)
   await page.goto(U + '/en/sign-in');

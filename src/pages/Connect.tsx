@@ -1,0 +1,148 @@
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { BadgeCheck, MessagesSquare, Search, Users } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleContext";
+import { LANG_NAME, THEMES, labelOf } from "@/content/library";
+import { PILLARS } from "@/content/pillars";
+import { CONTENT_AVAILABLE, useAsync } from "@/lib/content";
+import { connectApi, type DirectoryEntry } from "@/lib/connect";
+import { useAuth } from "@/lib/auth";
+import { EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
+import { Seo } from "@/components/layout/Seo";
+import { ListSkeleton, LoadError } from "./News";
+
+const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+export const ROLE_PUBLIC: Record<string, { fr: string; en: string }> = {
+  leader: { fr: "Jeune leader", en: "Young leader" }, researcher: { fr: "Chercheur·e", en: "Researcher" },
+  expert: { fr: "Expert·e vérifié·e", en: "Verified expert" }, trainer: { fr: "Formateur·rice", en: "Trainer" }, partner: { fr: "Partenaire", en: "Partner" },
+};
+export const regionName = (code: string | null, lang: "fr" | "en") => {
+  if (!code) return null;
+  try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code; } catch { return code; }
+};
+
+export default function Connect() {
+  const { t, to, lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const p = PILLARS.find((x) => x.id === "connect")!;
+  // Re-query when the session changes: signed-in members see 'members' profiles too.
+  const dir = useAsync(() => connectApi.directory(), [auth.session?.user.id ?? null]);
+  const coms = useAsync(() => connectApi.communities(), []);
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? ""); const [theme, setTheme] = useState(""); const [country, setCountry] = useState(""); const [verified, setVerified] = useState(false);
+  const all = dir.data ?? [];
+  const facets = useMemo(() => ({ themes: [...new Set(all.flatMap((d) => d.expertise))], countries: [...new Set(all.map((d) => d.country_code).filter(Boolean) as string[])] }), [all]);
+  const list = all.filter((d) => (!theme || d.expertise.includes(theme)) && (!country || d.country_code === country) && (!verified || d.verified_expert) &&
+    (!q.trim() || norm([d.display_name, d.headline ?? "", d.organisation ?? "", d.bio ?? ""].join(" ")).includes(norm(q.trim()))));
+  const select = "h-10 rounded-md border border-line-strong bg-surface-elevated px-2 text-small";
+
+  return (
+    <>
+      <Seo title={t(p.name)} description={t(p.summary)} />
+      <PageHeader eyebrow={`${p.index} · ${t(p.tagline)}`} title={t(p.name)} lead={t(p.summary)}>
+        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{p.phase}</Tag></div>
+      </PageHeader>
+
+      <Section className="!pt-10" aria-labelledby="dir-title">
+        <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <h2 id="dir-title" className="text-h2">{fr ? "Annuaire des membres et experts" : "Member and expert directory"}</h2>
+            <p className="text-ink-secondary">{fr ? "Seules les personnes qui l'ont choisi apparaissent ici. Le badge « expert·e vérifié·e » est attribué par l'équipe AGAC, jamais auto-déclaré." : "Only people who chose to be listed appear here. The “verified expert” badge is granted by the AGAC team, never self-declared."}</p>
+          </div>
+          {auth.available && (auth.session
+            ? <Link to={to("workspace")} className="link text-small">{fr ? "Gérer mon profil et ma visibilité" : "Manage my profile and visibility"}</Link>
+            : <Link to={to("signin")} className="link text-small">{fr ? "Connectez-vous pour voir les profils réservés aux membres" : "Sign in to see members-only profiles"}</Link>)}
+        </div>
+        {!CONTENT_AVAILABLE ? (
+          <EmptyState icon={Users} title={fr ? "Annuaire non connecté" : "Directory not connected"}>{fr ? "L'annuaire s'affichera lorsque le serveur de la plateforme sera en service. Aucun profil fictif n'est présenté." : "The directory will appear once the platform server is live. No placeholder profiles are shown."}</EmptyState>
+        ) : (
+          <>
+            <div className="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+              <label className="relative block"><span className="sr-only">{fr ? "Rechercher dans l'annuaire" : "Search the directory"}</span>
+                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={fr ? "Nom, fonction, organisation…" : "Name, role, organisation…"} className="h-10 w-full rounded-md border border-line-strong bg-surface-elevated pl-9 pr-3 text-small" />
+              </label>
+              <select aria-label={fr ? "Expertise" : "Expertise"} value={theme} onChange={(e) => setTheme(e.target.value)} className={select}><option value="">{fr ? "Toutes expertises" : "All expertise"}</option>{facets.themes.map((k) => <option key={k} value={k}>{labelOf(THEMES, k, lang)}</option>)}</select>
+              <select aria-label={fr ? "Pays" : "Country"} value={country} onChange={(e) => setCountry(e.target.value)} className={select}><option value="">{fr ? "Tous pays" : "All countries"}</option>{facets.countries.map((k) => <option key={k} value={k}>{regionName(k, lang)}</option>)}</select>
+              <label className="flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface-elevated px-3 text-small"><input type="checkbox" className="accent-canopy" checked={verified} onChange={(e) => setVerified(e.target.checked)} />{fr ? "Experts vérifiés" : "Verified experts"}</label>
+            </div>
+            {dir.status === "loading" && <ListSkeleton />}
+            {dir.status === "error" && <LoadError error={dir.error} onRetry={dir.reload} />}
+            {dir.status === "ready" && (
+              <>
+                <p className="mb-4 text-small text-ink-secondary" aria-live="polite"><span className="font-semibold tabular text-ink">{list.length}</span> {fr ? "profil(s)" : "profile(s)"}</p>
+                {list.length === 0
+                  ? <EmptyState icon={Users} title={all.length ? (fr ? "Aucun profil ne correspond" : "No profile matches") : (fr ? "Aucun profil publié pour le moment" : "No profiles listed yet")}>{all.length ? (fr ? "Modifiez la recherche ou les filtres." : "Adjust the search or filters.") : (fr ? "Les membres choisissent d'apparaître depuis « Mon espace »." : "Members choose to be listed from “My workspace”.")}</EmptyState>
+                  : <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.map((d) => <ProfileCard key={d.id} d={d} />)}</ul>}
+              </>
+            )}
+          </>
+        )}
+      </Section>
+
+      <Section tone="white" className="border-y hairline" aria-labelledby="com-title">
+        <h2 id="com-title" className="mb-2 text-h2">{fr ? "Communautés thématiques" : "Thematic communities"}</h2>
+        <p className="mb-6 max-w-2xl text-ink-secondary">{fr ? "Des espaces d'échange réservés aux membres, modérés selon la charte de la communauté." : "Members-only discussion spaces, moderated under the community charter."}</p>
+        {!CONTENT_AVAILABLE ? <EmptyState icon={MessagesSquare} title={fr ? "Communautés non connectées" : "Communities not connected"}>{fr ? "Les communautés s'afficheront lorsque le serveur sera en service." : "Communities will appear once the server is live."}</EmptyState>
+          : coms.status === "loading" ? <ListSkeleton rows={2} />
+          : coms.status === "error" ? <LoadError error={coms.error} onRetry={coms.reload} />
+          : !(coms.data ?? []).length ? <EmptyState icon={MessagesSquare} title={fr ? "Aucune communauté ouverte pour le moment" : "No communities open yet"}>{fr ? "Les communautés sont créées et validées par l'équipe AGAC." : "Communities are created and validated by the AGAC team."}</EmptyState>
+          : <ul className="grid gap-4 md:grid-cols-2">
+              {(coms.data ?? []).map((c) => (
+                <li key={c.id} className="group relative rounded-lg border hairline bg-surface-elevated p-5 hover:shadow-lg">
+                  {c.theme && <Tag tone="water">{labelOf(THEMES, c.theme, lang)}</Tag>}
+                  <h3 className="mt-2 text-h3"><Link to={to("connect", c.slug)} className="after:absolute after:inset-0">{fr ? c.name_fr : c.name_en}</Link></h3>
+                  <p className="mt-1 line-clamp-2 text-small text-ink-secondary">{fr ? c.description_fr : c.description_en}</p>
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-caption text-ink-secondary"><Users aria-hidden className="size-3.5" />{c.member_count} {fr ? "membre(s)" : "member(s)"}</p>
+                </li>
+              ))}
+            </ul>}
+      </Section>
+
+      <Section>
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <h2 className="mb-4 text-h3">{fr ? "Capacités du module" : "Module capabilities"}</h2>
+            <ul className="divide-y divide-line-subtle rounded-md border hairline bg-surface-elevated">
+              {p.capabilities.map((c, i) => <li key={i} className="flex items-center justify-between gap-4 p-4 text-small"><span>{t(c.label)}</span><StatusPill status={c.status} /></li>)}
+            </ul>
+          </div>
+          <Notice tone="integrity" title={fr ? "Confidentialité et charte" : "Privacy and charter"}>
+            {fr ? "Aucune adresse e-mail ni donnée de contact n'est affichée. Les échanges dans les communautés ne sont visibles que par leurs membres ; chaque message peut être signalé, et les modérateur·rice·s peuvent le masquer. Respect, sources citées, pas de harcèlement ni de démarchage." : "No e-mail address or contact details are shown. Community discussions are visible to their members only; every post can be reported, and moderators can hide it. Respect, cite sources, no harassment or solicitation."}
+          </Notice>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function ProfileCard({ d }: { d: DirectoryEntry }) {
+  const { lang } = useLocale();
+  const fr = lang === "fr";
+  const initials = d.display_name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  return (
+    <li className="flex flex-col rounded-lg border hairline bg-surface-elevated p-5">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-sand font-semibold text-moss-ink">{initials}</span>
+        <div className="min-w-0">
+          <h3 className="text-h3 leading-tight">{d.display_name}</h3>
+          {d.headline && <p className="text-small text-ink-secondary">{d.headline}</p>}
+          {d.organisation && <p className="text-caption text-ink-secondary">{d.organisation}</p>}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {d.verified_expert && <span className="inline-flex items-center gap-1 rounded bg-canopy px-1.5 py-0.5 text-caption font-medium text-lime"><BadgeCheck aria-hidden className="size-3.5" />{fr ? "Expert·e vérifié·e" : "Verified expert"}</span>}
+        {d.public_roles.filter((r) => r !== "expert").map((r) => <Tag key={r}>{ROLE_PUBLIC[r]?.[lang] ?? r}</Tag>)}
+        {d.country_code && <Tag>{regionName(d.country_code, lang)}</Tag>}
+      </div>
+      {d.bio && <p className="mt-3 line-clamp-4 text-small">{d.bio}</p>}
+      {(d.expertise.length > 0 || d.languages.length > 0) && (
+        <div className="mt-auto space-y-1 pt-3 text-caption text-ink-secondary">
+          {d.expertise.length > 0 && <p>{fr ? "Expertise : " : "Expertise: "}{d.expertise.map((x) => labelOf(THEMES, x, lang)).join(", ")}</p>}
+          {d.languages.length > 0 && <p>{fr ? "Langues : " : "Languages: "}{d.languages.map((x) => labelOf(LANG_NAME, x, lang)).join(", ")}</p>}
+        </div>
+      )}
+    </li>
+  );
+}

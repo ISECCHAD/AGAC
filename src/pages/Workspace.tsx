@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, LogOut, Newspaper, Shield, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, LogOut, MessagesSquare, Newspaper, Shield, Users } from "lucide-react";
+import { LANG_NAME, THEMES, labelOf } from "@/content/library";
 import { learningApi, pick, type Enrolment } from "@/lib/learning";
 import { contentApi } from "@/lib/content";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -30,6 +31,8 @@ function WorkspaceInner() {
     { href: to("adminNews"), icon: Newspaper, label: fr ? "Actualités (CMS)" : "News (CMS)", show: auth.isStaff },
     { href: to("adminLibrary"), icon: BookOpen, label: fr ? "Bibliothèque (CMS)" : "Library (CMS)", show: auth.isStaff },
     { href: to("adminCourses"), icon: GraduationCap, label: fr ? "Formations (CMS)" : "Courses (CMS)", show: auth.isStaff },
+    { href: to("adminCommunities"), icon: MessagesSquare, label: fr ? "Communautés (CMS)" : "Communities (CMS)", show: auth.isStaff },
+    { href: to("connect"), icon: MessagesSquare, label: "AGAC Connect", show: !auth.isStaff },
     { href: to("adminUsers"), icon: Users, label: fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
   ].filter((s) => s.show);
 
@@ -87,6 +90,10 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const auth = useAuth();
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [expertise, setExpertise] = useState<string[]>(profile.expertise ?? []);
+  const [languages, setLanguages] = useState<string[]>(profile.languages ?? []);
+  const flip = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const chip = (on: boolean) => `rounded-full border px-2.5 py-1 text-caption ${on ? "border-canopy bg-canopy text-ivory" : "border-line-strong/60 bg-surface-elevated"}`;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -94,11 +101,14 @@ function ProfileForm({ profile }: { profile: Profile }) {
     const name = String(f.get("display_name") ?? "").trim();
     const country = String(f.get("country_code") ?? "").trim().toUpperCase();
     if (name.length < 1 || name.length > 120) { setError(fr ? "Le nom doit contenir entre 1 et 120 caractères." : "Name must be 1–120 characters."); setState("error"); return; }
+    if (expertise.length > 12) { setError(fr ? "12 domaines d'expertise au maximum." : "At most 12 areas of expertise."); setState("error"); return; }
     if (country && !/^[A-Z]{2}$/.test(country)) { setError(fr ? "Code pays : deux lettres (ex. TD)." : "Country code: two letters (e.g. TD)."); setState("error"); return; }
     setState("saving"); setError(null);
     const r = await auth.updateProfile({
       display_name: name, preferred_locale: f.get("preferred_locale") === "en" ? "en" : "fr", country_code: country || null,
       bio: String(f.get("bio") ?? "").trim() || null, visibility: (f.get("visibility") as Profile["visibility"]) ?? "private",
+      headline: String(f.get("headline") ?? "").trim() || null, organisation: String(f.get("organisation") ?? "").trim() || null,
+      expertise, languages,
       consent_directory: !!f.get("consent_directory"), consent_messaging: !!f.get("consent_messaging"),
     });
     if (r.error) { setError(r.error); setState("error"); } else setState("saved");
@@ -117,13 +127,21 @@ function ProfileForm({ profile }: { profile: Profile }) {
           <select name="preferred_locale" defaultValue={profile.preferred_locale} className={input}><option value="fr">Français</option><option value="en">English</option></select></label>
         <label className="block text-small font-medium">{fr ? "Pays (code ISO, facultatif)" : "Country (ISO code, optional)"}<input name="country_code" defaultValue={profile.country_code ?? ""} maxLength={2} placeholder="TD" className={input + " uppercase"} /></label>
       </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block text-small font-medium">{fr ? "Titre professionnel (facultatif)" : "Professional headline (optional)"}<input name="headline" defaultValue={profile.headline ?? ""} maxLength={160} placeholder={fr ? "ex. Juriste en droit de l'environnement" : "e.g. Environmental lawyer"} className={input} /></label>
+        <label className="block text-small font-medium">{fr ? "Organisation (facultatif)" : "Organisation (optional)"}<input name="organisation" defaultValue={profile.organisation ?? ""} maxLength={160} className={input} /></label>
+      </div>
+      <fieldset><legend className="mb-2 text-small font-medium">{fr ? "Domaines d'expertise (12 max.)" : "Areas of expertise (max. 12)"}</legend>
+        <div className="flex flex-wrap gap-1.5">{Object.keys(THEMES).map((k) => <button key={k} type="button" aria-pressed={expertise.includes(k)} className={chip(expertise.includes(k))} onClick={() => flip(expertise, setExpertise, k)}>{labelOf(THEMES, k, lang)}</button>)}</div></fieldset>
+      <fieldset><legend className="mb-2 text-small font-medium">{fr ? "Langues de travail" : "Working languages"}</legend>
+        <div className="flex flex-wrap gap-1.5">{Object.keys(LANG_NAME).map((k) => <button key={k} type="button" aria-pressed={languages.includes(k)} className={chip(languages.includes(k))} onClick={() => flip(languages, setLanguages, k)}>{labelOf(LANG_NAME, k, lang)}</button>)}</div></fieldset>
       <label className="block text-small font-medium">{fr ? "Présentation (facultatif)" : "About you (optional)"}<textarea name="bio" rows={3} maxLength={1000} defaultValue={profile.bio ?? ""} className={input} /></label>
       <fieldset className="space-y-3">
         <legend className="text-small font-medium">{fr ? "Visibilité du profil" : "Profile visibility"}</legend>
         {(["private", "members", "public"] as const).map((v) => (
           <label key={v} className="flex items-start gap-3 text-small">
             <input type="radio" name="visibility" value={v} defaultChecked={profile.visibility === v} className="mt-1 accent-canopy" />
-            <span>{{ private: fr ? "Privé — visible par vous seul·e" : "Private — visible only to you", members: fr ? "Membres — visible par les membres connectés" : "Members — visible to signed-in members", public: fr ? "Public — visible par tous (annuaire public, à venir)" : "Public — visible to everyone (public directory, upcoming)" }[v]}</span>
+            <span>{{ private: fr ? "Privé — visible par vous seul·e" : "Private — visible only to you", members: fr ? "Membres — visible par les membres connectés" : "Members — visible to signed-in members", public: fr ? "Public — visible par tous, y compris sans compte" : "Public — visible to everyone, including visitors without an account" }[v]}</span>
           </label>
         ))}
       </fieldset>
@@ -148,7 +166,6 @@ function DeleteAccount() {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (typed.trim() !== word) return;

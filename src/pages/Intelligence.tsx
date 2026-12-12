@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, FlaskConical, PlugZap } from "lucide-react";
+import { ExternalLink, PlugZap } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { CLASS_LABEL, COVERAGE_STAGES, INDICATORS, THEME_LABEL, type IndicatorClass, type Theme } from "@/content/indicators";
 import { PILLARS } from "@/content/pillars";
 import { DefinitionRow, EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
 import { AfricaMap } from "@/components/viz/AfricaMap";
-import { DemoChart } from "@/components/viz/DemoChart";
+import { EmissionsDashboard } from "@/components/viz/EmissionsDashboard";
 import { Seo } from "@/components/layout/Seo";
 import { cn } from "@/lib/cn";
 
@@ -15,11 +15,17 @@ const C = {
     fr: "Catalogue des indicateurs climatiques pour le Tchad, territoire de référence. Chaque indicateur documente sa définition, son unité, sa couverture, sa source, sa méthode, ses limites et sa nature (observation, réanalyse, projection ou prévision).",
     en: "Catalogue of climate indicators for Chad, the reference territory. Each indicator documents its definition, unit, coverage, source, method, limitations and nature (observation, reanalysis, projection or forecast).",
   },
-  integrity: { fr: "Aucune valeur n'est affichée", en: "No values are displayed" },
+  integrity: { fr: "Indicateurs territoriaux : pas encore de valeurs", en: "Territorial indicators: no values yet" },
   integrityBody: {
-    fr: "Aucun jeu de données n'est encore connecté. Les sources ci-dessous sont identifiées ; les valeurs, cartes et exports apparaîtront après mise en place et validation des chaînes d'ingestion (Phase 5).",
-    en: "No dataset is connected yet. The sources below are identified; values, maps and exports will appear after ingestion pipelines are built and validated (Phase 5).",
+    fr: "Les indicateurs ci-dessous (précipitations, température, végétation…) ne sont pas encore connectés : leurs sources sont identifiées, et leurs valeurs n'apparaîtront qu'après mise en place et validation des chaînes d'ingestion. Seul le tableau de bord des émissions ci-dessus affiche des données réelles.",
+    en: "The indicators below (rainfall, temperature, vegetation…) are not connected yet: their sources are identified, and values will only appear once ingestion pipelines are built and validated. Only the emissions dashboard above shows real data.",
   },
+  dashTitle: { fr: "Émissions et responsabilité climatique — Afrique", en: "Emissions and climate responsibility — Africa" },
+  dashLead: {
+    fr: "Données réelles et sourcées pour 54 pays africains depuis 1990 : émissions par habitant, émissions totales et contribution historique au réchauffement. Le Tchad est sélectionné par défaut.",
+    en: "Real, sourced data for 54 African countries since 1990: per-person emissions, total emissions and historical contribution to warming. Chad is selected by default.",
+  },
+  catalogueTitle: { fr: "Catalogue des indicateurs territoriaux", en: "Territorial indicator catalogue" },
   filters: { fr: "Filtrer les indicateurs", en: "Filter indicators" },
   theme: { fr: "Thème", en: "Theme" },
   nature: { fr: "Nature", en: "Nature" },
@@ -43,11 +49,6 @@ const C = {
     fr: "La couverture continentale n'est pas opérationnelle. Chaque extension sera annoncée lorsque les données correspondantes seront validées.",
     en: "Continental coverage is not operational. Each expansion will be announced when the corresponding data is validated.",
   },
-  demoTitle: { fr: "Composant de série temporelle — démonstration", en: "Time-series component — demonstration" },
-  demoLead: {
-    fr: "Ce graphique illustre le composant qui affichera les séries réelles. Les valeurs sont générées et ne représentent aucune mesure.",
-    en: "This chart illustrates the component that will display real series. Values are generated and represent no measurement.",
-  },
   stage: { active: { fr: "En cours", en: "Active" }, next: { fr: "Prochaine étape", en: "Next" }, later: { fr: "Ultérieur", en: "Later" } },
 };
 
@@ -68,7 +69,17 @@ export default function Intelligence() {
         <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={pillar.status} /><Tag>{pillar.phase}</Tag></div>
       </PageHeader>
 
-      <Section className="!pt-10">
+      <Section className="!pt-10" aria-labelledby="dash-title">
+        <div className="mb-6 max-w-3xl space-y-2">
+          <div className="flex flex-wrap items-center gap-2"><StatusPill status="live" /><Tag>Our World in Data · CC BY 4.0</Tag></div>
+          <h2 id="dash-title" className="text-h2">{t(C.dashTitle)}</h2>
+          <p className="text-ink-secondary">{t(C.dashLead)}</p>
+        </div>
+        <EmissionsDashboard />
+      </Section>
+
+      <Section className="border-t hairline">
+        <h2 className="mb-6 text-h2">{t(C.catalogueTitle)}</h2>
         <Notice tone="warning" title={t(C.integrity)} className="mb-10">{t(C.integrityBody)}</Notice>
 
         <div className="grid gap-10 lg:grid-cols-[17rem_1fr]">
@@ -110,7 +121,7 @@ export default function Intelligence() {
                         <Tag tone={ind.theme}>{t(THEME_LABEL[ind.theme])}</Tag>
                         <Tag tone={ind.classification === "projection" || ind.classification === "forecast" ? "warning" : "neutral"}>{t(CLASS_LABEL[ind.classification])}</Tag>
                       </div>
-                      <h2 className="text-h3">{t(ind.name)}</h2>
+                      <h3 className="text-h3">{t(ind.name)}</h3>
                       <p className="text-small text-ink-secondary">{t(ind.definition)}</p>
                     </div>
                     <div className="flex items-center gap-4 text-caption">
@@ -168,13 +179,6 @@ export default function Intelligence() {
         </div>
       </Section>
 
-      <Section>
-        <div className="mb-6 flex items-start gap-3">
-          <FlaskConical aria-hidden className="mt-1 size-5 text-status-warning" />
-          <div className="space-y-1"><h2 className="text-h2">{t(C.demoTitle)}</h2><p className="max-w-prose text-ink-secondary">{t(C.demoLead)}</p></div>
-        </div>
-        <DemoChart />
-      </Section>
     </>
   );
 }

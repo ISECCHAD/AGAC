@@ -21,7 +21,8 @@ supabase db push
 ```
 Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_2025.sql`, then
 `0003_news_library_account.sql` (news, research library, account deletion), then
-`0004_learning_catalogue.sql` (courses, modules, enrolments, progress) into **SQL Editor**
+`0004_learning_catalogue.sql` (courses, modules, enrolments, progress), then
+`0005_connect.sql` (directory view, communities, posts, moderation, reports) into **SQL Editor**
 and run each one, in that order.
 
 ## 3. Storage for uploaded logos
@@ -70,4 +71,10 @@ select id, 'admin' from auth.users where email = 'you@your-domain.org';
 - A test account can delete itself from **Mon espace → Supprimer mon compte**. The last administrator cannot.
 
 ## Security model in one paragraph
-The anon key is public by design. Every table has Row Level Security. Visitors can read only published rows, through the `public_partners` view. Internal notes and evidence references live in staff-only tables. Only `editor`/`admin` users can write, and only `admin` can publish. An editor's change to published content sends it back to validation. Every change is written to `audit_logs`. Articles and library documents follow the same rules: an article needs a body to be published; a document needs authors, a date, a source, a theme and a region. Account deletion runs through `delete_my_account()`, which only ever deletes the caller. These rules are tested by `npm run test:db`.
+The anon key is public by design. Every table has Row Level Security. Visitors can read only published rows, through the `public_partners` view. Internal notes and evidence references live in staff-only tables. Only `editor`/`admin` users can write, and only `admin` can publish. An editor's change to published content sends it back to validation. Every change is written to `audit_logs`. Articles and library documents follow the same rules: an article needs a body to be published; a document needs authors, a date, a source, a theme and a region. Account deletion runs through `delete_my_account()`, which only ever deletes the caller. Other members' profiles are readable only through the `directory` view, which lists people who consented, with a fixed set of columns. Community discussions are readable only by members and moderators; only moderators can hide posts, and only admins appoint moderators. These rules are tested by `npm run test:db`.
+
+## Refreshing the emissions data
+The emissions dashboard does not need Supabase. Its data is a file in the repository:
+`src/data/emissions.generated.json`, built from Our World in Data and pinned to one commit.
+To refresh it, run `npm run data:emissions`. Review the diff: the page shows the new commit and date.
+Then rebuild and redeploy.

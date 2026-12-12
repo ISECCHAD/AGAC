@@ -12,6 +12,7 @@ npm run dev        # http://localhost:5173 → /fr
 npm run build      # type-check + production build
 npm run gen:geo    # regenerate the Africa map paths (Natural Earth)
 npm run gen:seed   # regenerate the partner seed SQL from src/content/partners.seed.ts
+npm run data:emissions  # refresh the emissions dataset (Our World in Data, pinned commit, CC BY 4.0)
 ```
 
 **Backend.** Without environment variables the site runs in *local mode* (no accounts,
@@ -19,7 +20,7 @@ browser-only admin prototype). To connect Supabase, follow `docs/SUPABASE-SETUP.
 
 **Tests**
 ```bash
-npm run test:db                      # 103 RLS/security tests on the real schema (PGlite)
+npm run test:db                      # 152 RLS/security tests on the real schema (PGlite)
 npm run build && npx vite preview --port 4173   # then, in another terminal:
 npm run test:e2e && npm run test:a11y
 npm run build:supabase-mock && npx vite preview --outDir dist-mock --port 4174
@@ -28,7 +29,7 @@ npm run test:e2e:supabase            # UI + axe checks against a mocked Supabase
 Browser tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
 
 - `docs/ARCHITECTURE.md` — users, journeys, IA, data model, roadmap
-- `docs/PHASE-1-REPORT.md`, `docs/PHASE-2-3-REPORT.md`, `docs/PHASE-4-REPORT.md` — what works, what doesn't, open questions
+- `docs/PHASE-1-REPORT.md`, `docs/PHASE-2-3-REPORT.md`, `docs/PHASE-4-REPORT.md`, `docs/PHASE-5-REPORT.md` — what works, what doesn't, open questions
 - `docs/SUPABASE-SETUP.md` — connecting the backend, step by step
 - `src/styles/tokens.css` — design tokens (with measured contrast)
 - `src/content/` — all bilingual content; `partners.seed.ts` holds the partner register
