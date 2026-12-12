@@ -14,7 +14,7 @@
     "test:e2e": "node tests/e2e-local.cjs",
     "test:e2e:supabase": "node tests/e2e-supabase-mocked.cjs",
     "test:a11y": "node tests/a11y.cjs",
-    "build:supabase-mock": "VITE_SUPABASE_URL=http://mock.supabase.test VITE_SUPABASE_ANON_KEY=anon-test-key vite build --outDir dist-mock",
+    "build:supabase-mock": "VITE_SITE_URL= VITE_SUPABASE_URL=http://mock.supabase.test VITE_SUPABASE_ANON_KEY=anon-test-key vite build --outDir dist-mock",
     "test:assistant": "tsc -p supabase/functions/tsconfig.check.json && node scripts/test-assistant.mjs",
     "test:unit": "node scripts/test-unit.mjs",
     "test:csp": "node tests/csp.cjs"

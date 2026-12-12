@@ -38,8 +38,8 @@ create policy logos_staff_update on storage.objects for update to authenticated
 
 ## 4. Authentication settings
 **Authentication → URL Configuration**
-- Site URL: your production URL (e.g. `https://intelligence.agac.org`)
-- Redirect URLs: add `https://<your-domain>/**` and `http://localhost:5173/**`
+- Site URL: your production URL (`https://agac-intelligence.org`)
+- Redirect URLs: add `https://agac-intelligence.org/**` and `http://localhost:5173/**`
 
 **Authentication → Providers → Email**: keep "Confirm email" **on**. Set the minimum password length to **10**, to match the form.
 
@@ -52,7 +52,7 @@ VITE_SUPABASE_URL=https://<ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon public key>
 ```
 In Lovable / Vercel / Netlify, set the same two variables in the project's environment settings,
-plus `VITE_SITE_URL=https://<your-domain>` (canonical links and sitemap).
+plus `VITE_SITE_URL=https://agac-intelligence.org` (canonical links and sitemap).
 The Content-Security-Policy in `public/_headers` / `vercel.json` allows `https://*.supabase.co`;
 if you use a Supabase custom domain, add it to `connect-src` and `img-src`.
 **Never** put the `service_role` key in a `VITE_` variable: it would be shipped to every browser.
@@ -92,7 +92,7 @@ The assistant runs on the server. The Anthropic API key is stored only as a secr
 supabase secrets set ANTHROPIC_API_KEY=<your key>
 ```
 ```bash
-supabase secrets set ASSISTANT_ALLOWED_ORIGINS=https://<your-domain>
+supabase secrets set ASSISTANT_ALLOWED_ORIGINS=https://agac-intelligence.org
 ```
 ```bash
 supabase functions deploy assistant

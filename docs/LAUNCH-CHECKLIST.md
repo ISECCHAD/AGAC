@@ -14,7 +14,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
   - the applicable rights.
   Then remove the "Document provisoire" notice in `src/pages/Privacy.tsx`.
 - [ ] **Contact address.** `src/config/site.ts` uses a provisional address. Confirm it, or give the address to use.
-- [ ] **Production domain.** Needed for `VITE_SITE_URL`, Supabase Auth redirects and the sitemap.
+- [x] **Production domain:** `agac-intelligence.org`. It is set in `.env.production` as `VITE_SITE_URL`. Still to do: register it if not already done, point DNS to the host, and decide whether `www.agac-intelligence.org` redirects to it.
 - [ ] **Partners.** Confirm each partner's public status and logo use (`logoUsage: "to_confirm"` in `src/content/partners.seed.ts`). Earlier phase reports list the open questions.
 - [ ] **Document assistant.** Decide whether to enable it. If enabled, set:
   - the account and API key held by ISEC CHAD;
@@ -36,7 +36,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 - [ ] Create the first administrator (§6). Appoint a **second** administrator: the last one cannot delete their account.
 - [ ] If the assistant is enabled:
   - `supabase secrets set ANTHROPIC_API_KEY=…`;
-  - `ASSISTANT_ALLOWED_ORIGINS=https://<domain>`;
+  - `ASSISTANT_ALLOWED_ORIGINS=https://agac-intelligence.org`;
   - deploy the function **with JWT verification on**;
   - ask one real question and check that a row appears in `assistant_usage`.
 - [ ] Turn on **Point-in-Time Recovery or daily backups**, and test a restore once.
@@ -53,14 +53,14 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 - [ ] **Security headers.** `public/_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) carry the Content-Security-Policy and the other headers.
   - Other hosts (including Lovable hosting): copy the same values into the host's header settings, or put a proxy such as Cloudflare in front.
   - If Supabase uses a custom domain, add it to `connect-src` and `img-src`.
-  - Check with `curl -I https://<domain>/fr`, or securityheaders.com.
+  - Check with `curl -I https://agac-intelligence.org/fr`, or securityheaders.com.
 - [ ] **SPA fallback.** Unknown paths must serve `index.html` (`public/_redirects`, `vercel.json`). Missing files under `/assets/` should return 404, not the page.
 - [ ] **Prerendered heads.** The build writes one HTML file per public page (`dist/fr/a-propos.html`, …). This needs Chromium on the build machine.
   - Without Chromium, the build still succeeds and logs `prerender: no headless browser available`. Pages then fall back to the generic title for crawlers.
   - The host must serve `/fr/a-propos` from `fr/a-propos.html`. Netlify, Cloudflare Pages and Vercel (`cleanUrls`) do.
 - [ ] After the first deploy, check:
-  - `https://<domain>/robots.txt`;
-  - `https://<domain>/sitemap.xml` (only generated when `VITE_SITE_URL` is set);
+  - `https://agac-intelligence.org/robots.txt`;
+  - `https://agac-intelligence.org/sitemap.xml` (only generated when `VITE_SITE_URL` is set);
   - the page source of `/en/about`: its own title, and a canonical link on the production domain.
 - [ ] Submit the sitemap in Google Search Console and Bing Webmaster Tools.
 - [ ] HTTPS only. HSTS is sent for two years: only enable it on a domain that will stay on HTTPS.
