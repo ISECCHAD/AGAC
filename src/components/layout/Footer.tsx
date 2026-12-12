@@ -21,7 +21,7 @@ export function Footer() {
       <div className="container relative py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="space-y-5">
-            <img src="/brand/agac-logo.webp" alt="AGAC — Académie de Gouvernance et d'Activisme Climatique" width={240} height={87} loading="lazy" className="h-auto w-60 rounded-md" />
+            <img src="/brand/agac-logo-500.webp" alt="AGAC — Académie de Gouvernance et d'Activisme Climatique" width={240} height={87} loading="lazy" className="h-auto w-60 rounded-md" />
             <p className="max-w-sm text-small text-ink-inverse-muted">{t(UI.positioning)}</p>
             <p className="max-w-sm font-display text-small font-semibold text-lime">{t(UI.signature)}</p>
           </div>

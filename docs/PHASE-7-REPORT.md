@@ -38,11 +38,11 @@ Lighthouse 12, mobile profile, on the production build:
 |---|---|---|---|---|---|---|
 | `/fr` | 96 | 100 | 100 | 100 | 2.0 s | 0.001 |
 | `/fr/intelligence-climatique` | 92–93 | 100 | 100 | 100 | 2.8–2.9 s | 0 |
-| `/en/partners` | 87 (97 with real throttling) | 100 | 100 | 100 | 3.8 s simulated / 2.2 s real | 0 |
+| `/en/partners` | 87 → **93** after the logo change (97 with real throttling) | 100 | 100 | 100 | 3.8 → 3.0 s simulated / 2.2 s real | 0 |
 
 - **Layout shift fixed.** While a page's code loaded, the short loading placeholder pulled the footer into view, and the page then pushed it down. CLS was 0.61; the placeholder now fills the screen and CLS is 0.
 - The partners page's simulated LCP counts the 13 partner logos. Measured with real throttling, it is 2.2 s.
-- **Suggested, not done:** the AGAC logo file is 86 kB, while it is shown 110 px wide in the header. A smaller copy of the *same* image (identical artwork, smaller pixel size) would save bandwidth on mobile. This needs AGAC's agreement, because the brief forbids modifying logos.
+- **Logo file.** With AGAC's agreement, the header and footer now use `agac-logo-500.webp`: the same artwork, scaled to 500 px wide (sharp on high-density screens at both display sizes). It is 18.7 kB instead of 86 kB. The original 2000 px file is unchanged in `public/brand/` for other uses. After this change, `/en/partners` scores 93 (LCP 3.0 s simulated).
 
 ## Accessibility
 
