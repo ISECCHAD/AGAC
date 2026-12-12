@@ -2,6 +2,8 @@
 
 Pan-African Climate Intelligence & Governance Infrastructure — Académie de Gouvernance et d'Activisme Climatique.
 
+AGAC Intelligence is an integrated AI-powered climate education and intelligence platform by ISEC CHAD, empowering young leaders through climate knowledge, data-driven insights, digital learning and action-oriented innovation across Africa.
+
 React 18 · TypeScript · Vite · Tailwind CSS · React Router (Lovable-compatible stack).
 
 ```bash
