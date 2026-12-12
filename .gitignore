@@ -5,3 +5,4 @@ dist
 preview/
 dist-mock
 .env.local
+export/
