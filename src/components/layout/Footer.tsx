@@ -36,6 +36,7 @@ export function Footer() {
             {col(t(UI.footerResources), [
               { href: to("news"), text: label("news") },
               { href: to("design"), text: t(UI.designSystem) },
+              { href: to("privacy"), text: lang === "fr" ? "Confidentialité" : "Privacy" },
               { href: to("signin"), text: t(UI.signIn) },
             ])}
           </div>

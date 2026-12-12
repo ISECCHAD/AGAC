@@ -43,7 +43,7 @@ function Inner() {
 
   return (
     <>
-      <Seo title={fr ? "Gestion des formations" : "Course management"} />
+      <Seo title={fr ? "Gestion des formations" : "Course management"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS · AGAC Formation</p><h1 className="text-h1">{fr ? "Formations" : "Courses"}</h1></div>

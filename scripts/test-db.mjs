@@ -344,5 +344,30 @@ await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [L
 ok(!(await as("authenticated", OTHER, `select public.delete_my_account()`)).error, "enrolled learner (now admin) deletes account");
 ok((await one(`select (select count(*) from enrolments where user_id = '${OTHER}') + (select count(*) from module_progress where user_id = '${OTHER}') as n`)).n == 0, "enrolments and progress erased with the account");
 
+// ================= Phase 7: schema-wide security invariants =================
+const noRls = (await db.query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1`)).rows.map((r) => r.relname);
+ok(noRls.length === 0, "every public table has Row Level Security enabled" + (noRls.length ? ": missing on " + noRls.join(", ") : ""));
+const definers = (await db.query(`select p.proname, p.proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef`)).rows;
+const unpinned = definers.filter((f) => !(f.proconfig ?? []).some((c) => c.startsWith("search_path="))).map((f) => f.proname);
+ok(definers.length > 0 && unpinned.length === 0, `every SECURITY DEFINER function pins search_path (${definers.length} checked)` + (unpinned.length ? ": " + unpinned.join(", ") : ""));
+// Views run with their owner's rights unless security_invoker is set: each such view must be one we reviewed.
+const REVIEWED_OWNER_VIEWS = ["community_feed", "community_overview", "directory"];
+const ownerViews = (await db.query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'v' and not coalesce((select bool_or(o = 'security_invoker=true' or o = 'security_invoker=on') from unnest(c.reloptions) o), false) order by 1`)).rows.map((r) => r.relname);
+ok(JSON.stringify(ownerViews) === JSON.stringify(REVIEWED_OWNER_VIEWS), "owner-privileged views are exactly the reviewed set: " + ownerViews.join(", "));
+const anonExec = (await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute') order by 1`)).rows.map((r) => r.proname);
+const ANON_OK = ["audit_row", "can_moderate", "guard_post_update", "has_role", "is_member", "is_staff", "handle_new_user"];
+const unexpected = anonExec.filter((f) => !ANON_OK.includes(f));
+ok(unexpected.length === 0, "anon can execute no privileged function beyond read-only helpers and triggers" + (unexpected.length ? ": " + unexpected.join(", ") : ""));
+const auditAnon = await anon(`select count(*)::int n from audit_logs`);
+const P7_MEMBER = await mk("p7-member@example.org"), P7_ADMIN = await mk("p7-admin@example.org");
+await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [P7_ADMIN]);
+const auditLearner = await as("authenticated", P7_MEMBER, `select count(*)::int n from audit_logs`);
+const auditAdmin = await as("authenticated", P7_ADMIN, `select count(*)::int n from audit_logs`);
+ok((auditAnon.error || auditAnon.rows[0].n === 0) && auditLearner.rows?.[0]?.n === 0 && auditAdmin.rows?.[0]?.n > 0, "audit log readable by admins only (visitors and members see nothing)");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

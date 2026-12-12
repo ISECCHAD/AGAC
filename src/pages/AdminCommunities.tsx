@@ -40,7 +40,7 @@ function Inner() {
 
   return (
     <>
-      <Seo title={fr ? "Gestion des communautés" : "Community management"} />
+      <Seo title={fr ? "Gestion des communautés" : "Community management"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS · AGAC Connect</p><h1 className="text-h1">{fr ? "Communautés" : "Communities"}</h1></div>

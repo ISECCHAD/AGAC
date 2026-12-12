@@ -51,7 +51,10 @@ Copy `.env.example` to `.env.local` and fill in the values from **Project Settin
 VITE_SUPABASE_URL=https://<ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon public key>
 ```
-In Lovable / Vercel / Netlify, set the same two variables in the project's environment settings.
+In Lovable / Vercel / Netlify, set the same two variables in the project's environment settings,
+plus `VITE_SITE_URL=https://<your-domain>` (canonical links and sitemap).
+The Content-Security-Policy in `public/_headers` / `vercel.json` allows `https://*.supabase.co`;
+if you use a Supabase custom domain, add it to `connect-src` and `img-src`.
 **Never** put the `service_role` key in a `VITE_` variable: it would be shipped to every browser.
 
 ## 6. Create the first administrator

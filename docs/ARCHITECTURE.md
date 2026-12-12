@@ -87,4 +87,4 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | 4 Learning & Data Lab | News CMS, research library, course catalogue, enrolment & progress, unified search, account deletion | **Delivered** (quizzes, cohorts and certificates → V2) |
 | 5 Intelligence & Connect | Emissions dashboard (sourced data, map, CSV), consent-based directory, moderated communities | **Delivered** (territorial indicators, MapLibre, alumni, messaging → later) |
 | 6 Innovation & AI | Verified opportunities directory, saved items, document assistant (retrieval over published content, cited answers, daily quota) | **Delivered** (project showcase, matchmaking, semantic search → later) |
-| 7 QA & launch | Security, performance, SEO prerender, audits | Planned |
+| 7 QA & launch | Security review and fixes, headers/CSP, error recovery, prerendered heads, robots/sitemap, Lighthouse and axe audits, draft privacy notice, launch checklist | **Delivered** (live checks listed in `LAUNCH-CHECKLIST.md`) |

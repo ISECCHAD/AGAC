@@ -52,7 +52,7 @@ function Inner() {
 
   return (
     <>
-      <Seo title={fr ? "Utilisateurs et rôles" : "Users and roles"} />
+      <Seo title={fr ? "Utilisateurs et rôles" : "Users and roles"} noindex />
       <Section className="!pt-8">
         <p className="eyebrow">Admin</p>
         <h1 className="mb-6 text-h1">{fr ? "Utilisateurs et rôles" : "Users and roles"}</h1>

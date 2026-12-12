@@ -42,7 +42,7 @@ function WorkspaceInner() {
 
   return (
     <>
-      <Seo title={fr ? "Mon espace" : "My workspace"} />
+      <Seo title={fr ? "Mon espace" : "My workspace"} noindex />
       <Section className="!pt-10">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">

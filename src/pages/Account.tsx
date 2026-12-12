@@ -1,3 +1,4 @@
+import { safeInternalPath } from "@/lib/safePath";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Lock, MailCheck } from "lucide-react";
@@ -30,7 +31,7 @@ export default function Account({ mode }: { mode: Mode }) {
   const auth = useAuth();
   const [params] = useSearchParams();
   const next = params.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : to("workspace");
+  const safeNext = safeInternalPath(next) ?? to("workspace");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +42,7 @@ export default function Account({ mode }: { mode: Mode }) {
   if (!auth.available) {
     return (
       <>
-        <Seo title={title} />
+        <Seo title={title} noindex />
         <Section>
           <div className="mx-auto max-w-lg space-y-6">
             <div className="space-y-3"><StatusPill status="unavailable" /><h1 className="text-h1">{title}</h1></div>
@@ -114,7 +115,7 @@ export default function Account({ mode }: { mode: Mode }) {
 
   return (
     <>
-      <Seo title={title} />
+      <Seo title={title} noindex />
       <Section>
         <div className="mx-auto max-w-md">
           <h1 className="text-h1">{title}</h1>
@@ -142,6 +143,7 @@ export default function Account({ mode }: { mode: Mode }) {
               <div>
                 <label className="flex items-start gap-3 text-small"><input name="terms" type="checkbox" className="mt-1 size-4 accent-canopy" {...aria("terms")} />
                   <span>{fr ? "J'accepte que l'AGAC conserve mes données de compte pour fournir le service. Je peux supprimer mon compte à tout moment." : "I agree that AGAC stores my account data to provide the service. I can delete my account at any time."}</span></label>
+                <p className="mt-1 pl-7 text-caption"><Link className="link" to={to("privacy")}>{fr ? "Ce que la plateforme enregistre (confidentialité)" : "What the platform stores (privacy)"}</Link></p>
                 <Err k="terms" />
               </div>
             )}

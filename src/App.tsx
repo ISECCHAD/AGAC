@@ -35,6 +35,7 @@ const Connect = lazy(() => import("@/pages/Connect"));
 const Community = lazy(() => import("@/pages/Community"));
 const AdminCommunities = lazy(() => import("@/pages/AdminCommunities"));
 const Workspace = lazy(() => import("@/pages/Workspace"));
+const Privacy = lazy(() => import("@/pages/Privacy"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 /** Each route key is registered under both its FR and EN slug. */
@@ -69,6 +70,7 @@ export default function App() {
             {both("news", <News />)}
             {both("news", <Article />, "/:slug")}
             {both("contact", <Contact />)}
+            {both("privacy", <Privacy />)}
             {both("signin", <Account mode="signin" />)}
             {both("signup", <Account mode="signup" />)}
             {both("newPassword", <Account mode="newPassword" />)}

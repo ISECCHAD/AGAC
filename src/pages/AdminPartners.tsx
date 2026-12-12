@@ -60,7 +60,7 @@ function AdminPartnersInner() {
 
   return (
     <>
-      <Seo title={fr ? "Administration — partenaires" : "Admin — partners"} />
+      <Seo title={fr ? "Administration — partenaires" : "Admin — partners"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS</p><h1 className="text-h1">{fr ? "Gestion des partenaires" : "Partner management"}</h1></div>

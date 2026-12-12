@@ -6,7 +6,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.goto(U + '/'); await p.waitForURL('**/fr'); ok(p.url().endsWith('/fr'), 'root redirects to /fr (' + p.url() + ')');
   await p.goto(U + '/fr/intelligence-climatique');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/climate-intelligence');
-  ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'lang switch keeps page + sets <html lang=en>');
+  ok(await p.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 }).then(() => true, () => false), 'lang switch keeps page + sets <html lang=en>');
   ok((await p.$$eval('link[hreflang]', l => l.map(x => x.hreflang))).join() === 'fr,en,x-default', 'hreflang alternates');
   await p.goto(U + '/fr/partenaires/pnud'); ok(await p.locator('h1').innerText() === 'Programme des Nations Unies pour le développement (PNUD)', 'partner profile');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/partners/pnud'); ok(true, 'profile lang switch → /en/partners/pnud');
@@ -51,6 +51,38 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const csvText = require('fs').readFileSync(await dl.path(), 'utf8');
   ok(/^indicator,entity,iso3,year,value,unit/.test(csvText) && /Global Carbon Budget/.test(csvText) && /CC BY 4\.0/.test(csvText), 'CSV export carries the source and licence');
   ok(!(await p.getByText(/DONNÉES FICTIVES/).count()), 'no fictitious demo chart left on the page');
+
+  // Phase 7: static heads for crawlers and link previews (no JavaScript needed).
+  {
+    const raw = await (await p.request.get(U + '/en/about')).text();
+    ok(/<html lang="en">/.test(raw) && /<title>About AGAC — AGAC Intelligence<\/title>/.test(raw) && /property="og:title"/.test(raw), 'prerendered /en/about has its own lang, title and Open Graph tags');
+    const priv = await (await p.request.get(U + '/fr/espace')).text();
+    ok(!/data-seo/.test(priv), 'private pages are not prerendered');
+    const robots = await (await p.request.get(U + '/robots.txt')).text();
+    ok(/Disallow: \/fr\/admin\//.test(robots) && /Disallow: \/en\/workspace/.test(robots), 'robots.txt keeps admin and workspace out of search engines');
+    await p.goto(U + '/en/about');
+    await p.waitForFunction(() => document.querySelector('link[rel="canonical"]'), null, { timeout: 5000 }).catch(() => {});
+    ok(await p.evaluate(() => document.querySelectorAll('link[rel="canonical"]').length === 1 && document.querySelectorAll('meta[property="og:title"]').length === 1 && document.querySelectorAll('link[hreflang="en"]').length === 1), 'no duplicate head tags once the app takes over');
+    await p.goto(U + '/fr/connexion');
+    ok(await p.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === 'noindex', null, { timeout: 5000 }).then(() => true, () => false), 'sign-in page is noindex');
+  }
+
+  // Phase 7: a page chunk missing after a deploy reloads once, then shows a recoverable error.
+  {
+    const c = await b.newContext({ viewport: { width: 1280, height: 900 } }); const q = await c.newPage();
+    let loads = 0; q.on('load', () => loads++);
+    await q.route(/\/assets\/About-[^/]+\.js$/, (r) => r.abort());
+    await q.goto(U + '/fr');
+    await q.locator('footer').getByRole('link', { name: 'À propos', exact: true }).click();
+    const alert = q.getByRole('alert').filter({ hasText: 'nouvelle version' });
+    ok(await alert.waitFor({ timeout: 8000 }).then(() => true, () => false), 'missing chunk shows the new-version message');
+    ok(loads === 2, 'page reloaded exactly once before giving up (loads: ' + loads + ')');
+    ok(await q.locator('footer').getByRole('link', { name: 'Actualités', exact: true }).isVisible() && await q.locator('header').isVisible(), 'header and footer still usable on the error page');
+    await q.unroute(/\/assets\/About-[^/]+\.js$/);
+    await q.locator('footer').getByRole('link', { name: 'Actualités', exact: true }).click();
+    ok(await q.getByRole('alert').filter({ hasText: 'nouvelle version' }).waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'navigating away clears the error');
+    await c.close();
+  }
 
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(U + '/en');
   await p.getByRole('button', { name: 'Menu' }).click(); ok(await p.locator('#mobile-nav').getByText('News & Insights').waitFor({timeout:5000}).then(()=>true,()=>false), 'mobile drawer');
