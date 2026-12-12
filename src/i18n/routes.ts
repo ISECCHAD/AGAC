@@ -21,6 +21,8 @@ export const ROUTES = {
   workspace: { fr: "espace", en: "workspace" },
   admin: { fr: "admin/partenaires", en: "admin/partners" },
   adminUsers: { fr: "admin/utilisateurs", en: "admin/users" },
+  adminNews: { fr: "admin/actualites", en: "admin/news" },
+  adminLibrary: { fr: "admin/bibliotheque", en: "admin/library" },
 } as const satisfies Record<string, { fr: string; en: string }>;
 export type RouteKey = keyof typeof ROUTES;
 

@@ -17,16 +17,16 @@ browser-only admin prototype). To connect Supabase, follow `docs/SUPABASE-SETUP.
 
 **Tests**
 ```bash
-npm run test:db                      # 45 RLS/security tests on the real schema (PGlite)
+npm run test:db                      # 75 RLS/security tests on the real schema (PGlite)
 npm run build && npx vite preview --port 4173   # then, in another terminal:
 npm run test:e2e && npm run test:a11y
 npm run build:supabase-mock && npx vite preview --outDir dist-mock --port 4174
-npm run test:e2e:supabase            # UI checks against a mocked Supabase API
+npm run test:e2e:supabase            # UI + axe checks against a mocked Supabase API
 ```
 Browser tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
 
 - `docs/ARCHITECTURE.md` — users, journeys, IA, data model, roadmap
-- `docs/PHASE-1-REPORT.md`, `docs/PHASE-2-3-REPORT.md` — what works, what doesn't, open questions
+- `docs/PHASE-1-REPORT.md`, `docs/PHASE-2-3-REPORT.md`, `docs/PHASE-4-REPORT.md` — what works, what doesn't, open questions
 - `docs/SUPABASE-SETUP.md` — connecting the backend, step by step
 - `src/styles/tokens.css` — design tokens (with measured contrast)
 - `src/content/` — all bilingual content; `partners.seed.ts` holds the partner register

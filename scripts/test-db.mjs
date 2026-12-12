@@ -121,5 +121,55 @@ ok((await A(`insert into user_roles (user_id, role) values ('${LEARNER}', 'edito
 ok((await E(`select user_id from user_roles`)).rows?.every((r) => r.user_id === EDITOR), "editor sees only own roles");
 ok((await A(`select id from profiles`)).rows?.length === 4, "admin sees all profiles");
 
+// ================= Phase 4: News & Insights =================
+const art = await E(`insert into articles (locale, slug, title, summary, body, category) values ('fr', 'lancement-2026', 'Lancement 2026', 'Résumé', 'Corps du texte', 'announcement') returning id, translation_group`);
+ok(!!art.rows?.[0]?.id, "editor drafts an article");
+const ART = art.rows[0].id, GROUP = art.rows[0].translation_group;
+ok((await anon(`select id from articles`)).rows?.length === 0, "anon cannot see draft article");
+ok(/Only administrators/.test((await E(`update articles set status = 'published' where id = '${ART}'`)).error ?? ""), "editor cannot publish article");
+ok(/without a body/.test((await A(`insert into articles (locale, slug, title, status) values ('fr', 'vide', 'Vide', 'published')`)).error ?? ""), "cannot publish empty article");
+const pubA = await A(`update articles set status = 'published' where id = '${ART}' returning published_at, validated_by`);
+ok(!!pubA.rows?.[0]?.published_at && pubA.rows[0].validated_by === ADMIN, "admin publishes article (published_at + validator stamped)");
+ok((await anon(`select slug from articles where locale = 'fr'`)).rows?.length === 1, "anon reads published article");
+ok(!!(await E(`insert into articles (locale, slug, title, body, translation_group) values ('en', 'lancement-2026', 'Launch 2026', 'Body', '${GROUP}') returning id`)).rows?.[0], "English version linked by translation_group");
+ok(!!(await E(`insert into articles (locale, slug, title, body, translation_group) values ('en', 'other', 'Dup', 'B', '${GROUP}')`)).error, "only one version per language per article");
+ok(!!(await E(`insert into articles (locale, slug, title, body) values ('fr', 'lancement-2026', 'Doublon', 'B')`)).error, "slug unique within a language");
+await E(`update articles set title = 'Lancement 2026 (modifié)' where id = '${ART}'`);
+ok((await one(`select status from articles where id = '${ART}'`)).status === "pending_validation", "editor edit of published article → back to review");
+await A(`update articles set status = 'published', published_at = now() + interval '7 days' where id = '${ART}'`);
+ok((await anon(`select id from articles where id = '${ART}'`)).rows?.length === 0, "scheduled (future) article hidden from public");
+// (LEARNER was promoted to editor above; OTHER is still a plain learner here.)
+ok(!!(await as("authenticated", OTHER, `insert into articles (locale, slug, title, body) values ('fr', 'x', 'x', 'x')`)).error, "plain learner cannot write articles");
+ok((await E(`delete from articles where id = '${ART}' returning id`)).rows?.length === 0, "editor cannot delete articles");
+
+// ================= Phase 4: Data Lab library =================
+const pubRow = await E(`insert into publications (slug, title, authors, language, doc_type) values ('note-gouvernance', 'Note de gouvernance', '{}', 'fr', 'policy_brief') returning id`);
+ok(!!pubRow.rows?.[0]?.id, "editor drafts a publication");
+const PUB = pubRow.rows[0].id;
+const incomplete = await A(`update publications set status = 'published' where id = '${PUB}'`);
+ok(/author is required/.test(incomplete.error ?? ""), "publish blocked without author");
+await E(`update publications set authors = '{"A. Auteur"}', published_on = '2025-11-01', publisher = 'AGAC' where id = '${PUB}'`);
+ok(/theme is required/.test((await A(`update publications set status = 'published' where id = '${PUB}'`)).error ?? ""), "publish blocked without theme");
+await E(`update publications set themes = '{gouvernance}' where id = '${PUB}'`);
+ok(/geographic relevance/.test((await A(`update publications set status = 'published' where id = '${PUB}'`)).error ?? ""), "publish blocked without geography");
+await E(`update publications set geographies = '{TD}' where id = '${PUB}'`);
+ok((await A(`update publications set status = 'published' where id = '${PUB}' returning id`)).rows?.length === 1, "complete publication published by admin");
+ok((await anon(`select title from publications`)).rows?.length === 1, "anon reads published publication");
+ok(!!(await E(`update publications set url = 'http://insecure.example' where id = '${PUB}'`)).error, "non-https source URL rejected");
+
+// ================= Phase 4: account deletion =================
+ok(/Not signed in/.test((await anon(`select public.delete_my_account()`)).error ?? "") || /permission denied/.test((await anon(`select public.delete_my_account()`)).error ?? ""), "anon cannot call delete_my_account");
+ok(/last administrator/.test((await A(`select public.delete_my_account()`)).error ?? ""), "last admin cannot delete own account");
+// EDITOR authored articles and validated nothing; LEARNER is now also editor (granted above).
+ok(!(await E(`select public.delete_my_account()`)).error, "editor deletes own account");
+ok((await one(`select count(*)::int n from auth.users where id = '${EDITOR}'`)).n === 0, "auth user removed");
+ok((await one(`select count(*)::int n from profiles where id = '${EDITOR}'`)).n === 0 && (await one(`select count(*)::int n from user_roles where user_id = '${EDITOR}'`)).n === 0, "profile and roles cascade-deleted");
+ok((await one(`select count(*)::int n from articles where translation_group = '${GROUP}' and author_id is null`)).n === 2, "authored articles kept, author link cleared");
+ok((await one(`select count(*)::int n from audit_logs where action = 'SELF_DELETE' and row_id = '${EDITOR}'`)).n === 1, "deletion recorded in audit log");
+// A second admin can now leave; the validator link on partners is cleared, not blocking.
+await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [OTHER]);
+ok(!(await A(`select public.delete_my_account()`)).error, "admin who validated records can delete account once another admin exists");
+ok((await one(`select count(*)::int n from partners where validated_by = '${ADMIN}'`)).n === 0, "validated_by references cleared (no FK block)");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

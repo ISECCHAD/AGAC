@@ -36,7 +36,7 @@ create table public.profiles (
 create table public.user_roles (
   user_id uuid references auth.users(id) on delete cascade,
   role app_role not null,
-  granted_by uuid references auth.users(id),
+  granted_by uuid references auth.users(id) on delete set null,
   granted_at timestamptz not null default now(),
   primary key (user_id, role)
 );
@@ -95,7 +95,7 @@ create table public.media_assets (
   width int, height int,
   alt_fr text, alt_en text,
   usage_permission text not null default 'to_confirm' check (usage_permission in ('to_confirm', 'authorised', 'refused')),
-  uploaded_by uuid references auth.users(id) default auth.uid(),
+  uploaded_by uuid references auth.users(id) on delete set null default auth.uid(),
   created_at timestamptz not null default now()
 );
 
@@ -115,7 +115,7 @@ create table public.partners (
   description_fr text, description_en text,
   description_validated boolean not null default false,
   status editorial_status not null default 'draft',
-  validated_by uuid references auth.users(id),
+  validated_by uuid references auth.users(id) on delete set null,
   validated_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -148,7 +148,7 @@ create table public.partner_evidence (
   partner_id uuid,
   edition_id text,
   evidence_reference text not null check (char_length(trim(evidence_reference)) > 0),
-  recorded_by uuid references auth.users(id) default auth.uid(),
+  recorded_by uuid references auth.users(id) on delete set null default auth.uid(),
   recorded_at timestamptz not null default now(),
   primary key (partner_id, edition_id),
   foreign key (partner_id, edition_id) references public.partner_editions(partner_id, edition_id) on delete cascade

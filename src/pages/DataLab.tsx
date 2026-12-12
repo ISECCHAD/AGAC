@@ -1,0 +1,99 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { BookOpenText, Search } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleContext";
+import { GEO, LANG_NAME, PUBLICATION_TYPE, THEMES, labelOf, type PublicationType } from "@/content/library";
+import { PILLARS } from "@/content/pillars";
+import { contentApi, useAsync, type Publication } from "@/lib/content";
+import { EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
+import { Seo } from "@/components/layout/Seo";
+import { ListSkeleton, LoadError } from "./News";
+
+const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+export default function DataLab() {
+  const { t, to, lang } = useLocale();
+  const fr = lang === "fr";
+  const p = PILLARS.find((x) => x.id === "datalab")!;
+  const res = useAsync(() => contentApi.publicPublications(), []);
+  const [q, setQ] = useState(""); const [type, setType] = useState(""); const [theme, setTheme] = useState(""); const [geo, setGeo] = useState(""); const [doclang, setDoclang] = useState("");
+  const all = res.data ?? [];
+  const facets = useMemo(() => ({
+    types: [...new Set(all.map((x) => x.doc_type))], themes: [...new Set(all.flatMap((x) => x.themes))],
+    geos: [...new Set(all.flatMap((x) => x.geographies))], langs: [...new Set(all.map((x) => x.language))],
+  }), [all]);
+  const list = all.filter((x) =>
+    (!type || x.doc_type === type) && (!theme || x.themes.includes(theme)) && (!geo || x.geographies.includes(geo)) && (!doclang || x.language === doclang) &&
+    (!q.trim() || norm([x.title, x.authors.join(" "), x.publisher ?? "", x.abstract_fr ?? "", x.abstract_en ?? ""].join(" ")).includes(norm(q.trim()))));
+  const select = "h-10 rounded-md border border-line-strong bg-surface-elevated px-2 text-small";
+
+  return (
+    <>
+      <Seo title={t(p.name)} description={t(p.summary)} />
+      <PageHeader eyebrow={`${p.index} · ${t(p.tagline)}`} title={t(p.name)} lead={t(p.summary)}>
+        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{p.phase}</Tag></div>
+      </PageHeader>
+      <Section className="!pt-10">
+        <h2 className="mb-6 text-h2">{fr ? "Bibliothèque de recherche" : "Research library"}</h2>
+        {res.status === "unavailable" ? (
+          <EmptyState icon={BookOpenText} title={fr ? "Bibliothèque non connectée" : "Library not connected"}>
+            {fr ? "La bibliothèque s'affichera lorsque le serveur de la plateforme sera en service. Aucun document fictif n'est présenté." : "The library will appear once the platform server is live. No placeholder documents are shown."}
+          </EmptyState>
+        ) : (
+          <>
+            <div className="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto_auto]">
+              <label className="relative block"><span className="sr-only">{fr ? "Rechercher dans la bibliothèque" : "Search the library"}</span>
+                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={fr ? "Titre, auteur, source, résumé…" : "Title, author, source, abstract…"} className="h-10 w-full rounded-md border border-line-strong bg-surface-elevated pl-9 pr-3 text-small" />
+              </label>
+              <select aria-label={fr ? "Type" : "Type"} value={type} onChange={(e) => setType(e.target.value)} className={select}><option value="">{fr ? "Tous les types" : "All types"}</option>{facets.types.map((k) => <option key={k} value={k}>{t(PUBLICATION_TYPE[k as PublicationType])}</option>)}</select>
+              <select aria-label={fr ? "Thème" : "Theme"} value={theme} onChange={(e) => setTheme(e.target.value)} className={select}><option value="">{fr ? "Tous les thèmes" : "All themes"}</option>{facets.themes.map((k) => <option key={k} value={k}>{labelOf(THEMES, k, lang)}</option>)}</select>
+              <select aria-label={fr ? "Géographie" : "Geography"} value={geo} onChange={(e) => setGeo(e.target.value)} className={select}><option value="">{fr ? "Toutes zones" : "All regions"}</option>{facets.geos.map((k) => <option key={k} value={k}>{labelOf(GEO, k, lang)}</option>)}</select>
+              <select aria-label={fr ? "Langue du document" : "Document language"} value={doclang} onChange={(e) => setDoclang(e.target.value)} className={select}><option value="">{fr ? "Toutes langues" : "All languages"}</option>{facets.langs.map((k) => <option key={k} value={k}>{labelOf(LANG_NAME, k, lang)}</option>)}</select>
+            </div>
+            {res.status === "loading" && <ListSkeleton />}
+            {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
+            {res.status === "ready" && (
+              <>
+                <p className="mb-4 text-small text-ink-secondary" aria-live="polite"><span className="font-semibold tabular text-ink">{list.length}</span> {fr ? "document(s)" : "document(s)"}</p>
+                {list.length === 0
+                  ? <EmptyState icon={BookOpenText} title={all.length ? (fr ? "Aucun document ne correspond" : "No document matches") : (fr ? "Aucun document publié pour le moment" : "No documents published yet")}>{all.length ? (fr ? "Modifiez la recherche ou les filtres." : "Adjust the search or filters.") : (fr ? "Chaque document est vérifié (auteurs, date, source, thèmes, géographie) avant publication." : "Every document is checked (authors, date, source, themes, geography) before publication.")}</EmptyState>
+                  : <ul className="space-y-3">{list.map((x) => <PublicationCard key={x.id} p={x} />)}</ul>}
+              </>
+            )}
+          </>
+        )}
+        <div className="mt-14 grid gap-8 lg:grid-cols-2">
+          <div>
+            <h2 className="mb-4 text-h3">{fr ? "Capacités du module" : "Module capabilities"}</h2>
+            <ul className="divide-y divide-line-subtle rounded-md border hairline bg-surface-elevated">
+              {p.capabilities.map((c, i) => <li key={i} className="flex items-center justify-between gap-4 p-4 text-small"><span>{t(c.label)}</span><StatusPill status={c.status} /></li>)}
+            </ul>
+          </div>
+          <Notice tone="integrity" title={fr ? "Synthèses IA ancrées dans les sources" : "Source-grounded AI summaries"}>
+            {fr ? "Toute synthèse générée citera les documents consultables dont elle provient et distinguera faits vérifiés et interprétations." : "Any generated summary will cite the accessible documents it draws on and distinguish verified facts from interpretation."}
+            {" "}<Link to={to("contact")} className="link">{fr ? "Proposer un document" : "Suggest a document"}</Link>
+          </Notice>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function PublicationCard({ p }: { p: Publication }) {
+  const { to, lang } = useLocale();
+  const abstract = (lang === "fr" ? p.abstract_fr || p.abstract_en : p.abstract_en || p.abstract_fr) ?? "";
+  return (
+    <li className="group relative rounded-lg border hairline bg-surface-elevated p-5 hover:shadow-lg">
+      <div className="flex flex-wrap items-center gap-2 text-caption">
+        <Tag>{labelOf(PUBLICATION_TYPE, p.doc_type, lang)}</Tag>
+        {p.agac_produced && <Tag tone="vegetation">AGAC</Tag>}
+        <span className="text-ink-secondary">{p.published_on?.slice(0, 4)} · {labelOf(LANG_NAME, p.language, lang)}</span>
+      </div>
+      <h3 className="mt-2 text-h3" lang={p.language}><Link to={to("datalab", p.slug)} className="after:absolute after:inset-0">{p.title}</Link></h3>
+      <p className="mt-1 text-small text-ink-secondary">{p.authors.join(", ")}{p.publisher ? ` — ${p.publisher}` : ""}</p>
+      {abstract && <p className="mt-2 line-clamp-2 text-small">{abstract}</p>}
+      <div className="mt-3 flex flex-wrap gap-1.5">{p.themes.map((th) => <Tag key={th} tone="water">{labelOf(THEMES, th, lang)}</Tag>)}{p.geographies.map((g) => <Tag key={g}>{labelOf(GEO, g, lang)}</Tag>)}</div>
+    </li>
+  );
+}

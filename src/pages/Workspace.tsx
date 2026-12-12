@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, Gauge, LogOut, Shield, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, LogOut, Newspaper, Shield, Users } from "lucide-react";
+import { contentApi } from "@/lib/content";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAuth, type Profile } from "@/lib/auth";
 import { RequireAuth, ROLE_LABEL } from "@/components/auth";
@@ -25,6 +26,8 @@ function WorkspaceInner() {
     { href: to("intelligence"), icon: Gauge, label: fr ? "Catalogue d'indicateurs" : "Indicator catalogue", show: true },
     { href: to("archive"), icon: Building2, label: "AGAC 2025", show: true },
     { href: to("admin"), icon: Shield, label: fr ? "Gestion des partenaires" : "Partner management", show: auth.isStaff },
+    { href: to("adminNews"), icon: Newspaper, label: fr ? "Actualités (CMS)" : "News (CMS)", show: auth.isStaff },
+    { href: to("adminLibrary"), icon: BookOpen, label: fr ? "Bibliothèque (CMS)" : "Library (CMS)", show: auth.isStaff },
     { href: to("adminUsers"), icon: Users, label: fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
   ].filter((s) => s.show);
 
@@ -65,7 +68,10 @@ function WorkspaceInner() {
               <p className="mt-3 text-caption text-ink-secondary">{fr ? "Progression, ressources enregistrées et recommandations apparaîtront ici à l'ouverture des modules." : "Progress, saved resources and recommendations will appear here as modules open."}</p>
             </div>
           </div>
-          {p ? <ProfileForm profile={p} /> : <Notice tone="warning">{fr ? "Profil introuvable. Rechargez la page ; si le problème persiste, contactez l'équipe." : "Profile not found. Reload the page; if this persists, contact the team."}</Notice>}
+          <div className="space-y-8">
+            {p ? <ProfileForm profile={p} /> : <Notice tone="warning">{fr ? "Profil introuvable. Rechargez la page ; si le problème persiste, contactez l'équipe." : "Profile not found. Reload the page; if this persists, contact the team."}</Notice>}
+            <DeleteAccount />
+          </div>
         </div>
       </Section>
     </>
@@ -125,6 +131,49 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <p className="text-caption text-ink-secondary">{fr ? "Votre profil n'apparaît dans l'annuaire que si vous cochez la première case ET choisissez « Membres » ou « Public »." : "Your profile appears in the directory only if you tick the first box AND choose “Members” or “Public”."}</p>
       </fieldset>
       <Button type="submit" disabled={state === "saving"} aria-busy={state === "saving"}>{state === "saving" ? (fr ? "Enregistrement…" : "Saving…") : (fr ? "Enregistrer" : "Save")}</Button>
+    </form>
+  );
+}
+
+const CONFIRM_WORD = { fr: "SUPPRIMER", en: "DELETE" } as const;
+
+/** Self-service erasure. The server function removes the auth user (profile and roles cascade) and refuses for the last administrator. */
+function DeleteAccount() {
+  const { lang } = useLocale();
+  const fr = lang === "fr";
+  const word = CONFIRM_WORD[lang];
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (typed.trim() !== word) return;
+    setBusy(true); setError(null);
+    try {
+      await contentApi.deleteMyAccount();
+      window.location.assign(`/${lang}`);
+    } catch (err) {
+      const m = err instanceof Error ? err.message : String(err);
+      setError(/last administrator/i.test(m)
+        ? (fr ? "Vous êtes le·la dernier·ère administrateur·rice. Désignez d'abord un·e autre administrateur·rice." : "You are the last administrator. Appoint another administrator first.")
+        : (fr ? "La suppression a échoué : " : "Deletion failed: ") + m);
+      setBusy(false);
+    }
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4 rounded-lg border border-status-error/40 bg-surface-elevated p-6" aria-labelledby="del-title">
+      <h2 id="del-title" className="text-h3 text-status-error">{fr ? "Supprimer mon compte" : "Delete my account"}</h2>
+      <p className="text-small text-ink-secondary">{fr
+        ? "Votre compte, votre profil et vos rôles sont supprimés définitivement. Les contenus éditoriaux et le journal d'audit sont conservés, sans lien vers vous. Cette action est irréversible."
+        : "Your account, profile and roles are permanently deleted. Editorial content and the audit log are kept, without a link to you. This cannot be undone."}</p>
+      {error && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{error}</div>}
+      <label className="block text-small font-medium">{fr ? `Tapez ${word} pour confirmer` : `Type ${word} to confirm`}
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="mt-1.5 block w-full rounded-md border border-line-strong bg-surface-elevated px-3 py-2.5 text-body" /></label>
+      <button type="submit" disabled={typed.trim() !== word || busy} aria-busy={busy}
+        className="inline-flex items-center gap-2 rounded-md bg-status-error px-4 py-2.5 text-small font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+        {busy ? (fr ? "Suppression…" : "Deleting…") : (fr ? "Supprimer définitivement" : "Delete permanently")}
+      </button>
     </form>
   );
 }

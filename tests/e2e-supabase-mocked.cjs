@@ -24,6 +24,23 @@ const FULL = [P(1, 'sei', 'SEI', 'SEI'), P(2, 'pnud', 'PNUD', 'UNDP'), P(3, 'bro
 const PUBLIC = FULL.filter((p) => p.status === 'published').map((p) => ({ id: p.id, slug: p.slug, name_fr: p.name_fr, name_en: p.name_en, short_name: null, website: null,
   description_fr: null, description_en: null, logo_path: p.media_assets.storage_path, alt_fr: null, alt_en: null, edition_id: '2025', display_order: 1, contribution_documented: false, categories: [], contribution_fr: null, contribution_en: null }));
 
+// Editorial content (in-memory, mutated by the tests)
+const A = (id, group, locale, slug, title, status, body) => ({ id, translation_group: group, locale, slug, title, summary: 'Résumé ' + title, body, category: 'research', tags: ['sahel'], byline: 'Équipe AGAC', featured: false, status, published_at: status === 'published' ? '2026-12-01T10:00:00Z' : null, updated_at: '2026-12-01T10:00:00Z' });
+const ARTICLES = [
+  A('a1', 'g1', 'fr', 'analyse-sahel', 'Analyse Sahel', 'published', '## Contexte\n\nTexte **important** avec [lien](https://example.org).\n\n- un\n- deux'),
+  A('a2', 'g1', 'en', 'sahel-analysis', 'Sahel analysis', 'published', '## Context\n\nBody.'),
+  A('a3', 'g2', 'en', 'english-only', 'English only piece', 'published', 'Only in English.'),
+  A('a4', 'g3', 'fr', 'brouillon-secret', 'Brouillon secret', 'draft', 'wip'),
+];
+const PUBS = [
+  { id: 'p1', slug: 'rapport-lac-tchad', title: 'Rapport Lac Tchad', authors: ['Doe, J.'], publisher: 'Institut X', published_on: '2025-06-01', url: 'https://example.org/r.pdf', language: 'fr', doc_type: 'report', themes: ['adaptation'], geographies: ['TD'], abstract_fr: 'Résumé du rapport.', abstract_en: null, references_text: null, agac_produced: false, status: 'published', updated_at: '2026-12-01' },
+  { id: 'p2', slug: 'policy-brief-water', title: 'Water policy brief', authors: ['Roe, R.'], publisher: 'Think tank Y', published_on: '2024-02-01', url: null, language: 'en', doc_type: 'policy_brief', themes: ['eau'], geographies: ['sahel'], abstract_fr: null, abstract_en: 'Brief.', references_text: null, agac_produced: true, status: 'published', updated_at: '2026-12-01' },
+  { id: 'p3', slug: 'incomplet', title: 'Document incomplet', authors: [], publisher: null, published_on: null, url: null, language: 'fr', doc_type: 'report', themes: [], geographies: [], abstract_fr: null, abstract_en: null, references_text: null, agac_produced: false, status: 'pending_validation', updated_at: '2026-12-01' },
+];
+const RPC = [];
+// Minimal PostgREST filter: col=eq.value (other operators ignored).
+const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
+
 async function mock(page, log) {
   await page.route(SB + '/**', async (route) => {
     const req = route.request(); const url = new URL(req.url()); const path = url.pathname; const method = req.method();
@@ -61,6 +78,27 @@ async function mock(page, log) {
         return route.fulfill({ status: 204 });
       }
     }
+    for (const [table, store] of [['articles', ARTICLES], ['publications', PUBS]]) {
+      if (path !== '/rest/v1/' + table) continue;
+      const staff = me && me[1].roles.some((r) => r === 'admin' || r === 'editor');
+      const visible = staff ? store : store.filter((r) => r.status === 'published');
+      if (method === 'GET') return rows(filt(visible, url));
+      if (!staff) return json(403, { code: '42501', message: 'new row violates row-level security policy' });
+      if (method === 'POST') { const body = JSON.parse(req.postData()); const row = { id: 'n' + store.length, translation_group: 'gn' + store.length, updated_at: '2026-12-12', ...body }; store.unshift(row); log.push('INSERT ' + table + ' ' + JSON.stringify(body)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') {
+        const body = JSON.parse(req.postData()); const target = filt(store, url);
+        if (body.status === 'published' && !me[1].roles.includes('admin')) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        if (body.status === 'published' && table === 'publications' && target.some((r) => !r.authors.length)) return json(400, { code: 'P0001', message: 'Cannot publish: at least one author is required' });
+        target.forEach((r) => Object.assign(r, body)); log.push('PATCH ' + table + ' ' + JSON.stringify(body)); return route.fulfill({ status: 204 });
+      }
+      if (method === 'DELETE') { if (!me[1].roles.includes('admin')) return json(403, { message: 'denied' }); filt(store, url).forEach((r) => store.splice(store.indexOf(r), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/rpc/delete_my_account') {
+      if (!me) return json(401, { message: 'Not signed in' });
+      RPC.push(me[0]);
+      if (me[1].roles.includes('admin')) return json(400, { code: 'P0001', message: 'The last administrator cannot delete their account: appoint another administrator first' });
+      return route.fulfill({ status: 204 });
+    }
     if (path === '/rest/v1/audit_logs') return rows([]);
     return json(404, { message: 'unmocked ' + path });
   });
@@ -71,6 +109,14 @@ async function mock(page, log) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage(); const log = []; await mock(page, log);
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js', { paths: [process.cwd()] }), 'utf8');
+  const shot = (n) => process.env.SHOTS ? page.screenshot({ path: process.env.SHOTS + '/' + n + '.png', fullPage: false }) : null;
+  const axeOk = async (name) => {
+    await shot(name.replace(/\W+/g, '-'));
+    await page.addScriptTag({ content: AXE });
+    const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
+    ok(v.length === 0, 'axe: ' + name + (v.length ? ' → ' + v.join('; ') : ''));
+  };
   const wait = (loc) => loc.waitFor({ timeout: 6000 }).then(() => true, () => false);
 
   // Public data via the public view only
@@ -161,6 +207,110 @@ async function mock(page, log) {
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Create an account' }).click();
   ok(await wait(page.getByText('Check your inbox')), 'sign-up → email confirmation screen');
+
+  // ── Phase 4: News & Insights (public)
+  await page.goto(U + '/fr/actualites');
+  ok(await wait(page.getByRole('link', { name: 'Analyse Sahel' })), 'news list shows published FR article');
+  ok(!(await page.getByText('Brouillon secret').count()), 'draft article not listed publicly');
+  await axeOk('news list');
+  ok(!(await page.getByText('Sahel analysis').count()), 'FR list does not mix in EN articles');
+  await page.getByRole('link', { name: 'Analyse Sahel' }).click();
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Analyse Sahel' })), 'article page renders title');
+  ok(await wait(page.getByRole('heading', { level: 2, name: 'Contexte' })), 'markdown heading rendered');
+  ok((await page.locator('article strong', { hasText: 'important' }).count()) === 1, 'bold rendered as element');
+  ok(await wait(page.getByRole('link', { name: 'Read in English' })), 'link to the English translation');
+  await axeOk('article page');
+  await page.goto(U + '/fr/actualites/sahel-analysis');
+  await page.waitForURL('**/en/news/sahel-analysis', { timeout: 6000 }).catch(() => {});
+  ok(page.url().endsWith('/fr/actualites/analyse-sahel') || page.url().endsWith('/en/news/sahel-analysis'), 'EN slug under /fr resolves to a translation: ' + page.url());
+  await page.goto(U + '/fr/actualites/english-only');
+  ok(await wait(page.getByText('Article disponible en anglais uniquement')), 'untranslated article flagged honestly');
+  await page.goto(U + '/fr/actualites/brouillon-secret');
+  ok(await wait(page.getByText('Article introuvable')), 'draft article URL → not found');
+
+  // ── Phase 4: Data Lab library (public)
+  await page.goto(U + '/fr/data-lab');
+  ok(await wait(page.getByRole('link', { name: 'Rapport Lac Tchad' })), 'library lists published documents');
+  ok(!(await page.getByText('Document incomplet').count()), 'pending document not listed');
+  await axeOk('library');
+  await page.getByPlaceholder('Titre, auteur, source, résumé…').fill('water');
+  ok(await wait(page.getByRole('link', { name: 'Water policy brief' })) && !(await page.getByRole('link', { name: 'Rapport Lac Tchad' }).count()), 'library search filters');
+  await page.getByPlaceholder('Titre, auteur, source, résumé…').fill('');
+  await page.getByLabel('Langue du document').selectOption('fr');
+  ok(!(await page.getByRole('link', { name: 'Water policy brief' }).count()), 'language filter works');
+  await page.getByRole('link', { name: 'Rapport Lac Tchad' }).click();
+  ok(await wait(page.getByText('Citer ce document')), 'publication page shows citation');
+  ok(await wait(page.getByText('Doe, J.').first()), 'publication page shows authors');
+  await axeOk('publication page');
+
+  // ── Phase 4: editor CMS
+  await page.goto(U + '/fr/connexion');
+  await page.getByLabel('Adresse e-mail').fill('editor@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-2');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/espace');
+  ok(await wait(page.getByRole('link', { name: /Actualités \(CMS\)/ })), 'editor sees News CMS shortcut');
+  await page.goto(U + '/fr/admin/actualites');
+  ok(await wait(page.getByRole('row', { name: /Brouillon secret/ })), 'editor sees drafts in CMS');
+  await axeOk('news CMS');
+  await page.getByRole('button', { name: 'Nouvel article' }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText('Le titre est requis.')), 'title required');
+  await page.getByLabel('Titre', { exact: true }).fill('Énergie & climat');
+  await page.getByLabel('Corps de l\'article').fill('## Partie\n\nTexte.');
+  await page.getByRole('button', { name: 'Aperçu' }).click();
+  ok(await wait(page.getByRole('dialog').getByRole('heading', { name: 'Partie' })), 'preview renders markdown');
+  await axeOk('article editor drawer');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText('Article enregistré.')), 'article saved');
+  ok(log.some((l) => l.startsWith('INSERT articles') && l.includes('"slug":"energie-climat"') && l.includes('"status":"draft"')), 'new article inserted as draft with slug');
+  const newRow = page.getByRole('row', { name: /Énergie & climat/ });
+  await newRow.getByRole('button', { name: 'Soumettre' }).click();
+  ok(await wait(page.getByRole('row', { name: /Énergie & climat/ }).getByText('En attente de validation')), 'editor submits for validation');
+  ok(!(await page.getByRole('row', { name: /Énergie & climat/ }).getByRole('button', { name: /Valider & publier/ }).count()), 'editor has no publish button in CMS');
+  ok(!(await page.getByRole('button', { name: 'Supprimer' }).count()), 'editor has no delete button');
+  await page.goto(U + '/fr/admin/bibliotheque');
+  ok(await wait(page.getByRole('row', { name: /Document incomplet/ }).getByText(/Manque/)), 'library CMS shows missing metadata');
+  await axeOk('library CMS');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await wait(page.getByText('Connexion requise')), 'editor signed out (CMS)');
+
+  // ── Phase 4: admin publishes; guard visible
+  await page.goto(U + '/fr/connexion');
+  await page.getByLabel('Adresse e-mail').fill('admin@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-1');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/espace');
+  await page.goto(U + '/fr/admin/actualites');
+  const pr = page.getByRole('row', { name: /Énergie & climat/ });
+  await pr.getByRole('button', { name: /Valider & publier/ }).click();
+  ok(await wait(page.getByRole('row', { name: /Énergie & climat/ }).getByText('Publié')), 'admin publishes article');
+  ok(log.some((l) => l.startsWith('PATCH articles') && l.includes('"status":"published"')), 'publish sent as PATCH');
+  await page.goto(U + '/fr/admin/bibliotheque');
+  ok(await wait(page.getByRole('row', { name: /Document incomplet/ }).getByRole('button', { name: /Valider & publier/ })), 'admin sees publish on library row');
+  ok(await page.getByRole('row', { name: /Document incomplet/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'publish disabled while metadata incomplete');
+  // Last-admin deletion refused, message shown
+  await page.goto(U + '/fr/espace');
+  const del = page.getByRole('button', { name: 'Supprimer définitivement' });
+  ok(await wait(del) && await del.isDisabled(), 'delete button disabled until confirmation typed');
+  await axeOk('workspace with delete form');
+  await page.getByLabel('Tapez SUPPRIMER pour confirmer').fill('SUPPRIMER');
+  await del.click();
+  ok(await wait(page.getByText('Vous êtes le·la dernier·ère administrateur·rice.', { exact: false })), 'last admin cannot delete account (message shown)');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await wait(page.getByText('Connexion requise')), 'admin signed out (CMS)');
+
+  // ── Phase 4: learner deletes own account (English UI)
+  await page.goto(U + '/en/sign-in');
+  await page.getByLabel('Email address').fill('learner@agac.test');
+  await page.getByLabel('Password').fill('correct-horse-3');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL('**/en/workspace');
+  await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await page.waitForURL(U + '/en', { timeout: 6000 }).catch(() => {});
+  ok(RPC.includes('learner@agac.test'), 'delete_my_account RPC called for the signed-in user');
+  ok(page.url() === U + '/en' || page.url() === U + '/en/', 'redirected home after deletion: ' + page.url());
 
   ok(errors.length === 0, 'no uncaught page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await b.close();
