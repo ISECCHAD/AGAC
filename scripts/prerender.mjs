@@ -19,7 +19,10 @@ import { createRequire } from "node:module";
 const args = process.argv.slice(2);
 const optional = args.includes("--optional");
 const OUT = args.includes("--out") ? args[args.indexOf("--out") + 1] : "dist";
-const rawSite = (process.env.VITE_SITE_URL ?? "").trim().replace(/\/+$/, "");
+import { loadEnv } from "vite";
+// Same sources as the app build: .env.production (and .env.local etc.), overridden by the shell.
+const env = loadEnv("production", process.cwd(), "VITE_");
+const rawSite = (process.env.VITE_SITE_URL ?? env.VITE_SITE_URL ?? "").trim().replace(/\/+$/, "");
 const SITE = /^https:\/\/[^/\s]+$/.test(rawSite) ? rawSite : "";
 if (rawSite && !SITE) console.warn(`prerender: VITE_SITE_URL "${rawSite}" ignored (must be https://host, no path)`);
 
