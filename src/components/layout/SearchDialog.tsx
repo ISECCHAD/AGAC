@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpenText, Building2, FileText, Gauge, GraduationCap, MessagesSquare, Newspaper, Search, UserRound } from "lucide-react";
+import { ArrowRight, BookOpenText, Building2, FileText, Gauge, GraduationCap, Lightbulb, MessagesSquare, Newspaper, Search, UserRound } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { NAV, UI } from "@/content/ui";
 import { PILLARS } from "@/content/pillars";
@@ -10,10 +10,11 @@ import { CONTENT_AVAILABLE, contentApi, type Article, type Publication } from "@
 import { learningApi, pick, type Course } from "@/lib/learning";
 import { connectApi, type CommunityOverview, type DirectoryEntry } from "@/lib/connect";
 import { useAuth } from "@/lib/auth";
+import { innovationApi, type Opportunity } from "@/lib/innovation";
 
-type Group = "page" | "indicator" | "partner" | "article" | "publication" | "course" | "community" | "person";
+type Group = "page" | "indicator" | "partner" | "article" | "publication" | "course" | "community" | "person" | "opportunity";
 type Hit = { id: string; group: Group; title: string; hint: string; href: string };
-type Remote = { articles: Article[]; publications: Publication[]; courses: Course[]; communities: CommunityOverview[]; people: DirectoryEntry[] };
+type Remote = { articles: Article[]; publications: Publication[]; courses: Course[]; communities: CommunityOverview[]; people: DirectoryEntry[]; opportunities: Opportunity[] };
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** Unified search over PUBLISHED content only (drafts/pending partners are never indexed). */
@@ -38,8 +39,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (!open || !CONTENT_AVAILABLE || remoteKey === key) return;
     setRemoteKey(key);
     const keep = <T,>(p: Promise<T>) => p.catch(() => undefined);
-    Promise.all([keep(contentApi.publicArticles(lang)), keep(contentApi.publicPublications()), keep(learningApi.publicCourses()), keep(connectApi.communities()), keep(connectApi.directory())])
-      .then(([articles, publications, courses, communities, people]) => setRemote({ articles, publications, courses, communities, people }));
+    Promise.all([keep(contentApi.publicArticles(lang)), keep(contentApi.publicPublications()), keep(learningApi.publicCourses()), keep(connectApi.communities()), keep(connectApi.directory()), keep(innovationApi.publicOpportunities())])
+      .then(([articles, publications, courses, communities, people, opportunities]) => setRemote({ articles, publications, courses, communities, people, opportunities }));
   }, [open, lang, key, remoteKey]);
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     ...INDICATORS.map((i) => ({ id: "ind-" + i.id, group: "indicator" as const, title: t(i.name), hint: `${t(THEME_LABEL[i.theme])} · ${i.source.name}`, href: to("intelligence") + "#" + i.id })),
     ...partnerStore.publishedFor("2025").map((p) => ({ id: "pt-" + p.id, group: "partner" as const, title: t(p.name), hint: "AGAC 2025", href: to("partners", p.slug) })),
     ...(remote.courses ?? []).map((c) => ({ id: "co-" + c.id, group: "course" as const, title: pick(c, lang).text, hint: (lang === "fr" ? c.summary_fr || c.summary_en : c.summary_en || c.summary_fr) ?? "", href: to("formation", c.slug) })),
+    ...(remote.opportunities ?? []).map((o) => ({ id: "op-" + o.id, group: "opportunity" as const, title: pick(o, lang).text, hint: o.organiser, href: to("innovation", o.slug) })),
     ...(remote.communities ?? []).map((c) => ({ id: "cm-" + c.id, group: "community" as const, title: lang === "fr" ? c.name_fr : c.name_en, hint: (lang === "fr" ? c.description_fr : c.description_en)?.slice(0, 120) ?? "", href: to("connect", c.slug) })),
     ...(remote.people ?? []).map((d) => ({ id: "pe-" + d.id, group: "person" as const, title: d.display_name, hint: [d.headline, d.organisation].filter(Boolean).join(" — "), href: `${to("connect")}?q=${encodeURIComponent(d.display_name)}#dir-title` })),
     ...(remote.publications ?? []).map((p) => ({ id: "pu-" + p.id, group: "publication" as const, title: p.title, hint: [p.authors.join(", "), p.publisher].filter(Boolean).join(" — "), href: to("datalab", p.slug) })),
@@ -69,9 +71,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   }, [q, index]);
 
   const go = (h: Hit) => { onClose(); nav(h.href); };
-  const icon = { page: FileText, indicator: Gauge, partner: Building2, article: Newspaper, publication: BookOpenText, course: GraduationCap, community: MessagesSquare, person: UserRound };
+  const icon = { page: FileText, indicator: Gauge, partner: Building2, article: Newspaper, publication: BookOpenText, course: GraduationCap, community: MessagesSquare, person: UserRound, opportunity: Lightbulb };
   const groupLabel = { page: { fr: "Page", en: "Page" }, indicator: { fr: "Indicateur", en: "Indicator" }, partner: { fr: "Partenaire", en: "Partner" },
-    article: { fr: "Article", en: "Article" }, publication: { fr: "Document", en: "Document" }, course: { fr: "Formation", en: "Course" }, community: { fr: "Communauté", en: "Community" }, person: { fr: "Membre", en: "Member" } };
+    article: { fr: "Article", en: "Article" }, publication: { fr: "Document", en: "Document" }, course: { fr: "Formation", en: "Course" }, community: { fr: "Communauté", en: "Community" }, person: { fr: "Membre", en: "Member" }, opportunity: { fr: "Opportunité", en: "Opportunity" } };
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={t(UI.search)}

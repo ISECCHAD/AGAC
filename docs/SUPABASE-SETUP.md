@@ -22,7 +22,8 @@ supabase db push
 Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_2025.sql`, then
 `0003_news_library_account.sql` (news, research library, account deletion), then
 `0004_learning_catalogue.sql` (courses, modules, enrolments, progress), then
-`0005_connect.sql` (directory view, communities, posts, moderation, reports) into **SQL Editor**
+`0005_connect.sql` (directory view, communities, posts, moderation, reports), then
+`0006_innovation_assistant.sql` (opportunities, saved opportunities, assistant search and quota) into **SQL Editor**
 and run each one, in that order.
 
 ## 3. Storage for uploaded logos
@@ -78,3 +79,28 @@ The emissions dashboard does not need Supabase. Its data is a file in the reposi
 `src/data/emissions.generated.json`, built from Our World in Data and pinned to one commit.
 To refresh it, run `npm run data:emissions`. Review the diff: the page shows the new commit and date.
 Then rebuild and redeploy.
+
+## The document assistant (Edge Function `assistant`)
+The assistant runs on the server. The Anthropic API key is stored only as a secret of the Supabase function. It is never in the website's code.
+
+1. Create an API key in the Claude Console (platform.claude.com → API keys). Give it a spending limit in the Console.
+2. Store it as a function secret, then deploy the function:
+```bash
+supabase secrets set ANTHROPIC_API_KEY=<your key>
+```
+```bash
+supabase secrets set ASSISTANT_ALLOWED_ORIGINS=https://<your-domain>
+```
+```bash
+supabase functions deploy assistant
+```
+Keep JWT verification on (the default): only signed-in members can call the function.
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` are provided to the function automatically. The function never uses the service-role key: it searches and records usage with the member's own rights.
+
+**What it does.** It reserves one question from the member's daily quota (20 per 24 hours, set in `assistant_daily_limit()`). It searches published content only (`assistant_search`): articles, library documents, courses and open opportunities. If nothing matches, it says so without calling the model. Otherwise it sends up to 8 excerpts to Claude (`claude-opus-5-5`) with citations turned on, and returns the cited answer. Server-side fallback is on: if the model declines a request for safety reasons, the API retries it on a suitable fallback model.
+
+**What is stored.** Only counts per question are stored in `assistant_usage`: tokens, number of sources and outcome. The question and the answer are not stored. The member's question and the excerpts are sent to Anthropic to generate the answer. The page says so.
+
+**If the function is not deployed** or the key is missing, the page says the assistant is not enabled. The rest of the site works normally.
+
+`npm run test:assistant` type-checks the function against the Anthropic SDK and tests its logic without calling the API.

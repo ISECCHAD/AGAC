@@ -27,8 +27,8 @@ export const UI = {
   searchPlaceholder: { fr: "Formations, documents, partenaires, pages…", en: "Courses, documents, partners, pages…" },
   searchEmpty: { fr: "Aucun résultat publié pour cette recherche.", en: "No published results for this search." },
   searchScope: {
-    fr: "La recherche couvre les pages, indicateurs, partenaires, formations, documents et articles publiés. Experts, communautés et opportunités seront ajoutés avec leurs modules.",
-    en: "Search covers published pages, indicators, partners, courses, documents and articles. Experts, communities and opportunities will be added with their modules.",
+    fr: "La recherche couvre les pages, indicateurs, partenaires, formations, documents, articles, opportunités et communautés publiés, ainsi que les profils de l'annuaire visibles pour vous.",
+    en: "Search covers published pages, indicators, partners, courses, documents, articles, opportunities and communities, plus the directory profiles visible to you.",
   },
   language: { fr: "Langue", en: "Language" },
   primaryNav: { fr: "Navigation principale", en: "Main navigation" },

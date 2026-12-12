@@ -265,6 +265,68 @@ ok(!(await as("authenticated", U1, `select public.delete_my_account()`)).error, 
 ok((await one(`select count(*)::int n from community_posts where author_id = '${U1}'`)).n === 0 && (await one(`select count(*)::int n from community_members where user_id = '${U1}'`)).n === 0, "posts and memberships erased with the account");
 ok((await one(`select count(*)::int n from post_reports where post_id = '${POST}'`)).n === 0, "reports on erased posts removed");
 
+// ================= Phase 6: Innovation & assistant =================
+const U4 = await mk("u4@example.org", { display_name: "Djibril" });
+const as4 = (sql, p) => as("authenticated", U4, sql, p);
+const today = new Date().toISOString().slice(0, 10);
+const opp = await E(`insert into opportunities (slug, kind, title_fr, title_en, organiser) values ('bourse-eau-sahel', 'scholarship', 'Bourse eau Sahel', 'Sahel water scholarship', 'Fondation X') returning id`);
+const OPP = opp.rows?.[0]?.id;
+ok(!!OPP, "editor creates an opportunity draft");
+ok(/Only administrators can publish/i.test((await E(`update opportunities set status = 'published' where id = '${OPP}'`)).error ?? ""), "editor cannot publish an opportunity");
+ok(/summaries are required/.test((await A(`update opportunities set status = 'published' where id = '${OPP}'`)).error ?? ""), "publish blocked without FR+EN summaries");
+await E(`update opportunities set summary_fr = 'Bourse de master en hydrologie pour jeunes du Sahel.', summary_en = 'Master scholarship in hydrology for young people from the Sahel.', themes = '{eau}' where id = '${OPP}'`);
+ok(/official https page/.test((await A(`update opportunities set status = 'published' where id = '${OPP}'`)).error ?? ""), "publish blocked without the official page");
+ok(!!(await E(`update opportunities set official_url = 'http://example.org' where id = '${OPP}'`)).error, "official page must be https");
+await E(`update opportunities set official_url = 'https://example.org/bourse' where id = '${OPP}'`);
+ok(/deadline/.test((await A(`update opportunities set status = 'published' where id = '${OPP}'`)).error ?? ""), "publish blocked without a deadline or rolling");
+await E(`update opportunities set deadline = current_date + 30 where id = '${OPP}'`);
+ok(/checked/.test((await A(`update opportunities set status = 'published' where id = '${OPP}'`)).error ?? ""), "publish blocked until the official page check is recorded");
+ok(/more than 90 days/.test((await A(`update opportunities set source_checked_on = current_date - 120, status = 'published' where id = '${OPP}'`)).error ?? ""), "publish blocked when the check is older than 90 days");
+ok(!!(await E(`update opportunities set rolling = true where id = '${OPP}'`)).error, "rolling and a fixed deadline are exclusive");
+ok(!(await A(`update opportunities set source_checked_on = current_date, status = 'published' where id = '${OPP}'`)).error, "admin publishes a complete, checked opportunity");
+const draftOpp = (await E(`insert into opportunities (slug, title_fr, organiser) values ('brouillon-opp', 'Appel brouillon hydrologie', 'Org') returning id`)).rows?.[0]?.id;
+ok((await anon(`select slug from opportunities`)).rows?.map((r) => r.slug).join() === "bourse-eau-sahel", "anon sees only published opportunities");
+ok((await as4(`select id from opportunities where id = '${draftOpp}'`)).rows?.length === 0, "learner cannot read draft opportunities");
+// Saved opportunities
+ok(!(await as4(`insert into saved_opportunities (opportunity_id) values ('${OPP}')`)).error, "learner saves a published opportunity");
+ok(!!(await as4(`insert into saved_opportunities (opportunity_id) values ('${draftOpp}')`)).error, "cannot save a draft opportunity");
+ok(!!(await as4(`insert into saved_opportunities (user_id, opportunity_id) values ('${LEARNER}', '${OPP}')`)).error, "cannot save for someone else");
+ok((await E(`select * from saved_opportunities`)).rows?.length === 0, "others' saved items are private (even to staff)");
+ok((await as4(`select * from saved_opportunities`)).rows?.length === 1, "learner reads own saved items");
+// Assistant retrieval: published only, even for staff
+await A(`insert into articles (locale, slug, title, summary, body, status) values ('fr', 'inondations-tchad', 'Inondations au Tchad', 'Bilan des inondations', 'Les inondations de 2024 ont touché plusieurs provinces.', 'published')`);
+await E(`insert into articles (locale, slug, title, body) values ('fr', 'brouillon-inondations', 'Brouillon inondations secrètes', 'Inondations secrètes non publiées.')`);
+await A(`insert into articles (locale, slug, title, body, status, published_at) values ('fr', 'inondations-futur', 'Inondations futures', 'Inondations programmées.', 'published', now() + interval '3 days')`);
+ok(!!(await anon(`select * from assistant_search('inondations')`)).error, "anon cannot call assistant_search");
+const hits = (await as4(`select kind, slug from assistant_search('Quelles inondations au Tchad ?')`)).rows ?? [];
+ok(hits.some((h) => h.slug === "inondations-tchad"), "assistant_search finds a published article (stemmed, OR-ed words)");
+const staffHits = (await E(`select slug from assistant_search('inondations')`)).rows?.map((r) => r.slug) ?? [];
+ok(!staffHits.includes("brouillon-inondations"), "assistant_search never returns drafts, even to staff");
+ok(!staffHits.includes("inondations-futur"), "assistant_search never returns future-dated articles");
+ok((await as4(`select slug from assistant_search('hydrology scholarship')`)).rows?.some((r) => r.slug === "bourse-eau-sahel"), "assistant_search finds an open opportunity (English stemming)");
+ok(!(await as4(`select slug from assistant_search('hydrologie')`)).rows?.some((r) => r.slug === "brouillon-opp"), "draft opportunity not searchable");
+await A(`update opportunities set deadline = current_date - 1, source_checked_on = current_date where id = '${OPP}'`);
+ok(!(await as4(`select slug from assistant_search('hydrology scholarship')`)).rows?.some((r) => r.slug === "bourse-eau-sahel"), "closed opportunity no longer offered to the assistant");
+ok((await as4(`select * from assistant_search('le la les de')`)).rows?.length === 0, "stop-word-only question returns nothing (no error)");
+ok((await as4(`select * from assistant_search('inondations', 500)`)).rows?.length <= 12, "result count capped at 12");
+// Assistant quota: question text never stored
+const usageCols = (await db.query(`select column_name from information_schema.columns where table_name = 'assistant_usage'`)).rows.map((r) => r.column_name);
+ok(!usageCols.some((c) => /question|prompt|answer|text/.test(c)), "usage table has no column for questions or answers: " + usageCols.join(","));
+ok(!!(await anon(`select public.assistant_claim()`)).error, "anon cannot reserve a question");
+ok(!!(await as4(`insert into assistant_usage (user_id) values ('${U4}')`)).error, "usage rows cannot be written directly");
+const rid = (await as4(`select public.assistant_claim() as id`)).rows?.[0]?.id;
+ok(!!rid, "signed-in user reserves a question");
+ok((await as4(`select public.assistant_remaining() as n`)).rows?.[0]?.n === 19, "remaining quota decreases (19/20)");
+ok(!!(await as("authenticated", LEARNER, `select public.assistant_record('${rid}', 'm', 1, 1, 1, 'answered')`)).error, "cannot record someone else's reservation");
+ok(!(await as4(`select public.assistant_record('${rid}', 'claude-opus-5-5', 900, 120, 3, 'answered')`)).error, "owner records the outcome");
+ok(!!(await as4(`select public.assistant_record('${rid}', 'm', 1, 1, 1, 'answered')`)).error, "an outcome cannot be rewritten");
+ok(!!(await as4(`select public.assistant_record('${rid}', 'm', 1, 1, 1, 'whatever')`)).error, "outcome values are constrained");
+for (let i = 0; i < 19; i++) await as4(`select public.assistant_claim()`);
+ok(/Daily assistant limit/.test((await as4(`select public.assistant_claim()`)).error ?? ""), "21st question in 24 h refused");
+ok((await as("authenticated", LEARNER, `select count(*)::int n from assistant_usage`)).rows?.[0]?.n === 0, "users cannot read others' usage");
+ok(!(await as4(`select public.delete_my_account()`)).error, "user with saved items and usage deletes account");
+ok((await one(`select (select count(*) from saved_opportunities where user_id = '${U4}') + (select count(*) from assistant_usage where user_id = '${U4}') as n`)).n == 0, "saved items and usage erased with the account");
+
 // ================= Phase 4: account deletion =================
 ok(/Not signed in/.test((await anon(`select public.delete_my_account()`)).error ?? "") || /permission denied/.test((await anon(`select public.delete_my_account()`)).error ?? ""), "anon cannot call delete_my_account");
 ok(/last administrator/.test((await A(`select public.delete_my_account()`)).error ?? ""), "last admin cannot delete own account");
