@@ -35,9 +35,10 @@ export const PILLARS: Pillar[] = [
     capabilities: [
       c("Catalogue d'indicateurs avec métadonnées complètes", "Indicator catalogue with full metadata", "live"),
       c("Inspection des sources et méthodologies", "Source and methodology inspection", "live"),
-      c("Tableaux de bord et séries temporelles", "Dashboards and time series", "inDevelopment"),
-      c("Cartes interactives (MapLibre)", "Interactive maps (MapLibre)", "planned"),
-      c("Comparaisons géographiques et export", "Geographic comparison and export", "planned"),
+      c("Tableau de bord des émissions (54 pays africains, données sourcées)", "Emissions dashboard (54 African countries, sourced data)", "live"),
+      c("Carte choroplèthe de l'Afrique, comparaisons et export CSV", "Choropleth map of Africa, comparisons and CSV export", "live"),
+      c("Indicateurs territoriaux du Tchad (pluie, température, végétation)", "Chad territorial indicators (rainfall, temperature, vegetation)", "planned"),
+      c("Cartes interactives haute résolution (MapLibre)", "High-resolution interactive maps (MapLibre)", "planned"),
     ],
   },
   {

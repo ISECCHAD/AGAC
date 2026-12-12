@@ -35,8 +35,8 @@ const H = {
   intelEyebrow: { fr: "Aperçu — Intelligence climatique", en: "Preview — Climate Intelligence" },
   intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations." },
   intelLead: {
-    fr: "Le catalogue d'indicateurs pour le Tchad est publié avec ses métadonnées complètes. Les valeurs apparaîtront uniquement lorsque les sources seront connectées et validées.",
-    en: "The indicator catalogue for Chad is published with full metadata. Values will appear only once sources are connected and validated.",
+    fr: "Un premier tableau de bord sourcé est en ligne : émissions et contribution au réchauffement pour 54 pays africains (Our World in Data). Les indicateurs territoriaux du Tchad ci-dessous afficheront des valeurs lorsque leurs sources seront connectées et validées.",
+    en: "A first sourced dashboard is live: emissions and contribution to warming for 54 African countries (Our World in Data). The Chad territorial indicators below will show values once their sources are connected and validated.",
   },
   notConnected: { fr: "Source identifiée — non connectée", en: "Source identified — not connected" },
   openCatalogue: { fr: "Ouvrir le catalogue d'indicateurs", en: "Open the indicator catalogue" },
