@@ -772,6 +772,18 @@ async function mock(page, log) {
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (phase 6)');
 
+  // ── Phase 7: sign-in never redirects off-site (backslash / protocol-relative tricks)
+  for (const evil of ['/\\evil.example', '//evil.example', 'https://evil.example', '/fr/../../evil']) {
+    await page.goto(U + '/fr/connexion?next=' + encodeURIComponent(evil));
+    await page.getByLabel('Adresse e-mail').fill('learner@agac.test');
+    await page.getByLabel('Mot de passe').fill('correct-horse-3');
+    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+    await page.waitForURL('**/fr/espace', { timeout: 6000 }).catch(() => {});
+    ok(page.url().startsWith(U + '/fr/espace'), `next=${evil} lands on the workspace, not off-site: ` + page.url());
+    await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+    await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
+  }
+
   // ── Phase 4: learner deletes own account (English UI)
   await page.goto(U + '/en/sign-in');
   await page.getByLabel('Email address').fill('learner@agac.test');

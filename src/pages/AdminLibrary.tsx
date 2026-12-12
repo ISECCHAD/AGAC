@@ -44,7 +44,7 @@ function Inner() {
 
   return (
     <>
-      <Seo title={fr ? "Gestion de la bibliothèque" : "Library management"} />
+      <Seo title={fr ? "Gestion de la bibliothèque" : "Library management"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS · Data Lab</p><h1 className="text-h1">{fr ? "Bibliothèque de recherche" : "Research library"}</h1></div>

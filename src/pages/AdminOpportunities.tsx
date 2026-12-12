@@ -49,7 +49,7 @@ function Inner() {
 
   return (
     <>
-      <Seo title={fr ? "Gestion des opportunités" : "Opportunity management"} />
+      <Seo title={fr ? "Gestion des opportunités" : "Opportunity management"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS · Innovation & Opportunités</p><h1 className="text-h1">{fr ? "Opportunités" : "Opportunities"}</h1></div>

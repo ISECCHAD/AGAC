@@ -5,6 +5,7 @@ import { LocaleProvider } from "@/i18n/LocaleContext";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/locale";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export function Layout() {
   const { lang } = useParams();
@@ -18,7 +19,9 @@ export function Layout() {
     <LocaleProvider lang={lang}>
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+        <ErrorBoundary lang={lang} resetKey={pathname}>
+          <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
     </LocaleProvider>

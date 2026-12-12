@@ -49,7 +49,7 @@ export default function DesignSystem() {
   const statuses: FeatureStatus[] = ["live", "preview", "inDevelopment", "planned", "unavailable"];
   return (
     <>
-      <Seo title={t(UI.designSystem)} />
+      <Seo title={t(UI.designSystem)} noindex />
       <PageHeader eyebrow="Nature Meets Intelligence" title={t(UI.designSystem)}
         lead={fr ? "Les jetons, la typographie et les composants partagés par tous les modules d'AGAC Intelligence. Proportions de départ : ~65 % surfaces claires, ~25 % couleurs naturelles profondes, ~10 % accents." : "The tokens, typography and components shared by every AGAC Intelligence module. Starting proportions: ~65% light surfaces, ~25% deep natural colours, ~10% accents."} />
 

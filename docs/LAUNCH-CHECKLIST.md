@@ -1,0 +1,89 @@
+# Launch checklist
+
+Everything the code can check is covered by the test suites (see the end of this page).
+The items below need a decision, an account or a setting outside the code. **Owner** is
+who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploys.
+
+## 1. Decisions and content (ISEC CHAD)
+
+- [ ] **Privacy notice.** `/fr/confidentialite` describes what the platform really stores. It is marked as a draft. Before launch, a legal reviewer must add:
+  - the data controller;
+  - the legal bases;
+  - retention periods (hosting logs, audit log);
+  - where the data is hosted;
+  - the applicable rights.
+  Then remove the "Document provisoire" notice in `src/pages/Privacy.tsx`.
+- [ ] **Contact address.** `src/config/site.ts` uses a provisional address. Confirm it, or give the address to use.
+- [ ] **Production domain.** Needed for `VITE_SITE_URL`, Supabase Auth redirects and the sitemap.
+- [ ] **Partners.** Confirm each partner's public status and logo use (`logoUsage: "to_confirm"` in `src/content/partners.seed.ts`). Earlier phase reports list the open questions.
+- [ ] **Document assistant.** Decide whether to enable it. If enabled, set:
+  - the account and API key held by ISEC CHAD;
+  - a monthly spending limit in the Claude Console;
+  - the daily limit per member.
+  See `PHASE-6-REPORT.md`.
+- [ ] **First published content.** Publish the first articles, documents, courses and checked opportunities. Pages show honest empty states until then.
+- [ ] **Moderators.** Decide who moderates communities, and the community charter text.
+
+## 2. Supabase (Tech)
+
+- [ ] Create the production project and apply `supabase/migrations/` in order (`SUPABASE-SETUP.md` §2).
+- [ ] Authentication:
+  - Site URL and redirect URLs set to the production domain;
+  - "Confirm email" on;
+  - minimum password length 10;
+  - **custom SMTP** sender;
+  - French email templates.
+- [ ] Create the first administrator (§6). Appoint a **second** administrator: the last one cannot delete their account.
+- [ ] If the assistant is enabled:
+  - `supabase secrets set ANTHROPIC_API_KEY=…`;
+  - `ASSISTANT_ALLOWED_ORIGINS=https://<domain>`;
+  - deploy the function **with JWT verification on**;
+  - ask one real question and check that a row appears in `assistant_usage`.
+- [ ] Turn on **Point-in-Time Recovery or daily backups**, and test a restore once.
+- [ ] Run Supabase's **Security Advisor** and **Performance Advisor**. Expect no errors. The three owner-privileged views (`directory`, `community_overview`, `community_feed`) are flagged by design: each selects a fixed set of columns and filters on `auth.uid()`. The database tests check this.
+
+## 3. Hosting (Tech)
+
+- [ ] Environment variables:
+  - `VITE_SUPABASE_URL`;
+  - `VITE_SUPABASE_ANON_KEY`;
+  - `VITE_SITE_URL`.
+  **Never** put the `service_role` key in a `VITE_` variable.
+- [ ] Node **20.19 or later** for the build (Vite 7).
+- [ ] **Security headers.** `public/_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) carry the Content-Security-Policy and the other headers.
+  - Other hosts (including Lovable hosting): copy the same values into the host's header settings, or put a proxy such as Cloudflare in front.
+  - If Supabase uses a custom domain, add it to `connect-src` and `img-src`.
+  - Check with `curl -I https://<domain>/fr`, or securityheaders.com.
+- [ ] **SPA fallback.** Unknown paths must serve `index.html` (`public/_redirects`, `vercel.json`). Missing files under `/assets/` should return 404, not the page.
+- [ ] **Prerendered heads.** The build writes one HTML file per public page (`dist/fr/a-propos.html`, …). This needs Chromium on the build machine.
+  - Without Chromium, the build still succeeds and logs `prerender: no headless browser available`. Pages then fall back to the generic title for crawlers.
+  - The host must serve `/fr/a-propos` from `fr/a-propos.html`. Netlify, Cloudflare Pages and Vercel (`cleanUrls`) do.
+- [ ] After the first deploy, check:
+  - `https://<domain>/robots.txt`;
+  - `https://<domain>/sitemap.xml` (only generated when `VITE_SITE_URL` is set);
+  - the page source of `/en/about`: its own title, and a canonical link on the production domain.
+- [ ] Submit the sitemap in Google Search Console and Bing Webmaster Tools.
+- [ ] HTTPS only. HSTS is sent for two years: only enable it on a domain that will stay on HTTPS.
+
+## 4. Final checks on the live site
+
+- [ ] Sign up, confirm email, sign in, reset password, delete account (with a test address).
+- [ ] As admin, publish one item of each kind, and check it appears in search (Ctrl/⌘ K).
+- [ ] Open the site on a phone over a mobile connection. Switch FR ↔ EN on a few pages.
+- [ ] Run Lighthouse on `/fr`, `/fr/intelligence-climatique` and `/fr/partenaires`. Expected results:
+  - accessibility, best practices and SEO at 100;
+  - performance above 85.
+- [ ] Browser console: no CSP errors on the main pages.
+
+## What the tests already cover
+
+| Command | Checks |
+|---|---|
+| `npm run test:db` | 197 checks on the real SQL. Covers RLS on every table, publication rules, deletion and quotas. Also: every SECURITY DEFINER function pins `search_path`, visitors can run no privileged function, and only admins read the audit log. |
+| `npm run test:unit` | The sign-in redirect only accepts paths on this site. |
+| `npm run test:assistant` | Assistant logic, and the Anthropic key is absent from the website bundle. |
+| `npm run test:e2e` | Local-mode user journeys, the error page after a deploy, prerendered heads, robots.txt, noindex. |
+| `npm run test:e2e:supabase` | 217 checks against a mocked Supabase API: accounts, roles, CMS, communities, opportunities, assistant, open-redirect attempts. |
+| `npm run test:a11y` | axe (WCAG 2.2 AA) on 30 pages at desktop and phone width, plus a check for sideways scrolling on phones. |
+| `npm run test:csp` | 21 pages load with the production Content-Security-Policy enforced and no violation. |
+| `npm audit` | 0 known vulnerabilities, including development tools. |
