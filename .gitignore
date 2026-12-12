@@ -6,3 +6,4 @@ preview/
 dist-mock
 .env.local
 export/
+dist-pages

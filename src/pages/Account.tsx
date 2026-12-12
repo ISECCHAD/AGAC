@@ -1,3 +1,4 @@
+import { BASE } from "@/lib/base";
 import { safeInternalPath } from "@/lib/safePath";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -60,7 +61,7 @@ export default function Account({ mode }: { mode: Mode }) {
   if (auth.loading) return <PageLoading />;
   if (auth.session && mode !== "newPassword") return <Navigate to={safeNext} replace />;
 
-  const origin = window.location.origin;
+  const origin = window.location.origin + BASE;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -86,7 +87,7 @@ export default function Account({ mode }: { mode: Mode }) {
         const { getSupabase } = await import("@/lib/supabase");
         const sb = await getSupabase();
         const { error } = await sb.auth.updateUser({ password: pw });
-        if (error) setFormError(explain(error.message, fr)); else window.location.assign(to("workspace"));
+        if (error) setFormError(explain(error.message, fr)); else window.location.assign(BASE + to("workspace"));
       }
     } finally { setBusy(false); }
   }

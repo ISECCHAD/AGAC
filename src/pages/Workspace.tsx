@@ -1,3 +1,4 @@
+import { BASE } from "@/lib/base";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Users } from "lucide-react";
@@ -177,7 +178,7 @@ function DeleteAccount() {
     setBusy(true); setError(null);
     try {
       await contentApi.deleteMyAccount();
-      window.location.assign(`/${lang}`);
+      window.location.assign(`${BASE}/${lang}`);
     } catch (err) {
       const m = err instanceof Error ? err.message : String(err);
       setError(/last administrator/i.test(m)

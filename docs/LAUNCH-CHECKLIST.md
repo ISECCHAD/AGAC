@@ -13,7 +13,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
   - where the data is hosted;
   - the applicable rights.
   Then remove the "Document provisoire" notice in `src/pages/Privacy.tsx`.
-- [ ] **Contact address.** `src/config/site.ts` uses a provisional address. Confirm it, or give the address to use.
+- [x] **Contact address:** `contact@agac-intelligence.org` (`src/config/site.ts`). Still to do: create the mailbox once the domain is registered, and send it a test message from the contact form.
 - [x] **Production domain:** `agac-intelligence.org`. It is set in `.env.production` as `VITE_SITE_URL`. Still to do: register it if not already done, point DNS to the host, and decide whether `www.agac-intelligence.org` redirects to it.
 - [ ] **Partners.** Confirm each partner's public status and logo use (`logoUsage: "to_confirm"` in `src/content/partners.seed.ts`). Earlier phase reports list the open questions.
 - [ ] **Document assistant.** Decide whether to enable it. If enabled, set:

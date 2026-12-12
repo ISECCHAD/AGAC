@@ -1,3 +1,4 @@
+import { BASE } from "@/lib/base";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout, RootRedirect } from "@/components/layout/Layout";
@@ -47,7 +48,7 @@ const both = (key: keyof typeof ROUTES, el: JSX.Element, sub = "") => {
 export default function App() {
   return (
     <AuthProvider>
-    <BrowserRouter>
+    <BrowserRouter basename={BASE || undefined}>
       <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<RootRedirect />} />

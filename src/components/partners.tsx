@@ -1,3 +1,4 @@
+import { asset, PREVIEW } from "@/lib/base";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -10,7 +11,9 @@ export function PartnerLogo({ partner, className, size = "md" }: { partner: Part
   const h = { sm: "h-20", md: "h-28", lg: "h-40" }[size];
   return (
     <div className={cn("flex items-center justify-center overflow-hidden rounded-md bg-white p-4", h, className)}>
-      <img src={partner.logo} alt={t(partner.name)} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
+      {PREVIEW && partner.logoUsage !== "authorised"
+        ? <span className="text-center font-display text-small font-semibold text-canopy">{partner.shortName ?? t(partner.name)}</span>
+        : <img src={asset(partner.logo)} alt={t(partner.name)} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />}
     </div>
   );
 }

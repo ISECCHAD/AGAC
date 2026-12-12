@@ -1,3 +1,4 @@
+import { BASE } from "@/lib/base";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { btn } from "@/components/ui";
 import type { Locale } from "@/i18n/locale";
@@ -59,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <button type="button" className={btn("primary", "md")} onClick={() => window.location.reload()}>
             {fr ? "Recharger la page" : "Reload the page"}
           </button>
-          <a className={btn("secondary", "md")} href={`/${this.props.lang}`}>{fr ? "Retour à l'accueil" : "Back to home"}</a>
+          <a className={btn("secondary", "md")} href={`${BASE}/${this.props.lang}`}>{fr ? "Retour à l'accueil" : "Back to home"}</a>
         </div>
       </div>
     );
