@@ -36,3 +36,21 @@ export function PartnerCard({ partner }: { partner: Partner }) {
     </article>
   );
 }
+
+/** Loading / error states for any partner list fetched from the backend. */
+export function PartnerListState({ status, error, onRetry, tiles = 8 }: { status: string; error?: string; onRetry: () => void; tiles?: number }) {
+  const { lang } = useLocale();
+  if (status === "error") {
+    return (
+      <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-4 text-small text-status-error">
+        {lang === "fr" ? "Impossible de charger les partenaires." : "Could not load partners."} <span className="text-ink-secondary">({error})</span>{" "}
+        <button type="button" className="link ml-1" onClick={onRetry}>{lang === "fr" ? "Réessayer" : "Retry"}</button>
+      </div>
+    );
+  }
+  return (
+    <ul role="status" aria-label={lang === "fr" ? "Chargement des partenaires" : "Loading partners"} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {Array.from({ length: tiles }, (_, i) => <li key={i} className="h-28 animate-pulse rounded-md bg-sand/70" />)}
+    </ul>
+  );
+}

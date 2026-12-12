@@ -8,10 +8,10 @@ import { ARCHIVE_FIGURES, ARCHIVE_OUTPUTS } from "@/content/archive2025";
 import { ButtonLink, EmptyState, Section, SectionHeader, StatusPill, Tag, btn } from "@/components/ui";
 import { AfricaMap } from "@/components/viz/AfricaMap";
 import { PillarGlyph, TopoField } from "@/components/viz/Topo";
-import { PartnerLogo } from "@/components/partners";
+import { PartnerListState, PartnerLogo } from "@/components/partners";
 import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
-import { partnerRepo, usePartners } from "@/lib/partnerStore";
+import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
 
 const H = {
@@ -71,8 +71,8 @@ const COLLAB = [
 
 export default function Home() {
   const { t, to, lang } = useLocale();
-  usePartners();
-  const partners = partnerRepo.publishedFor("2025");
+  const store = usePartners();
+  const partners = partnerStore.publishedFor("2025");
   const curated = partners.slice(0, 8);
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
 
@@ -236,7 +236,9 @@ export default function Home() {
       <Section labelledBy="partners-title">
         <SectionHeader id="partners-title" eyebrow={t(H.partnersEyebrow)} title={t(H.partnersTitle)}
           action={<ButtonLink to={to("partners")} variant="secondary">{t(H.partnersCta)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>} />
-        {curated.length ? (
+        {store.status !== "ready" ? (
+          <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
+        ) : curated.length ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {curated.map((p) => (
               <li key={p.id}>

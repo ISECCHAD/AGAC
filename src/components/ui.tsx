@@ -81,12 +81,12 @@ export function Notice({ tone = "info", title, children, className }: { tone?: N
 }
 
 /* ------------------------------- Empty state ------------------------------- */
-export function EmptyState({ icon: Icon = Clock3, title, children, action, className }: { icon?: typeof Info; title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function EmptyState({ icon: Icon = Clock3, title, children, action, className, titleAs: T = "p" }: { icon?: typeof Info; title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string; titleAs?: "p" | "h1" | "h2" }) {
   return (
     <div className={cn("flex flex-col items-start gap-3 rounded-lg border border-dashed border-line-strong/60 bg-surface-elevated/60 p-6", className)}>
       <span className="grid size-10 place-items-center rounded-full bg-sand"><Icon aria-hidden className="size-5 text-moss-ink" /></span>
       <div className="space-y-1">
-        <p className="font-display text-h3 text-ink">{title}</p>
+        <T className="font-display text-h3 text-ink">{title}</T>
         {children && <div className="max-w-prose text-small text-ink-secondary">{children}</div>}
       </div>
       {action}

@@ -4,9 +4,9 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { fmtNumber } from "@/i18n/locale";
 import { CATEGORY_LABEL, type EditionId, type PartnerCategory } from "@/content/partners.seed";
 import { EmptyState, Notice, PageHeader, Section } from "@/components/ui";
-import { PartnerCard } from "@/components/partners";
+import { PartnerCard, PartnerListState } from "@/components/partners";
 import { Seo } from "@/components/layout/Seo";
-import { partnerRepo, usePartners } from "@/lib/partnerStore";
+import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
 
 export const PARTNERS_INTRO = {
@@ -21,11 +21,11 @@ const EDITIONS: { id: EditionId; label: string; available: boolean }[] = [
 
 export default function Partners() {
   const { t, lang } = useLocale();
-  usePartners();
+  const store = usePartners();
   const [edition, setEdition] = useState<EditionId>("2025");
   const [cat, setCat] = useState<PartnerCategory | "all" | "undocumented">("all");
   const [q, setQ] = useState("");
-  const all = partnerRepo.publishedFor(edition);
+  const all = partnerStore.publishedFor(edition);
   const usedCats = useMemo(() => {
     const s = new Set<PartnerCategory>();
     all.forEach((p) => p.editions.find((e) => e.edition === edition && e.contributionDocumented)?.categories.forEach((c) => s.add(c)));
@@ -75,7 +75,9 @@ export default function Partners() {
         </div>
 
         <h2 className="sr-only">{lang === "fr" ? "Annuaire des partenaires" : "Partner directory"}</h2>
-        {list.length ? (
+        {store.status !== "ready" ? (
+          <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
+        ) : list.length ? (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{list.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}</ul>
         ) : (
           <EmptyState title={lang === "fr" ? "Aucun partenaire ne correspond" : "No partner matches"}>{lang === "fr" ? "Modifiez la recherche ou le filtre." : "Adjust the search or filter."}</EmptyState>

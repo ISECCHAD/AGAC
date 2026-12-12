@@ -1,0 +1,68 @@
+# Connecting AGAC Intelligence to Supabase
+
+About 20 minutes. You need a Supabase account (free tier is enough to start).
+Until these steps are done the site runs in **local mode**: public pages work,
+accounts are shown as "not open yet", and the partner admin is a browser-only prototype.
+
+## 1. Create the project
+1. https://supabase.com → **New project**. Pick a region close to your users (e.g. `eu-west` / Frankfurt or Paris for Chad).
+2. Save the database password in your password manager.
+
+## 2. Apply the schema and the 2025 partner register
+With the Supabase CLI (recommended):
+```bash
+npm i -g supabase
+```
+```bash
+supabase link --project-ref <your-project-ref>
+```
+```bash
+supabase db push
+```
+Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_2025.sql`,
+into **SQL Editor** and run each one.
+
+## 3. Storage for uploaded logos
+1. **Storage → New bucket** → name `logos`, **Public bucket: on**.
+2. In **SQL Editor**, run:
+```sql
+create policy logos_staff_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'logos' and public.is_staff());
+create policy logos_staff_update on storage.objects for update to authenticated
+  using (bucket_id = 'logos' and public.is_staff());
+```
+
+## 4. Authentication settings
+**Authentication → URL Configuration**
+- Site URL: your production URL (e.g. `https://intelligence.agac.org`)
+- Redirect URLs: add `https://<your-domain>/**` and `http://localhost:5173/**`
+
+**Authentication → Providers → Email**: keep "Confirm email" **on**. Set the minimum password length to **10**, to match the form.
+
+**Authentication → Emails**: before launch, configure a custom SMTP sender (the built-in one is rate-limited) and translate the templates into French.
+
+## 5. Connect the front-end
+Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API**:
+```
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon public key>
+```
+In Lovable / Vercel / Netlify, set the same two variables in the project's environment settings.
+**Never** put the `service_role` key in a `VITE_` variable: it would be shipped to every browser.
+
+## 6. Create the first administrator
+1. Sign up on the site (`/fr/inscription`) and confirm your email.
+2. In **SQL Editor**, run:
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users where email = 'you@your-domain.org';
+```
+3. Sign out and back in. **Mon espace** now shows "Gestion des partenaires" and "Utilisateurs et rôles". From then on, grant editor/admin roles from `/fr/admin/utilisateurs`; no SQL is needed.
+
+## 7. Check it works
+- Visit `/fr/partenaires` while signed out: 12 partners are shown.
+- In **Table Editor → partners**, 3 records are `pending_validation` and are not shown publicly.
+- As admin, open a pending record, then try to tick "documented" without an evidence reference. The form refuses, and so does the database.
+
+## Security model in one paragraph
+The anon key is public by design. Every table has Row Level Security. Visitors can read only published rows, through the `public_partners` view. Internal notes and evidence references live in staff-only tables. Only `editor`/`admin` users can write, and only `admin` can publish. An editor's change to published content sends it back to validation. Every change is written to `audit_logs`. These rules are tested by `npm run test:db`.

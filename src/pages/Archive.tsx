@@ -3,15 +3,15 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { AMBITIONS, ARCHIVE_FIGURES, ARCHIVE_OUTPUTS, ARCHIVE_SECTIONS } from "@/content/archive2025";
 import { ButtonLink, EmptyState, Notice, PageHeader, Section } from "@/components/ui";
 import { FigureStat, ValidationBadge } from "@/components/archive";
-import { PartnerLogo } from "@/components/partners";
+import { PartnerListState, PartnerLogo } from "@/components/partners";
 import { TopoField } from "@/components/viz/Topo";
 import { Seo } from "@/components/layout/Seo";
-import { partnerRepo, usePartners } from "@/lib/partnerStore";
+import { partnerStore, usePartners } from "@/lib/partnerStore";
 
 export default function Archive() {
   const { t, to, lang } = useLocale();
-  usePartners();
-  const partners = partnerRepo.publishedFor("2025");
+  const store = usePartners();
+  const partners = partnerStore.publishedFor("2025");
   const title = lang === "fr" ? "Archive AGAC 2025" : "AGAC 2025 Archive";
   const sec = (id: string) => ARCHIVE_SECTIONS.find((s) => s.id === id)!;
   const head = (id: string, n: number) => (
@@ -66,7 +66,8 @@ export default function Archive() {
           <h2 className="text-h2">{lang === "fr" ? "Partenaires de l'édition 2025" : "Partners of the 2025 edition"}</h2>
           <ButtonLink to={to("partners")} variant="secondary">{lang === "fr" ? "Découvrir tous les partenaires AGAC 2025" : "Discover all AGAC 2025 partners"}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
         </div>
-        <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">{partners.map((p) => <li key={p.id}><PartnerLogo partner={p} size="sm" className="border hairline" /></li>)}</ul>
+        {store.status !== "ready" ? <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} tiles={6} /> :
+        <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">{partners.map((p) => <li key={p.id}><PartnerLogo partner={p} size="sm" className="border hairline" /></li>)}</ul>}
       </Section>
     </>
   );

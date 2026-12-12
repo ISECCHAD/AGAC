@@ -6,15 +6,19 @@ import { CATEGORY_LABEL } from "@/content/partners.seed";
 import { ButtonLink, DefinitionRow, EmptyState, Notice, Section } from "@/components/ui";
 import { PartnerLogo } from "@/components/partners";
 import { Seo } from "@/components/layout/Seo";
-import { partnerRepo, usePartners } from "@/lib/partnerStore";
+import { partnerStore, usePartners } from "@/lib/partnerStore";
+import { PartnerListState } from "@/components/partners";
+import { PageLoading } from "./PageLoading";
 
 export default function PartnerProfile() {
   const { slug = "" } = useParams();
   const { t, to, lang } = useLocale();
-  usePartners();
-  const p = partnerRepo.bySlug(slug);
+  const store = usePartners();
+  const p = partnerStore.bySlug(slug);
   const back = <ButtonLink to={to("partners")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{lang === "fr" ? "Tous les partenaires" : "All partners"}</ButtonLink>;
 
+  if (store.status === "idle" || store.status === "loading") return <PageLoading />;
+  if (store.status === "error") return <Section><PartnerListState status="error" error={store.error} onRetry={() => partnerStore.reload()} /></Section>;
   // Unpublished records are indistinguishable from missing ones for the public.
   if (!p || p.status !== "published") {
     return (

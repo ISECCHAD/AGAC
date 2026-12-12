@@ -17,7 +17,10 @@ export const ROUTES = {
   signup: { fr: "inscription", en: "sign-up" },
   explore: { fr: "explorer", en: "explore" },
   design: { fr: "systeme-de-design", en: "design-system" },
+  newPassword: { fr: "nouveau-mot-de-passe", en: "new-password" },
+  workspace: { fr: "espace", en: "workspace" },
   admin: { fr: "admin/partenaires", en: "admin/partners" },
+  adminUsers: { fr: "admin/utilisateurs", en: "admin/users" },
 } as const satisfies Record<string, { fr: string; en: string }>;
 export type RouteKey = keyof typeof ROUTES;
 

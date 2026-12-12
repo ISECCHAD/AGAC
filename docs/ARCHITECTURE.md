@@ -81,8 +81,8 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | Phase | Scope | State |
 |---|---|---|
 | 1 Product foundation | Architecture, design system, bilingual shell, homepage | **Delivered** |
-| 2 Institutional platform | About, archive, partners, news, contact, CMS | Front-end delivered; CMS is local prototype |
-| 3 Auth & users | Supabase Auth, profiles, roles, RLS | Schema drafted |
+| 2 Institutional platform | About, archive, partners, news, contact, CMS | **Delivered** (partner CMS on Supabase; news CMS pending) |
+| 3 Auth & users | Supabase Auth, profiles, roles, RLS | **Delivered** — awaiting a live Supabase project |
 | 4 Learning & Data Lab | Course catalogue, research library | Planned |
 | 5 Intelligence & Connect | Data ingestion, dashboards, MapLibre, directory | Planned |
 | 6 Innovation & AI | Opportunities, RAG Copilot with citations | Planned |

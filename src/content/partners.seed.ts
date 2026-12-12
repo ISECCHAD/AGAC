@@ -25,6 +25,8 @@ export type PartnerEditionLink = {
   contribution: L | null;
   /** True only once a supporting document is on file */
   contributionDocumented: boolean;
+  /** Reference of the supporting document (staff-only, never public) */
+  evidence?: string;
   displayOrder: number;
 };
 
@@ -33,6 +35,7 @@ export type Partner = {
   slug: string;
   name: L;
   shortName?: string;
+  /** Site-relative static path, Storage public URL, or data: URL (local prototype) */
   logo: string;
   logoUsage: "authorised" | "to_confirm";
   website?: string;

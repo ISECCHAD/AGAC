@@ -5,7 +5,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { NAV, UI } from "@/content/ui";
 import { PILLARS } from "@/content/pillars";
 import { INDICATORS, THEME_LABEL } from "@/content/indicators";
-import { partnerRepo, usePartners } from "@/lib/partnerStore";
+import { partnerStore, usePartners } from "@/lib/partnerStore";
 
 type Hit = { id: string; group: "page" | "indicator" | "partner"; title: string; hint: string; href: string };
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -18,7 +18,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
-  usePartners(); // re-index on CMS changes
+  const store = usePartners(); // re-index when partner data loads or changes
 
   useEffect(() => {
     const d = ref.current; if (!d) return;
@@ -31,9 +31,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     { id: "nav-archive", group: "page", title: "AGAC 2025", hint: lang === "fr" ? "Archive de l'édition" : "Edition archive", href: to("archive") },
     ...PILLARS.map((p) => ({ id: "pl-" + p.id, group: "page" as const, title: t(p.name), hint: t(p.tagline), href: to(p.route) })),
     ...INDICATORS.map((i) => ({ id: "ind-" + i.id, group: "indicator" as const, title: t(i.name), hint: `${t(THEME_LABEL[i.theme])} · ${i.source.name}`, href: to("intelligence") + "#" + i.id })),
-    ...partnerRepo.publishedFor("2025").map((p) => ({ id: "pt-" + p.id, group: "partner" as const, title: t(p.name), hint: "AGAC 2025", href: to("partners", p.slug) })),
+    ...partnerStore.publishedFor("2025").map((p) => ({ id: "pt-" + p.id, group: "partner" as const, title: t(p.name), hint: "AGAC 2025", href: to("partners", p.slug) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [lang, partnerRepo.all()]);
+  ], [lang, store.list]);
 
   const hits = useMemo(() => {
     const n = norm(q.trim());

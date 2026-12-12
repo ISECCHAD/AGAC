@@ -8,12 +8,17 @@ import { btn } from "@/components/ui";
 import { LangSwitch } from "./LangSwitch";
 import { SearchDialog } from "./SearchDialog";
 import { Logo } from "./Logo";
+import { useAuth } from "@/lib/auth";
 
 const PLATFORM_KEYS = ["intelligence", "formation", "datalab", "connect", "innovation"] as const;
 const INSTITUTION_KEYS = ["about", "partners", "news", "contact"] as const;
 
 export function Header() {
-  const { t, to } = useLocale();
+  const { t, to, lang } = useLocale();
+  const auth = useAuth();
+  const signedIn = !!auth.session;
+  const fr = lang === "fr";
+  const account = fr ? "Mon espace" : "My workspace";
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { pathname } = useLocation();
@@ -52,8 +57,17 @@ export function Header() {
               <NavLink key={k} to={to(k)} className={({ isActive }) => cn("hover:text-lime", isActive ? "text-lime" : "text-ink-inverse-muted")}>{label(k)}</NavLink>
             ))}
             <span aria-hidden className="h-4 w-px bg-ivory/20" />
-            <NavLink to={to("signin")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signIn)}</NavLink>
-            <NavLink to={to("signup")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signUp)}</NavLink>
+            {signedIn ? (
+              <>
+                <NavLink to={to("workspace")} className="text-ink-inverse-muted hover:text-lime">{account}</NavLink>
+                <button type="button" onClick={() => auth.signOut()} className="text-ink-inverse-muted hover:text-lime">{fr ? "Se déconnecter" : "Sign out"}</button>
+              </>
+            ) : (
+              <>
+                <NavLink to={to("signin")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signIn)}</NavLink>
+                <NavLink to={to("signup")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signUp)}</NavLink>
+              </>
+            )}
             <span aria-hidden className="h-4 w-px bg-ivory/20" />
             <LangSwitch dark />
           </nav>
@@ -73,7 +87,7 @@ export function Header() {
               <Search aria-hidden className="size-4" />
               <span className="sr-only">{t(UI.search)}</span>
             </button>
-            <Link to={to("signin")} className={btn("ghost", "md", "hidden md:inline-flex lg:hidden")}>{t(UI.signIn)}</Link>
+            <Link to={signedIn ? to("workspace") : to("signin")} className={btn("ghost", "md", "hidden md:inline-flex lg:hidden")}>{signedIn ? account : t(UI.signIn)}</Link>
             <Link to={to("explore")} className={btn("primary", "md", "hidden sm:inline-flex")}>{t(UI.explore)}</Link>
             <button ref={triggerRef} type="button" className={btn("secondary", "md", "px-2.5 xl:hidden")} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
               <Menu aria-hidden className="size-5" /><span className="sr-only">{t(UI.menu)}</span>
@@ -106,10 +120,17 @@ export function Header() {
           </nav>
           <div className="space-y-2 border-t hairline p-5">
             <Link to={to("explore")} className={btn("primary", "lg", "w-full")}>{t(UI.explore)}</Link>
-            <div className="grid grid-cols-2 gap-2">
-              <Link to={to("signin")} className={btn("secondary", "md")}>{t(UI.signIn)}</Link>
-              <Link to={to("signup")} className={btn("secondary", "md")}>{t(UI.signUp)}</Link>
-            </div>
+            {signedIn ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Link to={to("workspace")} className={btn("secondary", "md")}>{account}</Link>
+                <button type="button" onClick={() => auth.signOut()} className={btn("secondary", "md")}>{fr ? "Se déconnecter" : "Sign out"}</button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link to={to("signin")} className={btn("secondary", "md")}>{t(UI.signIn)}</Link>
+                <Link to={to("signup")} className={btn("secondary", "md")}>{t(UI.signUp)}</Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

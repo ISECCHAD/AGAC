@@ -4,6 +4,7 @@ import { Layout, RootRedirect } from "@/components/layout/Layout";
 import { ROUTES } from "@/i18n/routes";
 import Home from "@/pages/Home";
 import { PageLoading } from "@/pages/PageLoading";
+import { AuthProvider } from "@/lib/auth";
 
 // Secondary pages are code-split to keep the first load light on mobile networks.
 const About = lazy(() => import("@/pages/About"));
@@ -18,6 +19,8 @@ const Account = lazy(() => import("@/pages/Account"));
 const Explore = lazy(() => import("@/pages/Explore"));
 const DesignSystem = lazy(() => import("@/pages/DesignSystem"));
 const AdminPartners = lazy(() => import("@/pages/AdminPartners"));
+const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
+const Workspace = lazy(() => import("@/pages/Workspace"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 /** Each route key is registered under both its FR and EN slug. */
@@ -28,6 +31,7 @@ const both = (key: keyof typeof ROUTES, el: JSX.Element, sub = "") => {
 
 export default function App() {
   return (
+    <AuthProvider>
     <BrowserRouter>
       <Suspense fallback={<PageLoading />}>
         <Routes>
@@ -47,6 +51,9 @@ export default function App() {
             {both("contact", <Contact />)}
             {both("signin", <Account mode="signin" />)}
             {both("signup", <Account mode="signup" />)}
+            {both("newPassword", <Account mode="newPassword" />)}
+            {both("workspace", <Workspace />)}
+            {both("adminUsers", <AdminUsers />)}
             {both("explore", <Explore />)}
             {both("design", <DesignSystem />)}
             {both("admin", <AdminPartners />)}
@@ -55,5 +62,6 @@ export default function App() {
         </Routes>
       </Suspense>
     </BrowserRouter>
+    </AuthProvider>
   );
 }

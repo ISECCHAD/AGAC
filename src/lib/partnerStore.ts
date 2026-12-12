@@ -1,82 +1,93 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { PARTNERS_SEED, type EditionId, type Partner, type PartnerStatus } from "@/content/partners.seed";
+import { BACKEND } from "./supabase";
+import { localBackend, supabaseBackend, type AuditEntry, type PartnerBackend } from "./partnerBackends";
 
 /* ---------------------------------------------------------------------------
-   Partner repository.
-   PROTOTYPE ADAPTER: persists to this browser's localStorage only. It has no
-   authentication and no server — it demonstrates the editorial workflow.
-   Production replaces this module with a Supabase adapter exposing the same
-   functions, with writes enforced by Row Level Security (see supabase/).
+   Partner store: one cache + loading state over the active backend.
+   - local    → browser-only prototype (no server, no security)
+   - supabase → Postgres with RLS; visitors receive published rows only, and
+                every write is checked server-side.
    ------------------------------------------------------------------------- */
 
-const KEY = "agac.partners.v1";
-const AUDIT_KEY = "agac.partners.audit.v1";
-export type AuditEntry = { at: string; partnerId: string; action: string; detail?: string };
+export const backend: PartnerBackend = BACKEND === "supabase" ? supabaseBackend : localBackend;
+type Scope = "public" | "all";
+type State = { list: Partner[]; scope: Scope | null; status: "idle" | "loading" | "ready" | "error"; error?: string };
 
-let cache: Partner[] = load();
+function initial(): State {
+  if (backend.kind !== "local") return { list: [], scope: null, status: "idle" };
+  // Local data is synchronous: start ready to avoid a loading flash.
+  try {
+    const raw = localStorage.getItem("agac.partners.v2");
+    if (raw) return { list: JSON.parse(raw), scope: "all", status: "ready" };
+  } catch { /* fall through */ }
+  return { list: structuredClone(PARTNERS_SEED), scope: "all", status: "ready" };
+}
+
+let state: State = initial();
 const listeners = new Set<() => void>();
+const set = (s: Partial<State>) => { state = { ...state, ...s }; listeners.forEach((l) => l()); };
+let inflight: Promise<void> | null = null;
 
-function load(): Partner[] {
+async function load(scope: Scope) {
+  set({ status: "loading", error: undefined });
   try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) return JSON.parse(raw) as Partner[];
-  } catch { /* corrupted storage → fall back to seed */ }
-  return structuredClone(PARTNERS_SEED);
-}
-function commit(next: Partner[]) {
-  cache = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* quota / private mode */ }
-  listeners.forEach((l) => l());
-}
-function audit(partnerId: string, action: string, detail?: string) {
-  try {
-    const log: AuditEntry[] = JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]");
-    log.unshift({ at: new Date().toISOString(), partnerId, action, detail });
-    localStorage.setItem(AUDIT_KEY, JSON.stringify(log.slice(0, 200)));
-  } catch { /* ignore */ }
+    const list = scope === "all" ? await backend.loadAll() : await backend.loadPublic();
+    set({ list, scope, status: "ready" });
+  } catch (e) {
+    set({ status: "error", error: e instanceof Error ? e.message : String(e) });
+  }
 }
 
-export const partnerRepo = {
+export const partnerStore = {
   subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); },
-  all: () => cache,
-  /** Public read: ONLY published records linked to the edition. Never returns drafts/pending. */
+  get: () => state,
+  /** Load if not yet loaded at this scope ("all" satisfies "public"). */
+  ensure(scope: Scope) {
+    if (state.status === "loading" && inflight) return inflight;
+    if (state.status === "ready" && (state.scope === "all" || state.scope === scope)) return Promise.resolve();
+    inflight = load(scope).finally(() => { inflight = null; });
+    return inflight;
+  },
+  reload(scope: Scope = state.scope ?? "public") { inflight = load(scope).finally(() => { inflight = null; }); return inflight; },
+  /** Drop privileged data (e.g. after sign-out). */
+  invalidate() { set({ list: [], scope: null, status: "idle" }); },
+
   publishedFor(edition: EditionId) {
-    return cache
+    return state.list
       .filter((p) => p.status === "published" && p.editions.some((e) => e.edition === edition))
       .sort((a, b) => order(a, edition) - order(b, edition));
   },
-  bySlug: (slug: string) => cache.find((p) => p.slug === slug),
-  upsert(p: Partner) {
-    const exists = cache.some((x) => x.id === p.id);
-    const stamped = { ...p, updatedAt: new Date().toISOString().slice(0, 10) };
-    commit(exists ? cache.map((x) => (x.id === p.id ? stamped : x)) : [...cache, stamped]);
-    audit(p.id, exists ? "update" : "create");
+  bySlug: (slug: string) => state.list.find((p) => p.slug === slug),
+
+  async save(p: Partner, logoFile?: File | null) { await backend.save({ partner: p, logoFile }); await this.reload("all"); },
+  async setStatus(id: string, status: PartnerStatus) {
+    const p = state.list.find((x) => x.id === id);
+    if (status === "published" && p && publishBlockers(p).length) throw new Error("blocked");
+    await backend.setStatus(id, status);
+    await this.reload("all");
   },
-  setStatus(id: string, status: PartnerStatus) {
-    const p = cache.find((x) => x.id === id);
-    if (!p) return { ok: false as const, reason: "not_found" as const };
-    if (status === "published" && publishBlockers(p).length) return { ok: false as const, reason: "blocked" as const };
-    commit(cache.map((x) => (x.id === id ? { ...x, status, updatedAt: new Date().toISOString().slice(0, 10) } : x)));
-    audit(id, "status", status);
-    return { ok: true as const };
-  },
-  reset() { commit(structuredClone(PARTNERS_SEED)); audit("*", "reset"); },
-  auditLog(): AuditEntry[] { try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]"); } catch { return []; } },
+  auditLog: (): Promise<AuditEntry[]> => backend.auditLog(),
+  reset: backend.reset ? async () => { await backend.reset!(); await partnerStore.reload("all"); } : undefined,
 };
 
 const order = (p: Partner, ed: EditionId) => p.editions.find((e) => e.edition === ed)?.displayOrder ?? 999;
 
-/** Minimum conditions before a record may go public. */
-export function publishBlockers(p: Partner): ("name" | "logo" | "edition" | "undocumentedCategory")[] {
-  const out: ("name" | "logo" | "edition" | "undocumentedCategory")[] = [];
+export type Blocker = "name" | "logo" | "edition" | "undocumentedCategory" | "missingEvidence";
+/** Mirrors the database guards so the UI explains a refusal before the server issues it. */
+export function publishBlockers(p: Partner): Blocker[] {
+  const out: Blocker[] = [];
   if (!p.name.fr.trim() || !p.name.en.trim()) out.push("name");
   if (!p.logo) out.push("logo");
   if (!p.editions.length) out.push("edition");
-  // A category or contribution may only be shown if documented.
   if (p.editions.some((e) => (e.categories.length || e.contribution) && !e.contributionDocumented)) out.push("undocumentedCategory");
+  if (p.editions.some((e) => e.contributionDocumented && !e.evidence?.trim())) out.push("missingEvidence");
   return out;
 }
 
-export function usePartners() {
-  return useSyncExternalStore(partnerRepo.subscribe, partnerRepo.all, partnerRepo.all);
+/** Subscribe to the store and make sure data at `scope` is loaded. */
+export function usePartners(scope: Scope = "public") {
+  const s = useSyncExternalStore(partnerStore.subscribe, partnerStore.get, partnerStore.get);
+  useEffect(() => { void partnerStore.ensure(scope); }, [scope]);
+  return s;
 }
