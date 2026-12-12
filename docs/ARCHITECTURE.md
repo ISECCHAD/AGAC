@@ -39,10 +39,10 @@ Recommendations use only those shared tags plus consented profile interests.
 |---|---|---|---|
 | home | `/fr` | `/en` | Live |
 | about | `/a-propos` | `/about` | Live |
-| intelligence | `/intelligence-climatique` | `/climate-intelligence` | Preview (catalogue live, no data) |
-| formation | `/formation` | `/learning` | Planned (status page) |
-| datalab | `/data-lab` | `/data-lab` | Planned (status page) |
-| connect | `/connect` | `/connect` | Planned (status page) |
+| intelligence | `/intelligence-climatique` | `/climate-intelligence` | Preview (emissions dashboard live, OWID data; territorial indicators planned) |
+| formation | `/formation[/:slug]` | `/learning[/:slug]` | Live (catalogue, enrolment, progress) |
+| datalab | `/data-lab[/:slug]` | `/data-lab[/:slug]` | Live (research library) |
+| connect | `/connect[/:slug]` | `/connect[/:slug]` | Live (directory, moderated communities) |
 | innovation | `/innovation-opportunites` | `/innovation-opportunities` | Planned (status page) |
 | partners | `/partenaires[/:slug]` | `/partners[/:slug]` | Live |
 | archive | `/agac-2025` | `/agac-2025` | Live (figures "declared") |
@@ -84,6 +84,6 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | 2 Institutional platform | About, archive, partners, news, contact, CMS | **Delivered** (partner and news CMS on Supabase) |
 | 3 Auth & users | Supabase Auth, profiles, roles, RLS | **Delivered** — awaiting a live Supabase project |
 | 4 Learning & Data Lab | News CMS, research library, course catalogue, enrolment & progress, unified search, account deletion | **Delivered** (quizzes, cohorts and certificates → V2) |
-| 5 Intelligence & Connect | Data ingestion, dashboards, MapLibre, directory | Planned |
+| 5 Intelligence & Connect | Emissions dashboard (sourced data, map, CSV), consent-based directory, moderated communities | **Delivered** (territorial indicators, MapLibre, alumni, messaging → later) |
 | 6 Innovation & AI | Opportunities, RAG Copilot with citations | Planned |
 | 7 QA & launch | Security, performance, SEO prerender, audits | Planned |

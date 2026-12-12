@@ -28,6 +28,9 @@ const Course = lazy(() => import("@/pages/Course"));
 const AdminCourses = lazy(() => import("@/pages/AdminCourses"));
 const AdminNews = lazy(() => import("@/pages/AdminNews"));
 const AdminLibrary = lazy(() => import("@/pages/AdminLibrary"));
+const Connect = lazy(() => import("@/pages/Connect"));
+const Community = lazy(() => import("@/pages/Community"));
+const AdminCommunities = lazy(() => import("@/pages/AdminCommunities"));
 const Workspace = lazy(() => import("@/pages/Workspace"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
@@ -52,7 +55,8 @@ export default function App() {
             {both("formation", <Course />, "/:slug")}
             {both("datalab", <DataLab />)}
             {both("datalab", <Publication />, "/:slug")}
-            {both("connect", <ModulePage pillar="connect" />)}
+            {both("connect", <Connect />)}
+            {both("connect", <Community />, "/:slug")}
             {both("innovation", <ModulePage pillar="innovation" />)}
             {both("partners", <Partners />)}
             {both("partners", <PartnerProfile />, "/:slug")}
@@ -68,6 +72,7 @@ export default function App() {
             {both("adminNews", <AdminNews />)}
             {both("adminLibrary", <AdminLibrary />)}
             {both("adminCourses", <AdminCourses />)}
+            {both("adminCommunities", <AdminCommunities />)}
             {both("explore", <Explore />)}
             {both("design", <DesignSystem />)}
             {both("admin", <AdminPartners />)}

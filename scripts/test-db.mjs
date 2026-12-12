@@ -76,7 +76,8 @@ ok((await L(`update profiles set display_name = 'Léa' where id = '${LEARNER}' r
 ok((await L(`update profiles set display_name = 'x' where id = '${OTHER}' returning id`)).rows?.length === 0, "learner cannot update another profile");
 ok((await L(`select id from profiles where id = '${OTHER}'`)).rows?.length === 0, "private profile hidden from other members");
 await db.query(`update profiles set consent_directory = true, visibility = 'members' where id = $1`, [OTHER]);
-ok((await L(`select id from profiles where id = '${OTHER}'`)).rows?.length === 1, "consenting profile visible to members");
+ok((await L(`select id from directory where id = '${OTHER}'`)).rows?.length === 1, "consenting 'members' profile listed in directory for members");
+ok((await L(`select id from profiles where id = '${OTHER}'`)).rows?.length === 0, "other members' raw profile rows stay hidden (directory view only)");
 ok((await L(`select role from user_roles`)).rows?.length === 1, "learner sees only own role");
 ok((await L(`select * from partner_internal`)).rows?.length === 0, "learner cannot read internal notes");
 
@@ -195,6 +196,74 @@ ok((await one(`select count(*)::int n from module_progress where user_id = '${OT
 ok((await E(`delete from courses where id = '${CRS}' returning id`)).rows?.length === 0, "editor cannot delete courses");
 await O(`insert into enrolments (course_id) values ('${CRS}')`);
 await O(`insert into module_progress (module_id) values ('${M1}')`);
+
+// ================= Phase 5: AGAC Connect =================
+const U1 = await mk("u1@example.org", { display_name: "Awa" });
+const U2 = await mk("u2@example.org", { display_name: "Brahim" });
+const U3 = await mk("u3@example.org", { display_name: "Chantal" });
+const as1 = (sql) => as("authenticated", U1, sql), as2 = (sql) => as("authenticated", U2, sql), as3 = (sql) => as("authenticated", U3, sql);
+// Directory: opt-in, safe columns, visibility levels
+await as1(`update profiles set consent_directory = true, visibility = 'public', headline = 'Hydrologue', expertise = '{eau}', country_code = 'TD' where id = '${U1}'`);
+await as2(`update profiles set consent_directory = true, visibility = 'members' where id = '${U2}'`);
+await as3(`update profiles set consent_directory = false, visibility = 'public' where id = '${U3}'`);
+const anonDir = (await anon(`select id from directory`)).rows?.map((r) => r.id) ?? [];
+ok(anonDir.includes(U1) && !anonDir.includes(U2), "anon sees only 'public' consenting profiles");
+ok(!anonDir.includes(U3), "no consent → not listed, even if 'public'");
+ok((await as3(`select id from directory where id = '${U2}'`)).rows?.length === 1, "members see 'members' profiles");
+const cols = Object.keys((await anon(`select * from directory where id = '${U1}'`)).rows?.[0] ?? {});
+ok(!cols.includes("consent_messaging") && !cols.includes("preferred_locale") && !cols.includes("visibility"), "directory exposes only safe columns: " + cols.join(","));
+ok((await anon(`select verified_expert from directory where id = '${U1}'`)).rows?.[0]?.verified_expert === false, "not a verified expert by default");
+ok(!!(await as1(`insert into user_roles (user_id, role) values ('${U1}', 'expert')`)).error, "users cannot self-declare 'expert'");
+await A(`insert into user_roles (user_id, role) values ('${U1}', 'expert')`);
+ok((await anon(`select verified_expert from directory where id = '${U1}'`)).rows?.[0]?.verified_expert === true, "admin-granted expert shows as verified");
+ok(!!(await anon(`update profiles set headline = 'x'`)).error || (await one(`select count(*)::int n from profiles where headline = 'x'`)).n === 0, "anon cannot edit profiles");
+// Communities
+const com = await E(`insert into communities (slug, name_fr, name_en) values ('eau-sahel', 'Eau au Sahel', 'Water in the Sahel') returning id`);
+const COM = com.rows?.[0]?.id; ok(!!COM, "editor drafts a community");
+ok((await anon(`select id from community_overview`)).rows?.length === 0, "draft community not public");
+ok(!!(await as1(`insert into community_members (community_id) values ('${COM}')`)).error, "cannot join a draft community");
+ok(/descriptions are required/.test((await A(`update communities set status = 'published' where id = '${COM}'`)).error ?? ""), "publish blocked without FR/EN descriptions");
+await E(`update communities set description_fr = 'Échanges sur l''eau', description_en = 'Exchanges on water' where id = '${COM}'`);
+ok(/Only administrators/.test((await E(`update communities set status = 'published' where id = '${COM}'`)).error ?? ""), "editor cannot publish a community");
+ok(!(await A(`update communities set status = 'published' where id = '${COM}'`)).error, "admin publishes community");
+ok(!(await as1(`insert into community_members (community_id) values ('${COM}')`)).error, "member joins");
+ok(!(await as2(`insert into community_members (community_id) values ('${COM}')`)).error, "second member joins");
+ok(!!(await as3(`insert into community_members (community_id, role) values ('${COM}', 'moderator')`)).error, "cannot join as moderator");
+ok(!!(await as3(`insert into community_members (community_id, user_id) values ('${COM}', '${U1}')`)).error, "cannot add someone else");
+ok((await anon(`select member_count from community_overview where id = '${COM}'`)).rows?.[0]?.member_count === 2, "public overview shows member count only");
+ok((await as1(`select user_id from community_members where community_id = '${COM}'`)).rows?.length === 1, "plain member sees only own membership");
+// Posts
+const post = await as1(`insert into community_posts (community_id, body) values ('${COM}', 'Bonjour à tous') returning id`);
+const POST = post.rows?.[0]?.id; ok(!!POST, "member posts");
+ok(!!(await as3(`insert into community_posts (community_id, body) values ('${COM}', 'spam')`)).error, "non-member cannot post");
+ok((await as3(`select id from community_posts where community_id = '${COM}'`)).rows?.length === 0 && (await as3(`select id from community_feed`)).rows?.length === 0, "non-member cannot read posts or feed");
+ok((await anon(`select id from community_posts`)).rows?.length === 0, "anon cannot read posts");
+ok(!!(await anon(`select id from community_feed`)).error || (await anon(`select id from community_feed`)).rows?.length === 0, "anon cannot read feed");
+ok((await as2(`select author_name from community_feed where id = '${POST}'`)).rows?.[0]?.author_name === "Awa", "feed shows author name to members");
+ok(/Only the author/.test((await as2(`update community_posts set body = 'edited' where id = '${POST}'`)).error ?? "") || (await one(`select body from community_posts where id = '${POST}'`)).body === "Bonjour à tous", "others cannot edit a post");
+ok(!(await as1(`update community_posts set body = 'Bonjour à toutes et à tous' where id = '${POST}'`)).error && !!(await one(`select edited_at from community_posts where id = '${POST}'`)).edited_at, "author edits own post (edited_at stamped)");
+ok(/Only moderators/.test((await as1(`update community_posts set hidden = true where id = '${POST}'`)).error ?? ""), "author cannot hide/unhide (moderation only)");
+ok(!(await as2(`insert into post_reports (post_id, reason) values ('${POST}', 'Hors sujet')`)).error, "member reports a post");
+ok(!!(await as3(`insert into post_reports (post_id, reason) values ('${POST}', 'xxx')`)).error, "non-member cannot report");
+ok((await as1(`select id from post_reports`)).rows?.length === 0, "author cannot see who reported");
+await A(`update community_members set role = 'moderator' where community_id = '${COM}' and user_id = '${U2}'`);
+ok((await one(`select role from community_members where community_id = '${COM}' and user_id = '${U1}'`)).role === "member", "moderator cannot appoint other moderators");
+ok((await as2(`select user_id from community_members where community_id = '${COM}'`)).rows?.length === 2, "moderator sees member list");
+ok((await as2(`select id from post_reports`)).rows?.length === 1, "moderator sees reports");
+ok(!(await as2(`update community_posts set hidden = true, hidden_reason = 'Hors sujet' where id = '${POST}'`)).error, "moderator hides post");
+ok((await one(`select count(*)::int n from audit_logs where action = 'HIDE' and row_id = '${POST}'`)).n === 1, "moderation logged in audit log");
+ok((await one(`select new_data from audit_logs where action = 'HIDE' and row_id = '${POST}'`)).new_data.body === undefined, "audit entry does not copy the post body");
+ok(!!(await as2(`update community_posts set body = 'x' where id = '${POST}'`)).error, "moderator cannot rewrite someone's post");
+await as3(`insert into community_members (community_id) values ('${COM}')`);
+ok((await as3(`select id from community_feed where id = '${POST}'`)).rows?.length === 0, "hidden post invisible to other members");
+ok((await as1(`select hidden_reason from community_feed where id = '${POST}'`)).rows?.[0]?.hidden_reason === "Hors sujet", "author sees own hidden post and the reason");
+ok((await as3(`select hidden_reason from community_feed`)).rows?.every((r) => r.hidden_reason == null), "other members never see moderation reasons");
+ok((await as3(`delete from community_posts where id = '${POST}' returning id`)).rows?.length === 0, "members cannot delete others' posts");
+await as3(`delete from community_members where community_id = '${COM}' and user_id = '${U3}'`);
+ok((await as3(`select id from community_feed`)).rows?.length === 0, "after leaving, feed is closed");
+ok(!(await as("authenticated", U1, `select public.delete_my_account()`)).error, "author deletes account");
+ok((await one(`select count(*)::int n from community_posts where author_id = '${U1}'`)).n === 0 && (await one(`select count(*)::int n from community_members where user_id = '${U1}'`)).n === 0, "posts and memberships erased with the account");
+ok((await one(`select count(*)::int n from post_reports where post_id = '${POST}'`)).n === 0, "reports on erased posts removed");
 
 // ================= Phase 4: account deletion =================
 ok(/Not signed in/.test((await anon(`select public.delete_my_account()`)).error ?? "") || /permission denied/.test((await anon(`select public.delete_my_account()`)).error ?? ""), "anon cannot call delete_my_account");

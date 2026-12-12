@@ -7,6 +7,7 @@ export type AppRole = "learner" | "leader" | "researcher" | "expert" | "trainer"
 export type Profile = {
   id: string; display_name: string; preferred_locale: "fr" | "en"; country_code: string | null; bio: string | null;
   visibility: "private" | "members" | "public"; consent_directory: boolean; consent_messaging: boolean;
+  headline?: string | null; organisation?: string | null; expertise?: string[]; languages?: string[];
 };
 type Result = { error?: string };
 
