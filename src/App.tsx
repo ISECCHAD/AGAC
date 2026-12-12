@@ -1,0 +1,81 @@
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Layout, RootRedirect } from "@/components/layout/Layout";
+import { ROUTES } from "@/i18n/routes";
+import Home from "@/pages/Home";
+import { PageLoading } from "@/pages/PageLoading";
+import { AuthProvider } from "@/lib/auth";
+
+// Secondary pages are code-split to keep the first load light on mobile networks.
+const About = lazy(() => import("@/pages/About"));
+const Intelligence = lazy(() => import("@/pages/Intelligence"));
+const ModulePage = lazy(() => import("@/pages/ModulePage"));
+const Partners = lazy(() => import("@/pages/Partners"));
+const PartnerProfile = lazy(() => import("@/pages/PartnerProfile"));
+const Archive = lazy(() => import("@/pages/Archive"));
+const News = lazy(() => import("@/pages/News"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const Account = lazy(() => import("@/pages/Account"));
+const Explore = lazy(() => import("@/pages/Explore"));
+const DesignSystem = lazy(() => import("@/pages/DesignSystem"));
+const AdminPartners = lazy(() => import("@/pages/AdminPartners"));
+const AdminUsers = lazy(() => import("@/pages/AdminUsers"));
+const Article = lazy(() => import("@/pages/Article"));
+const DataLab = lazy(() => import("@/pages/DataLab"));
+const Publication = lazy(() => import("@/pages/Publication"));
+const Formation = lazy(() => import("@/pages/Formation"));
+const Course = lazy(() => import("@/pages/Course"));
+const AdminCourses = lazy(() => import("@/pages/AdminCourses"));
+const AdminNews = lazy(() => import("@/pages/AdminNews"));
+const AdminLibrary = lazy(() => import("@/pages/AdminLibrary"));
+const Workspace = lazy(() => import("@/pages/Workspace"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+
+/** Each route key is registered under both its FR and EN slug. */
+const both = (key: keyof typeof ROUTES, el: JSX.Element, sub = "") => {
+  const slugs = Array.from(new Set([ROUTES[key].fr, ROUTES[key].en]));
+  return slugs.map((s) => <Route key={key + s + sub} path={s + sub} element={el} />);
+};
+
+export default function App() {
+  return (
+    <AuthProvider>
+    <BrowserRouter>
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/:lang" element={<Layout />}>
+            <Route index element={<Home />} />
+            {both("about", <About />)}
+            {both("intelligence", <Intelligence />)}
+            {both("formation", <Formation />)}
+            {both("formation", <Course />, "/:slug")}
+            {both("datalab", <DataLab />)}
+            {both("datalab", <Publication />, "/:slug")}
+            {both("connect", <ModulePage pillar="connect" />)}
+            {both("innovation", <ModulePage pillar="innovation" />)}
+            {both("partners", <Partners />)}
+            {both("partners", <PartnerProfile />, "/:slug")}
+            {both("archive", <Archive />)}
+            {both("news", <News />)}
+            {both("news", <Article />, "/:slug")}
+            {both("contact", <Contact />)}
+            {both("signin", <Account mode="signin" />)}
+            {both("signup", <Account mode="signup" />)}
+            {both("newPassword", <Account mode="newPassword" />)}
+            {both("workspace", <Workspace />)}
+            {both("adminUsers", <AdminUsers />)}
+            {both("adminNews", <AdminNews />)}
+            {both("adminLibrary", <AdminLibrary />)}
+            {both("adminCourses", <AdminCourses />)}
+            {both("explore", <Explore />)}
+            {both("design", <DesignSystem />)}
+            {both("admin", <AdminPartners />)}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+    </AuthProvider>
+  );
+}

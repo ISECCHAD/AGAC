@@ -1,0 +1,28 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
+  body { @apply bg-surface text-ink font-sans text-body antialiased; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3, h4 { @apply font-display text-ink; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: rgb(var(--lime)); color: rgb(var(--canopy)); }
+  :focus-visible { outline: 2px solid rgb(var(--focus-ring)); outline-offset: 2px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: rgb(var(--lime)); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .eyebrow { @apply text-meta uppercase font-semibold text-moss-ink; }
+  .on-dark .eyebrow { @apply text-leaf; }
+  .link { @apply text-forest underline decoration-line-strong underline-offset-4 hover:decoration-forest transition-colors; }
+  .on-dark .link { @apply text-lime decoration-leaf/60 hover:decoration-lime; }
+  .hairline { @apply border-line-subtle; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* Hatched pattern = "demonstration / not real data" cue that does not rely on colour */
+  .demo-hatch { background-image: repeating-linear-gradient(135deg, rgb(var(--status-warning) / 0.08) 0 6px, transparent 6px 12px); }
+}

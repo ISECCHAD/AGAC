@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleContext";
+import { ARTICLE_CATEGORY, type ArticleCategory, labelOf } from "@/content/library";
+import { CONTENT_AVAILABLE, contentApi, slugify, useAsync, type Article, type EditorialStatus } from "@/lib/content";
+import { useAuth } from "@/lib/auth";
+import { RequireAuth } from "@/components/auth";
+import { Button, EmptyState, Section, btn } from "@/components/ui";
+import { Drawer, RoleNotice, ServerOnly, StatusBadge, WorkflowActions, errMsg, inputCls, splitList } from "@/components/editorial";
+import { RichText } from "@/components/RichText";
+import { Seo } from "@/components/layout/Seo";
+import { ListSkeleton, LoadError } from "./News";
+
+export default function AdminNews() {
+  const { lang } = useLocale();
+  if (!CONTENT_AVAILABLE) return <ServerOnly title={lang === "fr" ? "Gestion des actualités" : "News management"} />;
+  return <RequireAuth need="staff"><Inner /></RequireAuth>;
+}
+
+function Inner() {
+  const { lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const res = useAsync(() => contentApi.staffArticles(), []);
+  const [editing, setEditing] = useState<Partial<Article> | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const say = (m: string) => { setFlash(m); setTimeout(() => setFlash(null), 6000); };
+
+  const status = async (a: Article, s: EditorialStatus) => {
+    try { await contentApi.setArticleStatus(a.id, s); say(`${a.title} → ${s}`); res.reload(); } catch (e) { say(errMsg(e, fr)); }
+  };
+  const remove = async (a: Article) => {
+    if (!confirm(fr ? `Supprimer définitivement « ${a.title} » ?` : `Permanently delete “${a.title}”?`)) return;
+    try { await contentApi.deleteArticle(a.id); say(fr ? "Article supprimé." : "Article deleted."); res.reload(); } catch (e) { say(errMsg(e, fr)); }
+  };
+  const groups = res.data ?? [];
+
+  return (
+    <>
+      <Seo title={fr ? "Gestion des actualités" : "News management"} />
+      <Section className="!pt-8">
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div><p className="eyebrow">CMS</p><h1 className="text-h1">{fr ? "Actualités & analyses" : "News & insights"}</h1></div>
+          <Button onClick={() => setEditing({ locale: lang, category: "news", tags: [], featured: false, body: "" })}><Plus aria-hidden className="size-4" />{fr ? "Nouvel article" : "New article"}</Button>
+        </div>
+        <RoleNotice isAdmin={auth.isAdmin} />
+        <div role="status" aria-live="polite" className="min-h-[1.5rem] text-small font-medium text-forest">{flash}</div>
+        {res.status === "loading" && <ListSkeleton />}
+        {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
+        {res.status === "ready" && groups.length === 0 && <EmptyState title={fr ? "Aucun article" : "No articles yet"}>{fr ? "Créez le premier article ; il restera en brouillon jusqu'à validation." : "Create the first article; it stays a draft until validated."}</EmptyState>}
+        {res.status === "ready" && groups.length > 0 && (
+          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+            <table className="w-full min-w-[760px] text-left text-small">
+              <caption className="sr-only">{fr ? "Articles" : "Articles"}</caption>
+              <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">
+                <tr><th scope="col" className="p-3">{fr ? "Titre" : "Title"}</th><th scope="col" className="p-3">{fr ? "Langue" : "Lang."}</th><th scope="col" className="p-3">{fr ? "Statut" : "Status"}</th><th scope="col" className="p-3 text-right">Actions</th></tr>
+              </thead>
+              <tbody>
+                {groups.map((a) => {
+                  const twin = groups.find((x) => x.translation_group === a.translation_group && x.id !== a.id);
+                  return (
+                    <tr key={a.id} className="border-b hairline align-top last:border-0">
+                      <th scope="row" className="p-3 text-left font-medium">{a.title}
+                        <span className="block font-mono text-caption font-normal text-ink-secondary">/{a.slug} · {labelOf(ARTICLE_CATEGORY, a.category, lang)}{a.featured ? " · ★" : ""}</span>
+                        {!twin && <span className="block text-caption font-normal text-status-warning">{fr ? `Pas de version ${a.locale === "fr" ? "anglaise" : "française"}` : `No ${a.locale === "fr" ? "English" : "French"} version`}</span>}
+                      </th>
+                      <td className="p-3 font-mono uppercase">{a.locale}</td>
+                      <td className="p-3"><StatusBadge s={a.status} /></td>
+                      <td className="p-3"><div className="flex flex-wrap justify-end gap-1.5">
+                        <button type="button" className={btn("ghost", "sm")} onClick={() => setEditing(a)}><Pencil aria-hidden className="size-3.5" />{fr ? "Modifier" : "Edit"}</button>
+                        {!twin && <button type="button" className={btn("ghost", "sm")} onClick={() => setEditing({ translation_group: a.translation_group, locale: a.locale === "fr" ? "en" : "fr", category: a.category, tags: a.tags, byline: a.byline, featured: a.featured, body: "" })}>{fr ? "Traduire" : "Translate"}</button>}
+                        <WorkflowActions status={a.status} isAdmin={auth.isAdmin} blocked={!a.body.trim() ? (fr ? "Corps vide" : "Empty body") : null} onStatus={(s) => status(a, s)} />
+                        {auth.isAdmin && <button type="button" className={btn("ghost", "sm")} onClick={() => remove(a)}><Trash2 aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Supprimer" : "Delete"}</span></button>}
+                      </div></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
+      {editing && <ArticleEditor initial={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); say(fr ? "Article enregistré." : "Article saved."); res.reload(); }} />}
+    </>
+  );
+}
+
+function ArticleEditor({ initial, onClose, onSaved }: { initial: Partial<Article>; onClose: () => void; onSaved: () => void }) {
+  const { t, lang } = useLocale();
+  const fr = lang === "fr";
+  const [a, setA] = useState<Partial<Article>>(initial);
+  const [tags, setTags] = useState((initial.tags ?? []).join(", "));
+  const [preview, setPreview] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (patch: Partial<Article>) => setA({ ...a, ...patch });
+
+  async function save() {
+    const title = (a.title ?? "").trim();
+    if (!title) return setErr(fr ? "Le titre est requis." : "Title is required.");
+    const slug = slugify(a.slug?.trim() || title);
+    if (!slug) return setErr(fr ? "Identifiant d'URL invalide." : "Invalid URL slug.");
+    if ((a.summary ?? "").length > 400) return setErr(fr ? "Le chapô ne doit pas dépasser 400 caractères." : "Summary must be at most 400 characters.");
+    setBusy(true); setErr(null);
+    try {
+      await contentApi.saveArticle({ id: a.id, translation_group: a.translation_group, locale: a.locale, slug, title, summary: a.summary?.trim() || null, body: a.body ?? "", category: a.category, tags: splitList(tags).map(slugify).filter(Boolean), byline: a.byline?.trim() || null, featured: !!a.featured });
+      onSaved();
+    } catch (e) { setErr(errMsg(e, fr)); } finally { setBusy(false); }
+  }
+
+  return (
+    <Drawer title={a.id ? (fr ? "Modifier l'article" : "Edit article") : a.translation_group ? (fr ? "Nouvelle traduction" : "New translation") : (fr ? "Nouvel article" : "New article")} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</Button><Button onClick={save} disabled={busy} aria-busy={busy}>{busy ? (fr ? "Enregistrement…" : "Saving…") : (fr ? "Enregistrer" : "Save")}</Button></>}>
+      {err && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{err}</div>}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block text-small font-medium">{fr ? "Langue" : "Language"}
+          <select className={inputCls} value={a.locale} disabled={!!a.id || !!a.translation_group} onChange={(e) => set({ locale: e.target.value as "fr" | "en" })}><option value="fr">Français</option><option value="en">English</option></select></label>
+        <label className="block text-small font-medium sm:col-span-2">{fr ? "Catégorie" : "Category"}
+          <select className={inputCls} value={a.category} onChange={(e) => set({ category: e.target.value as ArticleCategory })}>{(Object.keys(ARTICLE_CATEGORY) as ArticleCategory[]).map((c) => <option key={c} value={c}>{t(ARTICLE_CATEGORY[c])}</option>)}</select></label>
+      </div>
+      <label className="block text-small font-medium">{fr ? "Titre" : "Title"}<input autoFocus className={inputCls} maxLength={200} value={a.title ?? ""} onChange={(e) => set({ title: e.target.value })} /></label>
+      <label className="block text-small font-medium">{fr ? "Identifiant d'URL" : "URL slug"}<input className={inputCls + " font-mono"} value={a.slug ?? ""} placeholder={slugify(a.title ?? "") || (fr ? "généré depuis le titre" : "generated from title")} onChange={(e) => set({ slug: e.target.value })} /></label>
+      <label className="block text-small font-medium">{fr ? "Chapô (résumé)" : "Summary"} <span className="font-normal text-ink-secondary">({(a.summary ?? "").length}/400)</span><textarea rows={2} className={inputCls} value={a.summary ?? ""} onChange={(e) => set({ summary: e.target.value })} /></label>
+      <div>
+        <div className="flex items-center justify-between">
+          <span className="text-small font-medium">{fr ? "Corps de l'article" : "Article body"}</span>
+          <button type="button" className={btn("ghost", "sm")} aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye aria-hidden className="size-3.5" />{preview ? (fr ? "Modifier" : "Edit") : (fr ? "Aperçu" : "Preview")}</button>
+        </div>
+        {preview
+          ? <div className="mt-1 min-h-[16rem] rounded-md border hairline bg-surface-elevated p-4"><RichText source={a.body ?? ""} className="space-y-4 text-body" /></div>
+          : <textarea aria-label={fr ? "Corps de l'article" : "Article body"} rows={14} className={inputCls + " font-mono"} value={a.body ?? ""} onChange={(e) => set({ body: e.target.value })} />}
+        <p className="mt-1 text-caption text-ink-secondary">{fr ? "Mise en forme : ## Titre, ### Sous-titre, - liste, > citation, **gras**, *italique*, [lien](https://…)." : "Formatting: ## Heading, ### Subheading, - list, > quote, **bold**, *italic*, [link](https://…)."}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-small font-medium">{fr ? "Signature (auteur·e·s)" : "Byline (author/s)"}<input className={inputCls} value={a.byline ?? ""} onChange={(e) => set({ byline: e.target.value })} /></label>
+        <label className="block text-small font-medium">{fr ? "Mots-clés (séparés par des virgules)" : "Tags (comma-separated)"}<input className={inputCls} value={tags} onChange={(e) => setTags(e.target.value)} /></label>
+      </div>
+      <label className="flex items-center gap-2 text-small"><input type="checkbox" className="accent-canopy" checked={!!a.featured} onChange={(e) => set({ featured: e.target.checked })} />{fr ? "Mettre à la une" : "Feature this article"}</label>
+    </Drawer>
+  );
+}

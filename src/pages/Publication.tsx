@@ -1,0 +1,57 @@
+import { useParams } from "react-router-dom";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleContext";
+import { fmtDate } from "@/i18n/locale";
+import { GEO, LANG_NAME, PUBLICATION_TYPE, THEMES, labelOf } from "@/content/library";
+import { contentApi, useAsync } from "@/lib/content";
+import { ButtonLink, DefinitionRow, EmptyState, Section, Tag } from "@/components/ui";
+import { Seo } from "@/components/layout/Seo";
+import { LoadError } from "./News";
+import { PageLoading } from "./PageLoading";
+
+export default function PublicationPage() {
+  const { slug = "" } = useParams();
+  const { to, lang } = useLocale();
+  const fr = lang === "fr";
+  const res = useAsync(() => contentApi.publicationBySlug(slug), [slug]);
+  const back = <ButtonLink to={to("datalab")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{fr ? "Bibliothèque" : "Library"}</ButtonLink>;
+  if (res.status === "loading") return <PageLoading />;
+  if (res.status === "error") return <Section><LoadError error={res.error} onRetry={res.reload} /></Section>;
+  const p = res.data;
+  if (!p) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={fr ? "Document introuvable" : "Document not found"}>{fr ? "Ce document n'existe pas ou n'est pas publié." : "This document does not exist or is not published."}</EmptyState></div></Section>;
+  const abstract = lang === "fr" ? p.abstract_fr || p.abstract_en : p.abstract_en || p.abstract_fr;
+  const abstractLang = lang === "fr" ? (p.abstract_fr ? "fr" : "en") : (p.abstract_en ? "en" : "fr");
+  const year = p.published_on?.slice(0, 4) ?? "s.d.";
+  const citation = `${p.authors.join(", ")} (${year}). ${p.title}. ${p.publisher ?? ""}.${p.url ? ` ${p.url}` : ""}`;
+  return (
+    <>
+      <Seo title={p.title} description={abstract?.slice(0, 155) ?? undefined} />
+      <Section className="!pt-8">
+        <div className="mx-auto max-w-3xl">
+          <div className="mb-8">{back}</div>
+          <div className="mb-3 flex flex-wrap gap-2"><Tag>{labelOf(PUBLICATION_TYPE, p.doc_type, lang)}</Tag>{p.agac_produced && <Tag tone="vegetation">{fr ? "Production AGAC" : "AGAC publication"}</Tag>}</div>
+          <h1 className="text-h1" lang={p.language}>{p.title}</h1>
+          <p className="mt-3 text-body-lg text-ink-secondary">{p.authors.join(", ")}</p>
+          {abstract && <section className="mt-8"><h2 className="mb-2 text-h3">{fr ? "Résumé" : "Abstract"}</h2><p lang={abstractLang} className="max-w-prose whitespace-pre-line">{abstract}</p></section>}
+          <dl className="mt-10">
+            <DefinitionRow term={fr ? "Auteur(s)" : "Author(s)"}>{p.authors.join(", ")}</DefinitionRow>
+            <DefinitionRow term={fr ? "Date" : "Date"}>{p.published_on ? fmtDate(p.published_on, lang) : "—"}</DefinitionRow>
+            <DefinitionRow term={fr ? "Source" : "Source"}>
+              {p.publisher}
+              {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="link ml-2 inline-flex items-center gap-1">{fr ? "Consulter le document" : "Open the document"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a>}
+            </DefinitionRow>
+            <DefinitionRow term={fr ? "Langue" : "Language"}>{labelOf(LANG_NAME, p.language, lang)}</DefinitionRow>
+            <DefinitionRow term={fr ? "Thèmes" : "Themes"}>{p.themes.map((x) => labelOf(THEMES, x, lang)).join(", ")}</DefinitionRow>
+            <DefinitionRow term={fr ? "Pertinence géographique" : "Geographic relevance"}>{p.geographies.map((x) => labelOf(GEO, x, lang)).join(", ")}</DefinitionRow>
+            <DefinitionRow term={fr ? "Statut éditorial" : "Editorial status"}>{fr ? "Publié — métadonnées vérifiées par l'équipe AGAC" : "Published — metadata checked by the AGAC team"}</DefinitionRow>
+          </dl>
+          {p.references_text && <section className="mt-10"><h2 className="mb-2 text-h3">{fr ? "Références" : "References"}</h2><p className="whitespace-pre-line text-small text-ink-secondary">{p.references_text}</p></section>}
+          <section className="mt-10 rounded-lg border hairline bg-surface-elevated p-5">
+            <h2 className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{fr ? "Citer ce document" : "Cite this document"}</h2>
+            <p className="select-all font-mono text-caption">{citation}</p>
+          </section>
+        </div>
+      </Section>
+    </>
+  );
+}

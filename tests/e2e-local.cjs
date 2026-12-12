@@ -1,0 +1,34 @@
+const { chromium } = require('playwright');
+const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const U = (process.env.E2E_URL || 'http://localhost:4173');
+  await p.goto(U + '/'); await p.waitForURL('**/fr'); ok(p.url().endsWith('/fr'), 'root redirects to /fr (' + p.url() + ')');
+  await p.goto(U + '/fr/intelligence-climatique');
+  await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/climate-intelligence');
+  ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'lang switch keeps page + sets <html lang=en>');
+  ok((await p.$$eval('link[hreflang]', l => l.map(x => x.hreflang))).join() === 'fr,en,x-default', 'hreflang alternates');
+  await p.goto(U + '/fr/partenaires/pnud'); ok(await p.locator('h1').innerText() === 'Programme des Nations Unies pour le développement (PNUD)', 'partner profile');
+  await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/partners/pnud'); ok(true, 'profile lang switch → /en/partners/pnud');
+  await p.goto(U + '/fr/partenaires/republique-du-tchad'); ok(await p.getByText('Fiche partenaire introuvable').waitFor({timeout:5000}).then(()=>true,()=>false), 'pending record NOT publicly visible');
+  await p.goto(U + '/fr'); await p.waitForTimeout(300); await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.waitForTimeout(100); await p.keyboard.type('tchad'); await p.waitForTimeout(200);
+  const hits = await p.$$eval('#search-results [role=option]', o => o.map(x => x.innerText.split('\n')[0]));
+  ok(!hits.some(h => /République du Tchad/.test(h)), 'search excludes unpublished partner; hits: ' + hits.join(' | '));
+  await p.keyboard.type('xxxx'); await p.waitForTimeout(200); ok(await p.getByText('Aucun résultat publié').waitFor({timeout:5000}).then(()=>true,()=>false), 'search empty state'); await p.keyboard.press('Escape');
+  await p.goto(U + '/fr/admin/partenaires');
+  const row = p.locator('tr', { hasText: 'République du Tchad' });
+  ok(await row.getByRole('button', { name: /Valider & publier/ }).isEnabled(), 'pending (no category) record is publishable by an admin');
+  // add undocumented category → must block
+  await row.getByRole('button', { name: 'Modifier' }).click();
+  await p.getByLabel('Partenaires institutionnels').check(); await p.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await row.getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'undocumented category blocks publication');
+  await p.getByRole('button', { name: 'Réinitialiser' }).click().catch(()=>{});
+  p.on('dialog', d => d.accept());
+  await p.goto(U + '/fr/contact'); await p.getByRole('button', { name: 'Préparer le message' }).click();
+  ok(await p.getByRole('alert').first().isVisible(), 'contact form validation errors');
+  ok(await p.evaluate(() => document.activeElement.name) === 'name', 'focus moves to first invalid field');
+  await p.goto(U + '/fr/nimporte-quoi'); ok(await p.getByText('Page introuvable').waitFor({timeout:5000}).then(()=>true,()=>false), '404');
+  await p.setViewportSize({ width: 390, height: 800 }); await p.goto(U + '/en');
+  await p.getByRole('button', { name: 'Menu' }).click(); ok(await p.locator('#mobile-nav').getByText('News & Insights').waitFor({timeout:5000}).then(()=>true,()=>false), 'mobile drawer');
+  await b.close();
+})();

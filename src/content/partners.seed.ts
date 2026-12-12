@@ -1,0 +1,176 @@
+import type { L } from "@/i18n/locale";
+
+/* ---------------------------------------------------------------------------
+   Partner register — seed data for AGAC 2025.
+   Source: logos supplied by AGAC with the product brief (Dec 2026).
+
+   INTEGRITY RULES (spec §19):
+   - Identity (name + logo) comes from AGAC's supplied list.
+   - NO category is assigned: none was documented in the brief. Categories stay
+     empty until an administrator records the documented relationship.
+   - NO contribution text is published until documented.
+   - Organisation descriptions are DRAFTS written for administrators to verify;
+     they are never shown publicly while `descriptionValidated` is false.
+   - Records whose organisation or relationship is unclear are held in
+     `pending_validation` and are never shown publicly.
+   ------------------------------------------------------------------------- */
+
+export type PartnerStatus = "draft" | "pending_validation" | "published" | "archived";
+export type PartnerCategory = "institutional" | "technical" | "funding" | "academic" | "media" | "implementation" | "experts";
+export type EditionId = "2025" | "2026";
+
+export type PartnerEditionLink = {
+  edition: EditionId;
+  categories: PartnerCategory[];
+  contribution: L | null;
+  /** True only once a supporting document is on file */
+  contributionDocumented: boolean;
+  /** Reference of the supporting document (staff-only, never public) */
+  evidence?: string;
+  displayOrder: number;
+};
+
+export type Partner = {
+  id: string;
+  slug: string;
+  name: L;
+  shortName?: string;
+  /** Site-relative static path, Storage public URL, or data: URL (local prototype) */
+  logo: string;
+  logoUsage: "authorised" | "to_confirm";
+  website?: string;
+  websiteVerified: boolean;
+  description: L | null;
+  descriptionValidated: boolean;
+  status: PartnerStatus;
+  editions: PartnerEditionLink[];
+  adminNote?: string;
+  updatedAt: string;
+};
+
+export const CATEGORY_LABEL: Record<PartnerCategory, L> = {
+  institutional: { fr: "Partenaires institutionnels", en: "Institutional partners" },
+  technical: { fr: "Partenaires techniques", en: "Technical partners" },
+  funding: { fr: "Partenaires financiers", en: "Funding partners" },
+  academic: { fr: "Partenaires académiques", en: "Academic partners" },
+  media: { fr: "Partenaires médias", en: "Media partners" },
+  implementation: { fr: "Partenaires de mise en œuvre", en: "Implementation partners" },
+  experts: { fr: "Experts et intervenants", en: "Experts and speakers" },
+};
+
+export const STATUS_LABEL: Record<PartnerStatus, L> = {
+  draft: { fr: "Brouillon", en: "Draft" },
+  pending_validation: { fr: "En attente de validation", en: "Pending validation" },
+  published: { fr: "Publié", en: "Published" },
+  archived: { fr: "Archivé", en: "Archived" },
+};
+
+const T = "2026-12-12";
+const e25 = (order: number): PartnerEditionLink[] => [{ edition: "2025", categories: [], contribution: null, contributionDocumented: false, displayOrder: order }];
+const same = (s: string): L => ({ fr: s, en: s });
+
+export const PARTNERS_SEED: Partner[] = [
+  {
+    id: "p-undp", slug: "pnud", shortName: "PNUD / UNDP", logo: "/partners/undp.png", logoUsage: "to_confirm",
+    name: { fr: "Programme des Nations Unies pour le développement (PNUD)", en: "United Nations Development Programme (UNDP)" },
+    website: "https://www.undp.org", websiteVerified: false,
+    description: { fr: "Agence des Nations Unies pour le développement.", en: "The United Nations development agency." }, descriptionValidated: false,
+    status: "published", editions: e25(1), updatedAt: T,
+  },
+  {
+    id: "p-oim", slug: "oim", shortName: "OIM / IOM", logo: "/partners/oim.png", logoUsage: "to_confirm",
+    name: { fr: "Organisation internationale pour les migrations (OIM)", en: "International Organization for Migration (IOM)" },
+    website: "https://www.iom.int", websiteVerified: false,
+    description: { fr: "Agence des Nations Unies chargée des migrations.", en: "The United Nations migration agency." }, descriptionValidated: false,
+    status: "published", editions: e25(2), updatedAt: T,
+  },
+  {
+    id: "p-oxford", slug: "smith-school-oxford", shortName: "Smith School, Oxford", logo: "/partners/oxford-smith-school.png", logoUsage: "to_confirm",
+    name: { fr: "Smith School of Enterprise and the Environment, Université d'Oxford", en: "Smith School of Enterprise and the Environment, University of Oxford" },
+    website: "https://www.smithschool.ox.ac.uk", websiteVerified: false,
+    description: { fr: "École de l'Université d'Oxford consacrée à l'entreprise et à l'environnement.", en: "University of Oxford school focused on enterprise and the environment." }, descriptionValidated: false,
+    status: "published", editions: e25(3), updatedAt: T,
+  },
+  {
+    id: "p-sei", slug: "sei", shortName: "SEI", logo: "/partners/sei.png", logoUsage: "to_confirm",
+    name: same("Stockholm Environment Institute (SEI)"),
+    website: "https://www.sei.org", websiteVerified: false,
+    description: { fr: "Institut de recherche international sur l'environnement et le développement.", en: "International research institute on environment and development." }, descriptionValidated: false,
+    status: "published", editions: e25(4), updatedAt: T,
+  },
+  {
+    id: "p-youngo", slug: "youngo", shortName: "YOUNGO", logo: "/partners/youngo.png", logoUsage: "to_confirm",
+    name: { fr: "YOUNGO — circonscription officielle de la jeunesse de la CCNUCC", en: "YOUNGO — Official Youth Constituency of the UNFCCC" },
+    website: "https://youngo.uno", websiteVerified: false,
+    description: null, descriptionValidated: false,
+    status: "published", editions: e25(5), updatedAt: T,
+  },
+  {
+    id: "p-dpa", slug: "data-pop-alliance", shortName: "Data-Pop Alliance", logo: "/partners/data-pop-alliance.png", logoUsage: "to_confirm",
+    name: same("Data-Pop Alliance"),
+    website: "https://datapopalliance.org", websiteVerified: false,
+    description: null, descriptionValidated: false,
+    status: "published", editions: e25(6), updatedAt: T,
+  },
+  {
+    id: "p-gcap", slug: "global-call", shortName: "Global Call", logo: "/partners/global-call.png", logoUsage: "to_confirm",
+    name: same("Global Call"),
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(7), updatedAt: T,
+    adminNote: "Full legal name to confirm (logo reads “Global Call”; possibly Global Call to Action Against Poverty — GCAP).",
+  },
+  {
+    id: "p-africa-circular", slug: "africa-circular", shortName: "Africa Circular", logo: "/partners/africa-circular.png", logoUsage: "to_confirm",
+    name: same("Africa Circular"),
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(8), updatedAt: T,
+  },
+  {
+    id: "p-id", slug: "initiative-developpement", shortName: "iD", logo: "/partners/initiative-developpement.png", logoUsage: "to_confirm",
+    name: same("Initiative Développement (iD)"),
+    website: "https://www.id-ong.org", websiteVerified: false,
+    description: null, descriptionValidated: false,
+    status: "published", editions: e25(9), updatedAt: T,
+  },
+  {
+    id: "p-jma", slug: "je-m-engage-pour-l-afrique", shortName: "JMA", logo: "/partners/jma.png", logoUsage: "to_confirm",
+    name: same("Je m'engage pour l'Afrique (JMA)"),
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(10), updatedAt: T,
+  },
+  {
+    id: "p-cefod", slug: "cefod", shortName: "CEFOD", logo: "/partners/cefod.png", logoUsage: "to_confirm",
+    name: same("CEFOD"),
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(11), updatedAt: T,
+    adminNote: "Confirm full name (likely Centre d'Étude et de Formation pour le Développement, N'Djamena).",
+  },
+  {
+    id: "p-ndjamena", slug: "commune-de-ndjamena", shortName: "Commune de N'Djamena", logo: "/partners/commune-ndjamena.png", logoUsage: "to_confirm",
+    name: { fr: "Commune de la Ville de N'Djamena", en: "City of N'Djamena (Municipality)" },
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(12), updatedAt: T,
+  },
+  // ---- Held back: not shown publicly until validated --------------------------------
+  {
+    id: "p-tchad", slug: "republique-du-tchad", logo: "/partners/republique-du-tchad.png", logoUsage: "to_confirm",
+    name: { fr: "République du Tchad", en: "Republic of Chad" },
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "pending_validation", editions: e25(13), updatedAt: T,
+    adminNote: "State coat of arms supplied. Use of a national emblem implies official endorsement: confirm the exact institution, nature of the relationship and written authorisation. Ministry representatives' participation must NOT be recorded as a partnership.",
+  },
+  {
+    id: "p-yl", slug: "a-identifier-yl", logo: "/partners/unidentified-yl-tchad.png", logoUsage: "to_confirm",
+    name: { fr: "Organisation à identifier (logo « YL », Tchad)", en: "Organisation to identify (“YL” logo, Chad)" },
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "pending_validation", editions: e25(14), updatedAt: T,
+    adminNote: "Organisation name not supplied. Identify before publication.",
+  },
+  {
+    id: "p-cardinal", slug: "a-identifier-cardinal", logo: "/partners/unidentified-cardinal.png", logoUsage: "to_confirm",
+    name: { fr: "Organisation à identifier (logo cardinal)", en: "Organisation to identify (cardinal logo)" },
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "pending_validation", editions: e25(15), updatedAt: T,
+    adminNote: "Organisation name not supplied. Identify before publication.",
+  },
+];

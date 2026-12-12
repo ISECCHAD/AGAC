@@ -1,0 +1,217 @@
+// Database security tests: runs the Supabase migrations in PGlite (real Postgres,
+// in-process) behind a stub of Supabase's auth environment, then checks the RLS
+// policies and editorial guards as anon / learner / editor / admin.
+// Run: npm run test:db
+import { readFileSync, readdirSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+
+const db = new PGlite({ extensions: { pgcrypto } });
+let pass = 0, fail = 0;
+const ok = (cond, msg) => { cond ? pass++ : fail++; console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); };
+
+// ---- Supabase environment stub ------------------------------------------------
+await db.exec(`
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  create schema auth;
+  create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema public, auth to anon, authenticated, service_role;
+  grant execute on function auth.uid() to anon, authenticated, service_role;
+  -- Supabase grants table privileges broadly; RLS is the real barrier.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+`);
+
+for (const f of readdirSync("supabase/migrations").sort()) {
+  try { await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8")); ok(true, `migration ${f} applies`); }
+  catch (e) { ok(false, `migration ${f}: ${e.message}`); process.exit(1); }
+}
+
+// ---- helpers --------------------------------------------------------------------
+const as = async (role, uid, sql, params = []) => {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid ?? ""}', false); set role ${role};`);
+  try { return { rows: (await db.query(sql, params)).rows }; }
+  catch (e) { return { error: e.message }; }
+  finally { await db.exec("reset role;"); }
+};
+const anon = (sql, p) => as("anon", null, sql, p);
+const one = async (sql) => (await db.query(sql)).rows[0];
+
+// ---- users (created by "GoTrue", i.e. as superuser) ----------------------------
+const mk = async (email, meta = {}) => (await db.query(`insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`, [email, meta])).rows[0].id;
+const ADMIN = await mk("admin@example.org", { display_name: "Ada Admin" });
+const EDITOR = await mk("editor@example.org", { locale: "en" });
+const LEARNER = await mk("learner@example.org");
+const OTHER = await mk("other@example.org");
+await db.query(`insert into public.user_roles (user_id, role) values ($1, 'admin'), ($2, 'editor')`, [ADMIN, EDITOR]);
+
+// ---- seed -------------------------------------------------------------------------
+ok((await one(`select count(*)::int n from partners where status = 'published'`)).n === 12, "seed: 12 published partners");
+ok((await one(`select count(*)::int n from partners where status = 'pending_validation'`)).n === 3, "seed: 3 held in pending_validation");
+ok((await one(`select count(*)::int n from partner_editions where cardinality(categories) > 0`)).n === 0, "seed: no categories claimed");
+
+// ---- sign-up trigger --------------------------------------------------------------
+const prof = await one(`select display_name, preferred_locale from profiles where id = '${EDITOR}'`);
+ok(prof?.display_name === "editor" && prof.preferred_locale === "en", "sign-up creates profile (name from email, locale from metadata)");
+ok((await one(`select count(*)::int n from user_roles where user_id = '${LEARNER}' and role = 'learner'`)).n === 1, "sign-up grants 'learner' role");
+
+// ---- anonymous visitor --------------------------------------------------------------
+ok((await anon(`select id from partners`)).rows?.length === 12, "anon sees only the 12 published partners");
+ok((await anon(`select * from public_partners where edition_id = '2025'`)).rows?.length === 12, "anon reads public_partners view");
+ok((await anon(`select * from partner_internal`)).rows?.length === 0, "anon cannot read internal admin notes");
+ok((await anon(`select * from partner_evidence`)).rows?.length === 0, "anon cannot read evidence references");
+ok((await anon(`select * from audit_logs`)).rows?.length === 0, "anon cannot read audit log");
+ok((await anon(`select * from profiles`)).rows?.length === 0, "anon cannot read profiles");
+ok((await anon(`select * from partners where slug = 'republique-du-tchad'`)).rows?.length === 0, "anon cannot see pending 'République du Tchad'");
+ok(!!(await anon(`insert into partners (slug, name_fr, name_en) values ('x', 'x', 'x')`)).error, "anon cannot insert partners");
+ok((await anon(`update partners set name_fr = 'hacked'`)).rows !== undefined && (await one(`select count(*)::int n from partners where name_fr = 'hacked'`)).n === 0, "anon update affects 0 rows");
+ok((await anon(`select * from editions`)).rows?.length === 1, "anon sees only public edition (2025)");
+
+// ---- learner ------------------------------------------------------------------------
+const L = (sql, p) => as("authenticated", LEARNER, sql, p);
+ok(!!(await L(`insert into user_roles (user_id, role) values ('${LEARNER}', 'admin')`)).error, "learner cannot grant self admin");
+ok(!!(await L(`insert into partners (slug, name_fr, name_en) values ('y', 'y', 'y')`)).error, "learner cannot create partners");
+ok((await L(`update profiles set display_name = 'Léa' where id = '${LEARNER}' returning id`)).rows?.length === 1, "learner updates own profile");
+ok((await L(`update profiles set display_name = 'x' where id = '${OTHER}' returning id`)).rows?.length === 0, "learner cannot update another profile");
+ok((await L(`select id from profiles where id = '${OTHER}'`)).rows?.length === 0, "private profile hidden from other members");
+await db.query(`update profiles set consent_directory = true, visibility = 'members' where id = $1`, [OTHER]);
+ok((await L(`select id from profiles where id = '${OTHER}'`)).rows?.length === 1, "consenting profile visible to members");
+ok((await L(`select role from user_roles`)).rows?.length === 1, "learner sees only own role");
+ok((await L(`select * from partner_internal`)).rows?.length === 0, "learner cannot read internal notes");
+
+// ---- editor ---------------------------------------------------------------------------
+const E = (sql, p) => as("authenticated", EDITOR, sql, p);
+ok((await E(`select * from partner_internal`)).rows?.length === 5, "editor reads internal notes");
+const logo = (await one(`select id from media_assets limit 1`)).id;
+const ins = await E(`insert into partners (slug, name_fr, name_en, logo_id) values ('nouvelle-org', 'Nouvelle org', 'New org', '${logo}') returning id`);
+ok(!!ins.rows?.[0]?.id, "editor creates a draft partner");
+const NEW = ins.rows[0].id;
+ok(!!(await E(`insert into partners (slug, name_fr, name_en, status) values ('z', 'z', 'z', 'published')`)).error, "editor cannot insert as published");
+await E(`insert into partner_editions (partner_id, edition_id) values ('${NEW}', '2025')`);
+const pub = await E(`update partners set status = 'published' where id = '${NEW}'`);
+ok(/Only administrators/.test(pub.error ?? ""), "editor cannot publish");
+await E(`update partners set name_en = 'UNDP (edited)' where slug = 'pnud'`);
+ok((await one(`select status from partners where slug = 'pnud'`)).status === "pending_validation", "editor edit of published partner → back to pending");
+await E(`update partner_editions set display_order = 2 where partner_id = (select id from partners where slug = 'oim')`);
+ok((await one(`select status from partners where slug = 'oim'`)).status === "pending_validation", "editor edit of edition data → partner back to pending");
+
+// documentation rules
+const und = await E(`update partner_editions set categories = '{technical}' where partner_id = '${NEW}'`);
+ok(/documented_before_claimed/.test(und.error ?? ""), "category without documentation is rejected");
+const noEv = await E(`update partner_editions set categories = '{technical}', contribution_documented = true where partner_id = '${NEW}'`);
+ok(/evidence reference/.test(noEv.error ?? ""), "documented flag without evidence is rejected");
+await E(`insert into partner_evidence (partner_id, edition_id, evidence_reference) values ('${NEW}', '2025', 'Convention 2025-014')`);
+const withEv = await E(`update partner_editions set categories = '{technical}', contribution_documented = true, contribution_fr = 'Appui technique', contribution_en = 'Technical support' where partner_id = '${NEW}' returning partner_id`);
+ok(withEv.rows?.length === 1, "documented category accepted once evidence is on file");
+
+// ---- admin -------------------------------------------------------------------------------
+const A = (sql, p) => as("authenticated", ADMIN, sql, p);
+ok((await A(`update partners set status = 'published' where id = '${NEW}' returning validated_by`)).rows?.[0]?.validated_by === ADMIN, "admin publishes (validated_by stamped)");
+const pp = (await anon(`select categories, contribution_en, description_en from public_partners where slug = 'nouvelle-org'`)).rows?.[0];
+ok(pp?.categories === "{technical}" || (Array.isArray(pp?.categories) && pp.categories[0] === "technical"), "public view shows documented category");
+ok((await anon(`select description_en from public_partners where slug = 'sei'`)).rows?.[0]?.description_en === null, "public view hides unvalidated description");
+ok(!!(await A(`update partners set status = 'published' where slug = 'a-identifier-cardinal' and false`)).rows, "admin update path ok");
+const noLogo = await A(`insert into partners (slug, name_fr, name_en, status) values ('w', 'w', 'w', 'published')`);
+ok(/without a logo/.test(noLogo.error ?? ""), "cannot publish without a logo (even admin)");
+ok((await A(`select * from audit_logs`)).rows?.length > 0, "admin reads audit log");
+ok((await one(`select count(*)::int n from audit_logs where actor = '${EDITOR}'`)).n > 0, "audit log records the acting user");
+ok((await A(`delete from user_roles where user_id = '${ADMIN}' and role = 'admin' returning role`)).rows?.length === 0, "admin cannot remove own admin role");
+ok((await A(`insert into user_roles (user_id, role) values ('${LEARNER}', 'editor') returning role`)).rows?.length === 1, "admin grants editor role");
+ok((await E(`select user_id from user_roles`)).rows?.every((r) => r.user_id === EDITOR), "editor sees only own roles");
+ok((await A(`select id from profiles`)).rows?.length === 4, "admin sees all profiles");
+
+// ================= Phase 4: News & Insights =================
+const art = await E(`insert into articles (locale, slug, title, summary, body, category) values ('fr', 'lancement-2026', 'Lancement 2026', 'Résumé', 'Corps du texte', 'announcement') returning id, translation_group`);
+ok(!!art.rows?.[0]?.id, "editor drafts an article");
+const ART = art.rows[0].id, GROUP = art.rows[0].translation_group;
+ok((await anon(`select id from articles`)).rows?.length === 0, "anon cannot see draft article");
+ok(/Only administrators/.test((await E(`update articles set status = 'published' where id = '${ART}'`)).error ?? ""), "editor cannot publish article");
+ok(/without a body/.test((await A(`insert into articles (locale, slug, title, status) values ('fr', 'vide', 'Vide', 'published')`)).error ?? ""), "cannot publish empty article");
+const pubA = await A(`update articles set status = 'published' where id = '${ART}' returning published_at, validated_by`);
+ok(!!pubA.rows?.[0]?.published_at && pubA.rows[0].validated_by === ADMIN, "admin publishes article (published_at + validator stamped)");
+ok((await anon(`select slug from articles where locale = 'fr'`)).rows?.length === 1, "anon reads published article");
+ok(!!(await E(`insert into articles (locale, slug, title, body, translation_group) values ('en', 'lancement-2026', 'Launch 2026', 'Body', '${GROUP}') returning id`)).rows?.[0], "English version linked by translation_group");
+ok(!!(await E(`insert into articles (locale, slug, title, body, translation_group) values ('en', 'other', 'Dup', 'B', '${GROUP}')`)).error, "only one version per language per article");
+ok(!!(await E(`insert into articles (locale, slug, title, body) values ('fr', 'lancement-2026', 'Doublon', 'B')`)).error, "slug unique within a language");
+await E(`update articles set title = 'Lancement 2026 (modifié)' where id = '${ART}'`);
+ok((await one(`select status from articles where id = '${ART}'`)).status === "pending_validation", "editor edit of published article → back to review");
+await A(`update articles set status = 'published', published_at = now() + interval '7 days' where id = '${ART}'`);
+ok((await anon(`select id from articles where id = '${ART}'`)).rows?.length === 0, "scheduled (future) article hidden from public");
+// (LEARNER was promoted to editor above; OTHER is still a plain learner here.)
+ok(!!(await as("authenticated", OTHER, `insert into articles (locale, slug, title, body) values ('fr', 'x', 'x', 'x')`)).error, "plain learner cannot write articles");
+ok((await E(`delete from articles where id = '${ART}' returning id`)).rows?.length === 0, "editor cannot delete articles");
+
+// ================= Phase 4: Data Lab library =================
+const pubRow = await E(`insert into publications (slug, title, authors, language, doc_type) values ('note-gouvernance', 'Note de gouvernance', '{}', 'fr', 'policy_brief') returning id`);
+ok(!!pubRow.rows?.[0]?.id, "editor drafts a publication");
+const PUB = pubRow.rows[0].id;
+const incomplete = await A(`update publications set status = 'published' where id = '${PUB}'`);
+ok(/author is required/.test(incomplete.error ?? ""), "publish blocked without author");
+await E(`update publications set authors = '{"A. Auteur"}', published_on = '2025-11-01', publisher = 'AGAC' where id = '${PUB}'`);
+ok(/theme is required/.test((await A(`update publications set status = 'published' where id = '${PUB}'`)).error ?? ""), "publish blocked without theme");
+await E(`update publications set themes = '{gouvernance}' where id = '${PUB}'`);
+ok(/geographic relevance/.test((await A(`update publications set status = 'published' where id = '${PUB}'`)).error ?? ""), "publish blocked without geography");
+await E(`update publications set geographies = '{TD}' where id = '${PUB}'`);
+ok((await A(`update publications set status = 'published' where id = '${PUB}' returning id`)).rows?.length === 1, "complete publication published by admin");
+ok((await anon(`select title from publications`)).rows?.length === 1, "anon reads published publication");
+ok(!!(await E(`update publications set url = 'http://insecure.example' where id = '${PUB}'`)).error, "non-https source URL rejected");
+
+// ================= Phase 4: AGAC Formation catalogue =================
+const O = (sql, p) => as("authenticated", OTHER, sql, p);   // OTHER is a plain learner here
+const crs = await E(`insert into courses (slug, title_fr, languages) values ('gouvernance-climatique-101', 'Gouvernance climatique 101', '{fr}') returning id`);
+ok(!!crs.rows?.[0]?.id, "editor drafts a course");
+const CRS = crs.rows[0].id;
+ok(!!(await O(`insert into courses (slug, title_fr) values ('x-course', 'X')`)).error, "learner cannot create courses");
+ok(/Only administrators can publish/.test((await E(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "editor cannot publish a course");
+ok(/English titles are required/.test((await A(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "publish blocked without EN title");
+await E(`update courses set title_en = 'Climate governance 101', summary_fr = 'Résumé', summary_en = 'Summary', duration_hours = 12, themes = '{gouvernance}' where id = '${CRS}'`);
+ok(/at least one module/.test((await A(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "publish blocked without a module");
+const m1 = await E(`insert into course_modules (course_id, position, title_fr, title_en, body_fr) values ('${CRS}', 1, 'Introduction', 'Introduction', 'Contenu') returning id`);
+const M1 = m1.rows[0].id;
+const M2 = (await E(`insert into course_modules (course_id, position, title_fr, title_en) values ('${CRS}', 2, 'Acteurs', 'Actors') returning id`)).rows[0].id;
+ok(!!(await E(`update course_modules set resource_url = 'http://x.example' where id = '${M1}'`)).error, "module resource must be https");
+ok((await anon(`select id from course_modules where course_id = '${CRS}'`)).rows?.length === 0, "anon cannot read modules of a draft course");
+ok((await anon(`select id from courses where id = '${CRS}'`)).rows?.length === 0, "anon cannot read draft course");
+ok((await A(`update courses set status = 'published' where id = '${CRS}' returning validated_by`)).rows?.[0]?.validated_by === ADMIN, "admin publishes complete course (validator stamped)");
+ok((await anon(`select id from course_modules where course_id = '${CRS}'`)).rows?.length === 2, "anon reads modules of a published course");
+ok(!!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error, "enrolment refused while enrolment is closed");
+await A(`update courses set enrolment_open = true where id = '${CRS}'`);
+ok(!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error, "learner enrols in an open course");
+ok(!!(await O(`insert into enrolments (user_id, course_id) values ('${ADMIN}', '${CRS}')`)).error, "learner cannot enrol someone else");
+ok(!!(await O(`insert into module_progress (module_id, user_id) values ('${M1}', '${ADMIN}')`)).error, "learner cannot record progress for someone else");
+ok(!(await O(`insert into module_progress (module_id) values ('${M1}')`)).error, "learner records own progress");
+ok(!!(await E(`insert into module_progress (module_id) values ('${M2}')`)).error, "progress refused when not enrolled");
+ok((await E(`select * from enrolments`)).rows?.length === 0, "editors cannot see learners' enrolments");
+ok((await A(`select * from enrolments`)).rows?.length === 1, "admin sees enrolments");
+ok((await anon(`select * from module_progress`)).rows?.length === 0, "anon cannot read progress");
+ok((await one(`select count(*)::int n from audit_logs where table_name in ('enrolments', 'module_progress')`)).n === 0, "learner activity not copied to audit log");
+await E(`update course_modules set title_fr = 'Introduction (révisée)' where id = '${M2}'`);
+ok((await one(`select status from courses where id = '${CRS}'`)).status === "pending_validation", "editor module edit sends published course back to review");
+ok(!!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error && (await anon(`select id from courses where id = '${CRS}'`)).rows?.length === 0, "course under review: hidden and closed to new enrolments");
+await A(`update courses set status = 'published' where id = '${CRS}'`);
+ok((await O(`delete from enrolments where course_id = '${CRS}' returning id`)).rows?.length === 1, "learner unenrols");
+ok((await one(`select count(*)::int n from module_progress where user_id = '${OTHER}'`)).n === 0, "unenrolling clears progress");
+ok((await E(`delete from courses where id = '${CRS}' returning id`)).rows?.length === 0, "editor cannot delete courses");
+await O(`insert into enrolments (course_id) values ('${CRS}')`);
+await O(`insert into module_progress (module_id) values ('${M1}')`);
+
+// ================= Phase 4: account deletion =================
+ok(/Not signed in/.test((await anon(`select public.delete_my_account()`)).error ?? "") || /permission denied/.test((await anon(`select public.delete_my_account()`)).error ?? ""), "anon cannot call delete_my_account");
+ok(/last administrator/.test((await A(`select public.delete_my_account()`)).error ?? ""), "last admin cannot delete own account");
+// EDITOR authored articles and validated nothing; LEARNER is now also editor (granted above).
+ok(!(await E(`select public.delete_my_account()`)).error, "editor deletes own account");
+ok((await one(`select count(*)::int n from auth.users where id = '${EDITOR}'`)).n === 0, "auth user removed");
+ok((await one(`select count(*)::int n from profiles where id = '${EDITOR}'`)).n === 0 && (await one(`select count(*)::int n from user_roles where user_id = '${EDITOR}'`)).n === 0, "profile and roles cascade-deleted");
+ok((await one(`select count(*)::int n from articles where translation_group = '${GROUP}' and author_id is null`)).n === 2, "authored articles kept, author link cleared");
+ok((await one(`select count(*)::int n from audit_logs where action = 'SELF_DELETE' and row_id = '${EDITOR}'`)).n === 1, "deletion recorded in audit log");
+// A second admin can now leave; the validator link on partners is cleared, not blocking.
+await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [OTHER]);
+ok(!(await A(`select public.delete_my_account()`)).error, "admin who validated records can delete account once another admin exists");
+ok((await one(`select count(*)::int n from partners where validated_by = '${ADMIN}'`)).n === 0, "validated_by references cleared (no FK block)");
+await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [LEARNER]);
+ok(!(await as("authenticated", OTHER, `select public.delete_my_account()`)).error, "enrolled learner (now admin) deletes account");
+ok((await one(`select (select count(*) from enrolments where user_id = '${OTHER}') + (select count(*) from module_progress where user_id = '${OTHER}') as n`)).n == 0, "enrolments and progress erased with the account");
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
