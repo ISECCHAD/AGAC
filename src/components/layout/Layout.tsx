@@ -1,3 +1,4 @@
+import { PREVIEW } from "@/lib/base";
 import { Suspense, useEffect } from "react";
 import { PageLoading } from "@/pages/PageLoading";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
@@ -17,6 +18,13 @@ export function Layout() {
   if (!isLocale(lang)) return <Navigate to={`/${DEFAULT_LOCALE}`} replace />;
   return (
     <LocaleProvider lang={lang}>
+      {PREVIEW && (
+        <p className="bg-lime px-4 py-2 text-center text-caption font-semibold text-canopy">
+          {lang === "fr"
+            ? "Aperçu de démonstration — le site officiel n'est pas encore en service. Les comptes, l'assistant et les contenus publiés ne sont pas actifs."
+            : "Demonstration preview — the official site is not live yet. Accounts, the assistant and published content are not active."}
+        </p>
+      )}
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <ErrorBoundary lang={lang} resetKey={pathname}>

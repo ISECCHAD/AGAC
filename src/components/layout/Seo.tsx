@@ -1,3 +1,4 @@
+import { PREVIEW } from "@/lib/base";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -16,7 +17,7 @@ const OG_LOCALE = { fr: "fr_FR", en: "en_GB" } as const;
 export function Seo({ title, description, noindex }: { title: string; description?: string; noindex?: boolean }) {
   const { lang } = useLocale();
   const { pathname } = useLocation();
-  const hide = noindex || title === "404";
+  const hide = noindex || title === "404" || PREVIEW;
   useEffect(() => {
     document.documentElement.lang = lang;
     const full = title ? `${title} — AGAC Intelligence` : "AGAC Intelligence";
