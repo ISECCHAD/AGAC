@@ -20,7 +20,8 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_2025.sql`, then
-`0003_news_library_account.sql` (news, research library, account deletion) into **SQL Editor**
+`0003_news_library_account.sql` (news, research library, account deletion), then
+`0004_learning_catalogue.sql` (courses, modules, enrolments, progress) into **SQL Editor**
 and run each one, in that order.
 
 ## 3. Storage for uploaded logos
@@ -65,6 +66,7 @@ select id, 'admin' from auth.users where email = 'you@your-domain.org';
 - In **Table Editor → partners**, 3 records are `pending_validation` and are not shown publicly.
 - As admin, open a pending record, then try to tick "documented" without an evidence reference. The form refuses, and so does the database.
 - `/fr/actualites` and `/fr/data-lab` show "no content published yet" until an admin publishes something from `/fr/admin/actualites` or `/fr/admin/bibliotheque`.
+- `/fr/formation` shows "no courses published yet" until an admin publishes a course from `/fr/admin/formations`. A course needs FR and EN titles and summaries, a duration, a theme and at least one module. Enrolment stays closed until an admin opens it.
 - A test account can delete itself from **Mon espace → Supprimer mon compte**. The last administrator cannot.
 
 ## Security model in one paragraph

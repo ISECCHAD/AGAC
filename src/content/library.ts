@@ -48,3 +48,18 @@ export const LANG_NAME: Record<string, L> = {
   pt: { fr: "Portugais", en: "Portuguese" }, es: { fr: "Espagnol", en: "Spanish" },
 };
 export const labelOf = (map: Record<string, L>, key: string, lang: "fr" | "en") => map[key]?.[lang] ?? key;
+
+// ---------- AGAC Formation ----------
+export type CourseLevel = "introductory" | "intermediate" | "advanced";
+export const COURSE_LEVEL: Record<CourseLevel, L> = {
+  introductory: { fr: "Initiation", en: "Introductory" },
+  intermediate: { fr: "Intermédiaire", en: "Intermediate" },
+  advanced: { fr: "Avancé", en: "Advanced" },
+};
+export type CourseFormat = "self_paced" | "cohort" | "in_person" | "hybrid";
+export const COURSE_FORMAT: Record<CourseFormat, L> = {
+  self_paced: { fr: "En ligne, à son rythme", en: "Online, self-paced" },
+  cohort: { fr: "En ligne, en cohorte", en: "Online, cohort-based" },
+  in_person: { fr: "En présentiel", en: "In person" },
+  hybrid: { fr: "Hybride", en: "Hybrid" },
+};

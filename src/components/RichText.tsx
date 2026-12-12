@@ -27,10 +27,10 @@ function inline(text: string, key: string): ReactNode[] {
   return out;
 }
 
-export function RichText({ source, className }: { source: string; className?: string }) {
+export function RichText({ source, className, lang }: { source: string; className?: string; lang?: string }) {
   const blocks = source.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
-    <div className={className ?? "space-y-5 text-body-lg leading-relaxed text-ink"}>
+    <div lang={lang} className={className ?? "space-y-5 text-body-lg leading-relaxed text-ink"}>
       {blocks.map((b, i) => {
         const k = "b" + i;
         if (b.startsWith("### ")) return <h3 key={k} className="pt-2 text-h3">{inline(b.slice(4), k)}</h3>;

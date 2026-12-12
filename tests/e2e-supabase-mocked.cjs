@@ -38,6 +38,15 @@ const PUBS = [
   { id: 'p3', slug: 'incomplet', title: 'Document incomplet', authors: [], publisher: null, published_on: null, url: null, language: 'fr', doc_type: 'report', themes: [], geographies: [], abstract_fr: null, abstract_en: null, references_text: null, agac_produced: false, status: 'pending_validation', updated_at: '2026-12-01' },
 ];
 const RPC = [];
+const MOD = (id, course_id, position, fr, en) => ({ id, course_id, position, title_fr: fr, title_en: en, body_fr: '## ' + fr + '\n\nContenu du module.', body_en: '## ' + en + '\n\nModule content.', resource_url: null, duration_minutes: 45 });
+const COURSE = (id, slug, fr, en, status, extra = {}) => ({ id, slug, title_fr: fr, title_en: en, summary_fr: 'Résumé ' + fr, summary_en: 'Summary ' + en, description_fr: 'Description **riche**.', description_en: 'Rich **description**.',
+  prerequisites_fr: null, prerequisites_en: null, level: 'introductory', format: 'self_paced', duration_hours: 6, languages: ['fr'], themes: ['gouvernance'], enrolment_open: true, external_url: null, status, published_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01', ...extra });
+const COURSES = [
+  COURSE('c1', 'gouvernance-climatique', 'Gouvernance climatique', 'Climate governance', 'published'),
+  COURSE('c2', 'adaptation-avancee', 'Adaptation avancée', '', 'pending_validation', { level: 'advanced', summary_en: null }),
+];
+const MODULES = [MOD('m1', 'c1', 1, 'Introduction', 'Introduction'), MOD('m2', 'c1', 2, 'Les acteurs', 'The actors')];
+const ENROL = []; const PROGRESS = [];
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -93,6 +102,45 @@ async function mock(page, log) {
       }
       if (method === 'DELETE') { if (!me[1].roles.includes('admin')) return json(403, { message: 'denied' }); filt(store, url).forEach((r) => store.splice(store.indexOf(r), 1)); return route.fulfill({ status: 204 }); }
     }
+    const isStaff = me && me[1].roles.some((r) => r === 'admin' || r === 'editor');
+    const isAdmin = me && me[1].roles.includes('admin');
+    const withMods = (c) => ({ ...c, course_modules: MODULES.filter((m) => m.course_id === c.id) });
+    if (path === '/rest/v1/courses') {
+      const vis = isStaff ? COURSES : COURSES.filter((c) => c.status === 'published');
+      if (method === 'GET') return rows(filt(vis, url).map(withMods));
+      if (!isStaff) return json(403, { code: '42501', message: 'new row violates row-level security policy' });
+      if (method === 'POST') { const body = JSON.parse(req.postData()); const row = { ...COURSE('c' + (COURSES.length + 1), '', '', '', 'draft'), enrolment_open: false, ...body }; COURSES.unshift(row); log.push('INSERT courses ' + JSON.stringify(body)); return json(201, wantsObject ? { id: row.id } : [{ id: row.id }]); }
+      if (method === 'PATCH') {
+        const body = JSON.parse(req.postData()); const target = filt(COURSES, url);
+        if (body.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        if (body.status === 'published' && target.some((c) => !MODULES.some((m) => m.course_id === c.id))) return json(400, { code: 'P0001', message: 'Cannot publish: the course needs at least one module' });
+        target.forEach((c) => Object.assign(c, body)); log.push('PATCH courses ' + JSON.stringify(body)); return route.fulfill({ status: 204 });
+      }
+    }
+    if (path === '/rest/v1/course_modules') {
+      if (!isStaff) return json(403, { code: '42501', message: 'new row violates row-level security policy' });
+      if (method === 'POST') { const body = JSON.parse(req.postData()); MODULES.push({ id: 'm' + (MODULES.length + 1), ...body }); log.push('INSERT course_modules ' + JSON.stringify(body)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const body = JSON.parse(req.postData()); filt(MODULES, url).forEach((m) => Object.assign(m, body)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { filt(MODULES, url).forEach((m) => MODULES.splice(MODULES.indexOf(m), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/enrolments') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const mine = ENROL.filter((e) => e.user_id === me[1].id);
+      if (method === 'GET') return rows(filt(isAdmin ? ENROL : mine, url).map((e) => { const c = COURSES.find((x) => x.id === e.course_id); return { ...e, courses: c && c.status === 'published' ? { slug: c.slug, title_fr: c.title_fr, title_en: c.title_en, course_modules: MODULES.filter((m) => m.course_id === c.id).map((m) => ({ id: m.id })) } : null }; }));
+      if (method === 'POST') { const body = JSON.parse(req.postData()); const c = COURSES.find((x) => x.id === body.course_id);
+        if (!c || c.status !== 'published' || !c.enrolment_open || (body.user_id && body.user_id !== me[1].id)) return json(403, { code: '42501', message: 'new row violates row-level security policy for table "enrolments"' });
+        ENROL.push({ id: 'e' + ENROL.length, user_id: me[1].id, course_id: c.id, enrolled_at: '2026-12-12T00:00:00Z' }); log.push('ENROL ' + me[0] + ' ' + c.id); return route.fulfill({ status: 201 }); }
+      if (method === 'DELETE') { filt(mine, url).forEach((e) => { ENROL.splice(ENROL.indexOf(e), 1); for (const p of PROGRESS.filter((p) => p.user_id === e.user_id && MODULES.find((m) => m.id === p.module_id)?.course_id === e.course_id)) PROGRESS.splice(PROGRESS.indexOf(p), 1); }); log.push('UNENROL ' + url.search); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/module_progress') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const mine = PROGRESS.filter((p) => p.user_id === me[1].id);
+      if (method === 'GET') return rows(filt(isAdmin ? PROGRESS : mine, url));
+      if (method === 'POST') { const body = JSON.parse(req.postData()); const m = MODULES.find((x) => x.id === body.module_id);
+        if (!m || !ENROL.some((e) => e.user_id === me[1].id && e.course_id === m.course_id)) return json(403, { code: '42501', message: 'new row violates row-level security policy' });
+        PROGRESS.push({ user_id: me[1].id, module_id: m.id }); return route.fulfill({ status: 201 }); }
+      if (method === 'DELETE') { filt(mine, url).forEach((p) => PROGRESS.splice(PROGRESS.indexOf(p), 1)); return route.fulfill({ status: 204 }); }
+    }
     if (path === '/rest/v1/rpc/delete_my_account') {
       if (!me) return json(401, { message: 'Not signed in' });
       RPC.push(me[0]);
@@ -109,6 +157,7 @@ async function mock(page, log) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage(); const log = []; await mock(page, log);
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
   const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js', { paths: [process.cwd()] }), 'utf8');
   const shot = (n) => process.env.SHOTS ? page.screenshot({ path: process.env.SHOTS + '/' + n + '.png', fullPage: false }) : null;
   const axeOk = async (name) => {
@@ -243,6 +292,40 @@ async function mock(page, log) {
   ok(await wait(page.getByText('Doe, J.').first()), 'publication page shows authors');
   await axeOk('publication page');
 
+  // ── Phase 4: AGAC Formation catalogue (public)
+  await page.goto(U + '/fr/formation');
+  ok(await wait(page.getByRole('link', { name: 'Gouvernance climatique' })), 'catalogue lists published course');
+  ok(!(await page.getByText('Adaptation avancée').count()), 'course under review not listed');
+  await axeOk('course catalogue');
+  await page.getByLabel('Niveau').selectOption('advanced');
+  ok(await wait(page.getByText('Aucune formation ne correspond')), 'level filter works');
+  await page.getByLabel('Niveau').selectOption('');
+  await page.getByRole('link', { name: 'Gouvernance climatique' }).click();
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Gouvernance climatique' })), 'course page renders');
+  ok(await wait(page.getByText('Module 2 — Les acteurs')), 'syllabus lists modules in order');
+  ok(await wait(page.getByRole('link', { name: 'Se connecter' }).last()), 'signed-out visitor invited to sign in to enrol');
+  ok(await wait(page.getByText('ne vaut pas certificat', { exact: false })), 'progress is not presented as a certificate');
+  await page.getByText('Module 1 — Introduction').click();
+  ok(await wait(page.getByText('Contenu du module.').first()), 'module content opens');
+  await axeOk('course page');
+  await page.goto(U + '/en/learning/gouvernance-climatique');
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Climate governance' })), 'course page in English uses EN title');
+  // Unified search includes published courses, documents and articles — never drafts
+  await page.goto(U + '/fr');
+  await page.getByRole('button', { name: /Rechercher/ }).first().click();
+  const sb = page.getByRole('combobox', { name: 'Rechercher' });
+  await sb.fill('gouvernance');
+  ok(await wait(page.getByRole('option', { name: /Gouvernance climatique.*Formation/ })), 'search finds published course');
+  await sb.fill('lac tchad');
+  ok(await wait(page.getByRole('option', { name: /Rapport Lac Tchad.*Document/ })), 'search finds published document');
+  await sb.fill('sahel');
+  ok(await wait(page.getByRole('option', { name: /Analyse Sahel.*Article/ })), 'search finds published article');
+  await sb.fill('brouillon secret');
+  ok(await wait(page.getByText('Aucun résultat publié pour cette recherche.')), 'search never returns drafts');
+  await sb.fill('adaptation avancée');
+  ok(await wait(page.getByText('Aucun résultat publié pour cette recherche.')), 'search never returns courses under review');
+  await page.keyboard.press('Escape');
+
   // ── Phase 4: editor CMS
   await page.goto(U + '/fr/connexion');
   await page.getByLabel('Adresse e-mail').fill('editor@agac.test');
@@ -272,6 +355,27 @@ async function mock(page, log) {
   await page.goto(U + '/fr/admin/bibliotheque');
   ok(await wait(page.getByRole('row', { name: /Document incomplet/ }).getByText(/Manque/)), 'library CMS shows missing metadata');
   await axeOk('library CMS');
+  await page.goto(U + '/fr/admin/formations');
+  ok(await wait(page.getByRole('row', { name: /Adaptation avancée/ }).getByText(/Manque/)), 'course CMS lists missing items');
+  await page.getByRole('button', { name: 'Nouvelle formation' }).click();
+  ok(await wait(page.getByText('Enregistrez d\'abord la formation pour ajouter des modules.')), 'modules require a saved course');
+  await page.getByLabel('Titre (FR)').fill('Finance climat');
+  await page.getByLabel('Titre (EN)').fill('Climate finance');
+  await page.getByRole('button', { name: 'Enregistrer la formation' }).click();
+  ok(await wait(page.getByRole('button', { name: 'Ajouter un module' })), 'saved course can receive modules');
+  ok(log.some((l) => l.startsWith('INSERT courses') && l.includes('"slug":"finance-climat"') && l.includes('"status":"draft"')), 'course inserted as draft with slug');
+  await axeOk('course editor drawer');
+  await page.getByRole('button', { name: 'Ajouter un module' }).click();
+  await page.getByLabel('Titre du module (FR)').fill('Les flux financiers');
+  await page.getByLabel('Ressource (https, facultatif)').fill('http://insecure.example');
+  await page.getByRole('button', { name: 'Enregistrer le module' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('La ressource doit commencer par https://')), 'module resource must be https');
+  await page.getByLabel('Ressource (https, facultatif)').fill('');
+  await page.getByRole('button', { name: 'Enregistrer le module' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('Les flux financiers')), 'module added to the course');
+  ok(await wait(page.getByRole('dialog').getByText('(une seule langue)')), 'single-language module flagged');
+  await page.getByRole('button', { name: 'Fermer', exact: true }).last().click();
+  ok(!(await page.getByRole('row', { name: /Gouvernance climatique/ }).getByRole('button', { name: /inscriptions/ }).count()), 'editor cannot toggle enrolment');
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await wait(page.getByText('Connexion requise')), 'editor signed out (CMS)');
 
@@ -289,6 +393,17 @@ async function mock(page, log) {
   await page.goto(U + '/fr/admin/bibliotheque');
   ok(await wait(page.getByRole('row', { name: /Document incomplet/ }).getByRole('button', { name: /Valider & publier/ })), 'admin sees publish on library row');
   ok(await page.getByRole('row', { name: /Document incomplet/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'publish disabled while metadata incomplete');
+  await page.goto(U + '/fr/admin/formations');
+  ok(await wait(page.getByRole('row', { name: /Adaptation avancée/ }).getByRole('button', { name: /Valider & publier/ })), 'admin sees publish on course row');
+  ok(await page.getByRole('row', { name: /Adaptation avancée/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'course publish disabled while incomplete');
+  await page.getByRole('row', { name: /Gouvernance climatique/ }).getByRole('button', { name: 'Fermer les inscriptions' }).click();
+  ok(await wait(page.getByText('Inscriptions fermées.')), 'admin closes enrolment');
+  ok(log.some((l) => l.startsWith('PATCH courses') && l.includes('"enrolment_open":false')), 'enrolment toggle sent to server');
+  await page.goto(U + '/fr/formation/gouvernance-climatique');
+  ok(await wait(page.getByText('Les inscriptions ne sont pas ouvertes pour cette formation.')), 'closed enrolment shown on course page');
+  await page.goto(U + '/fr/admin/formations');
+  await page.getByRole('row', { name: /Gouvernance climatique/ }).getByRole('button', { name: 'Ouvrir les inscriptions' }).click();
+  ok(await wait(page.getByText('Inscriptions ouvertes.')), 'admin reopens enrolment');
   // Last-admin deletion refused, message shown
   await page.goto(U + '/fr/espace');
   const del = page.getByRole('button', { name: 'Supprimer définitivement' });
@@ -299,6 +414,31 @@ async function mock(page, log) {
   ok(await wait(page.getByText('Vous êtes le·la dernier·ère administrateur·rice.', { exact: false })), 'last admin cannot delete account (message shown)');
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await wait(page.getByText('Connexion requise')), 'admin signed out (CMS)');
+
+  // ── Phase 4: learner enrols and records progress
+  await page.goto(U + '/fr/connexion?next=/fr/formation/gouvernance-climatique');
+  await page.getByLabel('Adresse e-mail').fill('learner@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-3');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/formation/gouvernance-climatique');
+  await page.getByRole('button', { name: "S'inscrire" }).click();
+  ok(await wait(page.getByText('Inscription confirmée.')), 'learner enrols');
+  ok(log.some((l) => l === 'ENROL learner@agac.test c1'), 'enrolment written for the signed-in learner');
+  ok((await page.getByRole('progressbar').getAttribute('aria-valuenow')) === '0', 'progress starts at 0%');
+  await page.getByText('Module 1 — Introduction').click();
+  await page.getByLabel('Marquer ce module comme terminé').first().click();
+  ok(await wait(page.getByText('Module marqué comme terminé.')), 'module marked done');
+  await page.waitForFunction(() => document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') === '50', null, { timeout: 6000 }).catch(() => {});
+  ok((await page.getByRole('progressbar').getAttribute('aria-valuenow')) === '50', 'progress 1/2 = 50%');
+  await axeOk('course page enrolled');
+  await page.goto(U + '/fr/espace');
+  ok(await wait(page.getByText('1/2 modules terminés')), 'workspace shows course progress');
+  await page.goto(U + '/fr/formation/gouvernance-climatique');
+  await page.getByRole('button', { name: 'Se désinscrire' }).click();
+  ok(await wait(page.getByText('Désinscription effectuée.')), 'learner unenrols');
+  ok(PROGRESS.length === 0, 'unenrolling cleared progress');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'learner signed out');
 
   // ── Phase 4: learner deletes own account (English UI)
   await page.goto(U + '/en/sign-in');

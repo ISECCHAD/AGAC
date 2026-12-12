@@ -157,6 +157,45 @@ ok((await A(`update publications set status = 'published' where id = '${PUB}' re
 ok((await anon(`select title from publications`)).rows?.length === 1, "anon reads published publication");
 ok(!!(await E(`update publications set url = 'http://insecure.example' where id = '${PUB}'`)).error, "non-https source URL rejected");
 
+// ================= Phase 4: AGAC Formation catalogue =================
+const O = (sql, p) => as("authenticated", OTHER, sql, p);   // OTHER is a plain learner here
+const crs = await E(`insert into courses (slug, title_fr, languages) values ('gouvernance-climatique-101', 'Gouvernance climatique 101', '{fr}') returning id`);
+ok(!!crs.rows?.[0]?.id, "editor drafts a course");
+const CRS = crs.rows[0].id;
+ok(!!(await O(`insert into courses (slug, title_fr) values ('x-course', 'X')`)).error, "learner cannot create courses");
+ok(/Only administrators can publish/.test((await E(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "editor cannot publish a course");
+ok(/English titles are required/.test((await A(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "publish blocked without EN title");
+await E(`update courses set title_en = 'Climate governance 101', summary_fr = 'Résumé', summary_en = 'Summary', duration_hours = 12, themes = '{gouvernance}' where id = '${CRS}'`);
+ok(/at least one module/.test((await A(`update courses set status = 'published' where id = '${CRS}'`)).error ?? ""), "publish blocked without a module");
+const m1 = await E(`insert into course_modules (course_id, position, title_fr, title_en, body_fr) values ('${CRS}', 1, 'Introduction', 'Introduction', 'Contenu') returning id`);
+const M1 = m1.rows[0].id;
+const M2 = (await E(`insert into course_modules (course_id, position, title_fr, title_en) values ('${CRS}', 2, 'Acteurs', 'Actors') returning id`)).rows[0].id;
+ok(!!(await E(`update course_modules set resource_url = 'http://x.example' where id = '${M1}'`)).error, "module resource must be https");
+ok((await anon(`select id from course_modules where course_id = '${CRS}'`)).rows?.length === 0, "anon cannot read modules of a draft course");
+ok((await anon(`select id from courses where id = '${CRS}'`)).rows?.length === 0, "anon cannot read draft course");
+ok((await A(`update courses set status = 'published' where id = '${CRS}' returning validated_by`)).rows?.[0]?.validated_by === ADMIN, "admin publishes complete course (validator stamped)");
+ok((await anon(`select id from course_modules where course_id = '${CRS}'`)).rows?.length === 2, "anon reads modules of a published course");
+ok(!!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error, "enrolment refused while enrolment is closed");
+await A(`update courses set enrolment_open = true where id = '${CRS}'`);
+ok(!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error, "learner enrols in an open course");
+ok(!!(await O(`insert into enrolments (user_id, course_id) values ('${ADMIN}', '${CRS}')`)).error, "learner cannot enrol someone else");
+ok(!!(await O(`insert into module_progress (module_id, user_id) values ('${M1}', '${ADMIN}')`)).error, "learner cannot record progress for someone else");
+ok(!(await O(`insert into module_progress (module_id) values ('${M1}')`)).error, "learner records own progress");
+ok(!!(await E(`insert into module_progress (module_id) values ('${M2}')`)).error, "progress refused when not enrolled");
+ok((await E(`select * from enrolments`)).rows?.length === 0, "editors cannot see learners' enrolments");
+ok((await A(`select * from enrolments`)).rows?.length === 1, "admin sees enrolments");
+ok((await anon(`select * from module_progress`)).rows?.length === 0, "anon cannot read progress");
+ok((await one(`select count(*)::int n from audit_logs where table_name in ('enrolments', 'module_progress')`)).n === 0, "learner activity not copied to audit log");
+await E(`update course_modules set title_fr = 'Introduction (révisée)' where id = '${M2}'`);
+ok((await one(`select status from courses where id = '${CRS}'`)).status === "pending_validation", "editor module edit sends published course back to review");
+ok(!!(await O(`insert into enrolments (course_id) values ('${CRS}')`)).error && (await anon(`select id from courses where id = '${CRS}'`)).rows?.length === 0, "course under review: hidden and closed to new enrolments");
+await A(`update courses set status = 'published' where id = '${CRS}'`);
+ok((await O(`delete from enrolments where course_id = '${CRS}' returning id`)).rows?.length === 1, "learner unenrols");
+ok((await one(`select count(*)::int n from module_progress where user_id = '${OTHER}'`)).n === 0, "unenrolling clears progress");
+ok((await E(`delete from courses where id = '${CRS}' returning id`)).rows?.length === 0, "editor cannot delete courses");
+await O(`insert into enrolments (course_id) values ('${CRS}')`);
+await O(`insert into module_progress (module_id) values ('${M1}')`);
+
 // ================= Phase 4: account deletion =================
 ok(/Not signed in/.test((await anon(`select public.delete_my_account()`)).error ?? "") || /permission denied/.test((await anon(`select public.delete_my_account()`)).error ?? ""), "anon cannot call delete_my_account");
 ok(/last administrator/.test((await A(`select public.delete_my_account()`)).error ?? ""), "last admin cannot delete own account");
@@ -170,6 +209,9 @@ ok((await one(`select count(*)::int n from audit_logs where action = 'SELF_DELET
 await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [OTHER]);
 ok(!(await A(`select public.delete_my_account()`)).error, "admin who validated records can delete account once another admin exists");
 ok((await one(`select count(*)::int n from partners where validated_by = '${ADMIN}'`)).n === 0, "validated_by references cleared (no FK block)");
+await db.query(`insert into user_roles (user_id, role) values ($1, 'admin')`, [LEARNER]);
+ok(!(await as("authenticated", OTHER, `select public.delete_my_account()`)).error, "enrolled learner (now admin) deletes account");
+ok((await one(`select (select count(*) from enrolments where user_id = '${OTHER}') + (select count(*) from module_progress where user_id = '${OTHER}') as n`)).n == 0, "enrolments and progress erased with the account");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

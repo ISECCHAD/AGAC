@@ -17,7 +17,7 @@ browser-only admin prototype). To connect Supabase, follow `docs/SUPABASE-SETUP.
 
 **Tests**
 ```bash
-npm run test:db                      # 75 RLS/security tests on the real schema (PGlite)
+npm run test:db                      # 103 RLS/security tests on the real schema (PGlite)
 npm run build && npx vite preview --port 4173   # then, in another terminal:
 npm run test:e2e && npm run test:a11y
 npm run build:supabase-mock && npx vite preview --outDir dist-mock --port 4174

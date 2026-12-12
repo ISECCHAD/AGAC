@@ -1,0 +1,224 @@
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleContext";
+import { COURSE_FORMAT, COURSE_LEVEL, LANG_NAME, THEMES, labelOf, type CourseFormat, type CourseLevel } from "@/content/library";
+import { CONTENT_AVAILABLE, slugify, useAsync, type EditorialStatus } from "@/lib/content";
+import { learningApi, pick, type Course, type CourseModule } from "@/lib/learning";
+import { useAuth } from "@/lib/auth";
+import { RequireAuth } from "@/components/auth";
+import { Button, EmptyState, Section, btn } from "@/components/ui";
+import { Drawer, RoleNotice, ServerOnly, StatusBadge, WorkflowActions, errMsg, inputCls } from "@/components/editorial";
+import { Seo } from "@/components/layout/Seo";
+import { ListSkeleton, LoadError } from "./News";
+
+/** Mirrors the database publish guard so the reason is visible before the server refuses. */
+export function courseBlockers(c: Partial<Course>, fr: boolean): string[] {
+  const out: string[] = [];
+  if (!c.title_fr?.trim() || !c.title_en?.trim()) out.push(fr ? "titres FR et EN" : "FR and EN titles");
+  if (!c.summary_fr?.trim() || !c.summary_en?.trim()) out.push(fr ? "résumés FR et EN" : "FR and EN summaries");
+  if (c.duration_hours == null) out.push(fr ? "durée" : "duration");
+  if (!c.languages?.length) out.push(fr ? "langue" : "language");
+  if (!c.themes?.length) out.push(fr ? "thème" : "theme");
+  if (!c.course_modules?.length) out.push(fr ? "au moins un module" : "at least one module");
+  return out;
+}
+
+export default function AdminCourses() {
+  const { lang } = useLocale();
+  if (!CONTENT_AVAILABLE) return <ServerOnly title={lang === "fr" ? "Gestion des formations" : "Course management"} />;
+  return <RequireAuth need="staff"><Inner /></RequireAuth>;
+}
+
+function Inner() {
+  const { lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const res = useAsync(() => learningApi.staffCourses(), []);
+  const [editing, setEditing] = useState<string | "new" | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const say = (m: string) => { setFlash(m); setTimeout(() => setFlash(null), 6000); };
+  const guard = async (fn: () => Promise<void>, okText: string) => { try { await fn(); say(okText); res.reload(); } catch (e) { say(errMsg(e, fr)); } };
+  const rows = res.data ?? [];
+  const current = editing && editing !== "new" ? rows.find((c) => c.id === editing) : undefined;
+
+  return (
+    <>
+      <Seo title={fr ? "Gestion des formations" : "Course management"} />
+      <Section className="!pt-8">
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div><p className="eyebrow">CMS · AGAC Formation</p><h1 className="text-h1">{fr ? "Formations" : "Courses"}</h1></div>
+          <Button onClick={() => setEditing("new")}><Plus aria-hidden className="size-4" />{fr ? "Nouvelle formation" : "New course"}</Button>
+        </div>
+        <RoleNotice isAdmin={auth.isAdmin} />
+        <div role="status" aria-live="polite" className="min-h-[1.5rem] text-small font-medium text-forest">{flash}</div>
+        {res.status === "loading" && <ListSkeleton />}
+        {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
+        {res.status === "ready" && rows.length === 0 && <EmptyState title={fr ? "Aucune formation" : "No courses yet"}>{fr ? "Créez une formation, puis ajoutez ses modules." : "Create a course, then add its modules."}</EmptyState>}
+        {res.status === "ready" && rows.length > 0 && (
+          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+            <table className="w-full min-w-[820px] text-left text-small">
+              <caption className="sr-only">{fr ? "Formations" : "Courses"}</caption>
+              <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">
+                <tr><th scope="col" className="p-3">{fr ? "Formation" : "Course"}</th><th scope="col" className="p-3">{fr ? "Statut" : "Status"}</th><th scope="col" className="p-3">{fr ? "Contrôles" : "Checks"}</th><th scope="col" className="p-3 text-right">Actions</th></tr>
+              </thead>
+              <tbody>
+                {rows.map((c) => {
+                  const missing = courseBlockers(c, fr);
+                  const title = pick(c, lang);
+                  return (
+                    <tr key={c.id} className="border-b hairline align-top last:border-0">
+                      <th scope="row" className="p-3 text-left font-medium"><span lang={title.lang}>{title.text}</span>
+                        <span className="block text-caption font-normal text-ink-secondary">{labelOf(COURSE_LEVEL, c.level, lang)} · {c.course_modules.length} module(s){c.status === "published" ? ` · ${c.enrolment_open ? (fr ? "inscriptions ouvertes" : "enrolment open") : (fr ? "inscriptions fermées" : "enrolment closed")}` : ""}</span></th>
+                      <td className="p-3"><StatusBadge s={c.status} /></td>
+                      <td className="p-3 text-caption">{missing.length ? <span className="text-status-error">✕ {fr ? "Manque : " : "Missing: "}{missing.join(", ")}</span> : <span className="text-forest">✓ {fr ? "Prête à publier" : "Ready to publish"}</span>}</td>
+                      <td className="p-3"><div className="flex flex-wrap justify-end gap-1.5">
+                        <button type="button" className={btn("ghost", "sm")} onClick={() => setEditing(c.id)}><Pencil aria-hidden className="size-3.5" />{fr ? "Modifier" : "Edit"}</button>
+                        <WorkflowActions status={c.status} isAdmin={auth.isAdmin} blocked={missing.length ? (fr ? "Formation incomplète" : "Incomplete course") : null}
+                          onStatus={(s: EditorialStatus) => guard(() => learningApi.setCourseStatus(c.id, s), `${title.text} → ${s}`)} />
+                        {auth.isAdmin && c.status === "published" && (
+                          <button type="button" className={btn("secondary", "sm")} onClick={() => guard(() => learningApi.setEnrolmentOpen(c.id, !c.enrolment_open), c.enrolment_open ? (fr ? "Inscriptions fermées." : "Enrolment closed.") : (fr ? "Inscriptions ouvertes." : "Enrolment opened."))}>
+                            {c.enrolment_open ? (fr ? "Fermer les inscriptions" : "Close enrolment") : (fr ? "Ouvrir les inscriptions" : "Open enrolment")}
+                          </button>
+                        )}
+                        {auth.isAdmin && <button type="button" className={btn("ghost", "sm")} onClick={() => confirm(fr ? "Supprimer définitivement cette formation, ses modules et les inscriptions ?" : "Permanently delete this course, its modules and enrolments?") && guard(() => learningApi.deleteCourse(c.id), fr ? "Formation supprimée." : "Course deleted.")}><Trash2 aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Supprimer" : "Delete"}</span></button>}
+                      </div></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
+      {editing && (editing === "new" || current) && <CourseEditor key={editing} initial={current} onClose={() => setEditing(null)}
+        onSaved={(id, text) => { say(text); res.reload(); setEditing(id); }} />}
+    </>
+  );
+}
+
+const EMPTY: Partial<Course> = { title_fr: "", title_en: "", level: "introductory", format: "self_paced", languages: ["fr"], themes: [], enrolment_open: false, description_fr: "", description_en: "", course_modules: [] };
+
+function CourseEditor({ initial, onClose, onSaved }: { initial?: Course; onClose: () => void; onSaved: (id: string, text: string) => void }) {
+  const { t, lang } = useLocale();
+  const fr = lang === "fr";
+  const [c, setC] = useState<Partial<Course>>(initial ?? EMPTY);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (patch: Partial<Course>) => setC({ ...c, ...patch });
+  const toggle = (key: "themes" | "languages", v: string) => set({ [key]: (c[key] ?? []).includes(v) ? (c[key] ?? []).filter((x) => x !== v) : [...(c[key] ?? []), v] });
+  const chip = (on: boolean) => `rounded-full border px-2.5 py-1 text-caption ${on ? "border-canopy bg-canopy text-ivory" : "border-line-strong/60 bg-surface-elevated"}`;
+
+  async function save() {
+    if (!c.title_fr?.trim() && !c.title_en?.trim()) return setErr(fr ? "Indiquez au moins un titre." : "Enter at least one title.");
+    if (c.external_url && !/^https:\/\//.test(c.external_url)) return setErr(fr ? "Le lien doit commencer par https://" : "The link must start with https://");
+    if (c.duration_hours != null && !(c.duration_hours > 0)) return setErr(fr ? "La durée doit être positive." : "Duration must be positive.");
+    setBusy(true); setErr(null);
+    try {
+      const { course_modules: _m, enrolment_open: _e, ...row } = c;
+      const id = await learningApi.saveCourse({ ...row, slug: slugify(c.slug?.trim() || c.title_fr || c.title_en || ""), title_fr: c.title_fr?.trim() ?? "", title_en: c.title_en?.trim() ?? "",
+        summary_fr: c.summary_fr?.trim() || null, summary_en: c.summary_en?.trim() || null, prerequisites_fr: c.prerequisites_fr?.trim() || null, prerequisites_en: c.prerequisites_en?.trim() || null, external_url: c.external_url?.trim() || null });
+      onSaved(id, fr ? "Formation enregistrée." : "Course saved.");
+    } catch (e) { setErr(errMsg(e, fr)); } finally { setBusy(false); }
+  }
+
+  const pair = (label: string, kFr: keyof Course, kEn: keyof Course, rows = 1, max?: number) => (
+    <fieldset className="grid gap-3 sm:grid-cols-2"><legend className="mb-1 text-small font-medium">{label}</legend>
+      {([["FR", kFr, "fr"], ["EN", kEn, "en"]] as const).map(([tag, k, l]) => (
+        <label key={tag} className="block text-caption font-medium text-ink-secondary">{label} ({tag})
+          {rows === 1
+            ? <input lang={l} maxLength={max} className={inputCls} value={(c[k] as string) ?? ""} onChange={(e) => set({ [k]: e.target.value })} />
+            : <textarea lang={l} rows={rows} maxLength={max} className={inputCls} value={(c[k] as string) ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}
+        </label>))}
+    </fieldset>
+  );
+
+  return (
+    <Drawer title={initial ? (fr ? "Modifier la formation" : "Edit course") : (fr ? "Nouvelle formation" : "New course")} onClose={onClose}
+      footer={<><Button variant="secondary" onClick={onClose}>{fr ? "Fermer" : "Close"}</Button><Button onClick={save} disabled={busy} aria-busy={busy}>{busy ? (fr ? "Enregistrement…" : "Saving…") : (fr ? "Enregistrer la formation" : "Save course")}</Button></>}>
+      {err && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{err}</div>}
+      {pair(fr ? "Titre" : "Title", "title_fr", "title_en", 1, 200)}
+      <label className="block text-small font-medium">{fr ? "Identifiant d'URL" : "URL slug"}<input className={inputCls + " font-mono"} value={c.slug ?? ""} placeholder={slugify(c.title_fr || c.title_en || "") || (fr ? "généré depuis le titre" : "generated from title")} onChange={(e) => set({ slug: e.target.value })} /></label>
+      {pair(fr ? "Résumé" : "Summary", "summary_fr", "summary_en", 2, 400)}
+      {pair(fr ? "Description" : "Description", "description_fr", "description_en", 6)}
+      {pair(fr ? "Prérequis" : "Prerequisites", "prerequisites_fr", "prerequisites_en", 2, 2000)}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block text-small font-medium">{fr ? "Niveau" : "Level"}<select className={inputCls} value={c.level} onChange={(e) => set({ level: e.target.value as CourseLevel })}>{Object.keys(COURSE_LEVEL).map((k) => <option key={k} value={k}>{labelOf(COURSE_LEVEL, k, lang)}</option>)}</select></label>
+        <label className="block text-small font-medium">{fr ? "Format" : "Format"}<select className={inputCls} value={c.format} onChange={(e) => set({ format: e.target.value as CourseFormat })}>{Object.keys(COURSE_FORMAT).map((k) => <option key={k} value={k}>{labelOf(COURSE_FORMAT, k, lang)}</option>)}</select></label>
+        <label className="block text-small font-medium">{fr ? "Durée (heures)" : "Duration (hours)"}<input type="number" min={0.5} step={0.5} className={inputCls} value={c.duration_hours ?? ""} onChange={(e) => set({ duration_hours: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+      </div>
+      <label className="block text-small font-medium">{fr ? "Lien officiel (https, facultatif)" : "Official link (https, optional)"}<input type="url" className={inputCls} placeholder="https://" value={c.external_url ?? ""} onChange={(e) => set({ external_url: e.target.value })} /></label>
+      <fieldset><legend className="mb-2 text-small font-medium">{fr ? "Langue(s) d'enseignement" : "Teaching language(s)"}</legend>
+        <div className="flex flex-wrap gap-1.5">{Object.keys(LANG_NAME).map((k) => <button key={k} type="button" aria-pressed={(c.languages ?? []).includes(k)} className={chip((c.languages ?? []).includes(k))} onClick={() => toggle("languages", k)}>{labelOf(LANG_NAME, k, lang)}</button>)}</div></fieldset>
+      <fieldset><legend className="mb-2 text-small font-medium">{fr ? "Thèmes" : "Themes"}</legend>
+        <div className="flex flex-wrap gap-1.5">{Object.keys(THEMES).map((k) => <button key={k} type="button" aria-pressed={(c.themes ?? []).includes(k)} className={chip((c.themes ?? []).includes(k))} onClick={() => toggle("themes", k)}>{t(THEMES[k])}</button>)}</div></fieldset>
+
+      <section className="border-t hairline pt-5" aria-labelledby="modules-h">
+        <h3 id="modules-h" className="mb-3 text-h3">{fr ? "Modules" : "Modules"}</h3>
+        {initial ? <Modules course={initial} onChanged={(text) => onSaved(initial.id, text)} />
+          : <p className="text-small text-ink-secondary">{fr ? "Enregistrez d'abord la formation pour ajouter des modules." : "Save the course first to add modules."}</p>}
+      </section>
+    </Drawer>
+  );
+}
+
+function Modules({ course, onChanged }: { course: Course; onChanged: (text: string) => void }) {
+  const { lang } = useLocale();
+  const fr = lang === "fr";
+  const mods = course.course_modules;
+  const [edit, setEdit] = useState<Partial<CourseModule> | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>, text: string) => { setErr(null); try { await fn(); setEdit(null); onChanged(text); } catch (e) { setErr(errMsg(e, fr)); } };
+  // Swap two modules' positions (re-numbering from the list order if they were equal).
+  const swap = (i: number, j: number) => run(async () => {
+    let pi = mods[i].position, pj = mods[j].position;
+    if (pi === pj) { pi = i + 1; pj = j + 1; }
+    await learningApi.saveModule({ id: mods[i].id, position: pj });
+    await learningApi.saveModule({ id: mods[j].id, position: pi });
+  }, fr ? "Ordre des modules mis à jour." : "Module order updated.");
+  const nextPos = (mods[mods.length - 1]?.position ?? 0) + 1;
+
+  return (
+    <div className="space-y-3">
+      {err && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{err}</div>}
+      {mods.length === 0 && <p className="text-small text-ink-secondary">{fr ? "Aucun module. Une formation doit en avoir au moins un pour être publiée." : "No modules. A course needs at least one to be published."}</p>}
+      <ol className="space-y-2">
+        {mods.map((m, i) => {
+          const tt = pick(m, lang);
+          return (
+            <li key={m.id} className="flex items-center gap-2 rounded-md border hairline bg-surface-elevated p-2 text-small">
+              <span className="w-6 text-center font-mono text-caption text-ink-secondary">{i + 1}</span>
+              <span className="flex-1" lang={tt.lang}>{tt.text}{(!m.title_fr || !m.title_en) && <span className="ml-2 text-caption text-status-warning">{fr ? "(une seule langue)" : "(one language only)"}</span>}</span>
+              <button type="button" className={btn("ghost", "sm")} disabled={i === 0} onClick={() => swap(i, i - 1)}><ArrowUp aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Monter" : "Move up"}</span></button>
+              <button type="button" className={btn("ghost", "sm")} disabled={i === mods.length - 1} onClick={() => swap(i, i + 1)}><ArrowDown aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Descendre" : "Move down"}</span></button>
+              <button type="button" className={btn("ghost", "sm")} onClick={() => setEdit(m)}><Pencil aria-hidden className="size-3.5" /><span className="sr-only">{fr ? `Modifier le module ${i + 1}` : `Edit module ${i + 1}`}</span></button>
+              <button type="button" className={btn("ghost", "sm")} onClick={() => confirm(fr ? "Supprimer ce module ?" : "Delete this module?") && run(() => learningApi.deleteModule(m.id), fr ? "Module supprimé." : "Module deleted.")}><Trash2 aria-hidden className="size-3.5" /><span className="sr-only">{fr ? `Supprimer le module ${i + 1}` : `Delete module ${i + 1}`}</span></button>
+            </li>
+          );
+        })}
+      </ol>
+      {course.status === "published" && <p className="text-caption text-status-warning">{fr ? "Formation publiée : toute modification de module par un·e éditeur·rice la renvoie en validation." : "Published course: any module change by an editor sends it back to validation."}</p>}
+      {edit ? (
+        <div className="space-y-3 rounded-md border border-canopy/40 bg-ivory p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-caption font-medium">{fr ? "Titre du module (FR)" : "Module title (FR)"}<input lang="fr" className={inputCls} value={edit.title_fr ?? ""} onChange={(e) => setEdit({ ...edit, title_fr: e.target.value })} /></label>
+            <label className="block text-caption font-medium">{fr ? "Titre du module (EN)" : "Module title (EN)"}<input lang="en" className={inputCls} value={edit.title_en ?? ""} onChange={(e) => setEdit({ ...edit, title_en: e.target.value })} /></label>
+            <label className="block text-caption font-medium">{fr ? "Contenu (FR)" : "Content (FR)"}<textarea lang="fr" rows={5} className={inputCls + " font-mono"} value={edit.body_fr ?? ""} onChange={(e) => setEdit({ ...edit, body_fr: e.target.value })} /></label>
+            <label className="block text-caption font-medium">{fr ? "Contenu (EN)" : "Content (EN)"}<textarea lang="en" rows={5} className={inputCls + " font-mono"} value={edit.body_en ?? ""} onChange={(e) => setEdit({ ...edit, body_en: e.target.value })} /></label>
+            <label className="block text-caption font-medium">{fr ? "Ressource (https, facultatif)" : "Resource (https, optional)"}<input type="url" className={inputCls} placeholder="https://" value={edit.resource_url ?? ""} onChange={(e) => setEdit({ ...edit, resource_url: e.target.value })} /></label>
+            <label className="block text-caption font-medium">{fr ? "Durée (minutes)" : "Duration (minutes)"}<input type="number" min={1} className={inputCls} value={edit.duration_minutes ?? ""} onChange={(e) => setEdit({ ...edit, duration_minutes: e.target.value === "" ? null : Number(e.target.value) })} /></label>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setEdit(null)}>{fr ? "Annuler" : "Cancel"}</Button>
+            <Button size="sm" onClick={() => {
+              if (!edit.title_fr?.trim() && !edit.title_en?.trim()) return setErr(fr ? "Le module doit avoir un titre." : "The module needs a title.");
+              if (edit.resource_url && !/^https:\/\//.test(edit.resource_url)) return setErr(fr ? "La ressource doit commencer par https://" : "The resource must start with https://");
+              run(() => learningApi.saveModule({ ...edit, title_fr: edit.title_fr?.trim() ?? "", title_en: edit.title_en?.trim() ?? "", resource_url: edit.resource_url?.trim() || null }), fr ? "Module enregistré." : "Module saved.");
+            }}>{fr ? "Enregistrer le module" : "Save module"}</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="secondary" size="sm" onClick={() => setEdit({ course_id: course.id, position: nextPos, title_fr: "", title_en: "", body_fr: "", body_en: "" })}><Plus aria-hidden className="size-3.5" />{fr ? "Ajouter un module" : "Add a module"}</Button>
+      )}
+    </div>
+  );
+}

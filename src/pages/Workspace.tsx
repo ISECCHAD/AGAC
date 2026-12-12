@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Building2, Gauge, LogOut, Newspaper, Shield, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, LogOut, Newspaper, Shield, Users } from "lucide-react";
+import { learningApi, pick, type Enrolment } from "@/lib/learning";
 import { contentApi } from "@/lib/content";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAuth, type Profile } from "@/lib/auth";
@@ -28,6 +29,7 @@ function WorkspaceInner() {
     { href: to("admin"), icon: Shield, label: fr ? "Gestion des partenaires" : "Partner management", show: auth.isStaff },
     { href: to("adminNews"), icon: Newspaper, label: fr ? "Actualités (CMS)" : "News (CMS)", show: auth.isStaff },
     { href: to("adminLibrary"), icon: BookOpen, label: fr ? "Bibliothèque (CMS)" : "Library (CMS)", show: auth.isStaff },
+    { href: to("adminCourses"), icon: GraduationCap, label: fr ? "Formations (CMS)" : "Courses (CMS)", show: auth.isStaff },
     { href: to("adminUsers"), icon: Users, label: fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
   ].filter((s) => s.show);
 
@@ -56,6 +58,7 @@ function WorkspaceInner() {
                 ))}
               </ul>
             </div>
+            <MyCourses />
             <div>
               <h2 className="mb-4 text-h3">{fr ? "Mes modules" : "My modules"}</h2>
               <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">
@@ -175,5 +178,40 @@ function DeleteAccount() {
         {busy ? (fr ? "Suppression…" : "Deleting…") : (fr ? "Supprimer définitivement" : "Delete permanently")}
       </button>
     </form>
+  );
+}
+
+function MyCourses() {
+  const { to, lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const uid = auth.session?.user.id;
+  const [data, setData] = useState<{ enr: Enrolment[]; done: Set<string> } | "error" | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    Promise.all([learningApi.myEnrolments(uid), learningApi.myProgress(uid)])
+      .then(([enr, done]) => setData({ enr, done: new Set(done) }), () => setData("error"));
+  }, [uid]);
+  return (
+    <div>
+      <h2 className="mb-4 text-h3">{fr ? "Mes formations" : "My courses"}</h2>
+      {data === null ? <p className="text-small text-ink-secondary">{fr ? "Chargement…" : "Loading…"}</p>
+        : data === "error" ? <p role="alert" className="text-small text-status-error">{fr ? "Impossible de charger vos formations." : "Could not load your courses."}</p>
+        : data.enr.length === 0 ? <p className="text-small text-ink-secondary">{fr ? "Vous n'êtes inscrit·e à aucune formation. " : "You are not enrolled in any course. "}<Link to={to("formation")} className="link">{fr ? "Voir le catalogue" : "Browse the catalogue"}</Link></p>
+        : <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">
+            {data.enr.map((e) => {
+              if (!e.courses) return null;
+              const mods = e.courses.course_modules ?? [];
+              const n = mods.filter((m) => data.done.has(m.id)).length;
+              const t = pick(e.courses, lang);
+              return (
+                <li key={e.id} className="flex items-center justify-between gap-3 p-4 text-small">
+                  <Link to={to("formation", e.courses.slug)} lang={t.lang} className="font-medium hover:text-canopy">{t.text}</Link>
+                  <span className="tabular text-caption text-ink-secondary">{n}/{mods.length} {fr ? "modules terminés" : "modules done"}</span>
+                </li>
+              );
+            })}
+          </ul>}
+    </div>
   );
 }

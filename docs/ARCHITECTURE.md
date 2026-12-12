@@ -83,7 +83,7 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | 1 Product foundation | Architecture, design system, bilingual shell, homepage | **Delivered** |
 | 2 Institutional platform | About, archive, partners, news, contact, CMS | **Delivered** (partner and news CMS on Supabase) |
 | 3 Auth & users | Supabase Auth, profiles, roles, RLS | **Delivered** — awaiting a live Supabase project |
-| 4 Learning & Data Lab | News CMS, research library, account deletion; course catalogue | **Partly delivered**: library, news and account deletion done; courses → next |
+| 4 Learning & Data Lab | News CMS, research library, course catalogue, enrolment & progress, unified search, account deletion | **Delivered** (quizzes, cohorts and certificates → V2) |
 | 5 Intelligence & Connect | Data ingestion, dashboards, MapLibre, directory | Planned |
 | 6 Innovation & AI | Opportunities, RAG Copilot with citations | Planned |
 | 7 QA & launch | Security, performance, SEO prerender, audits | Planned |

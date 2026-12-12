@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Building2, FileText, Gauge, Search } from "lucide-react";
+import { ArrowRight, BookOpenText, Building2, FileText, Gauge, GraduationCap, Newspaper, Search } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { NAV, UI } from "@/content/ui";
 import { PILLARS } from "@/content/pillars";
 import { INDICATORS, THEME_LABEL } from "@/content/indicators";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
+import { CONTENT_AVAILABLE, contentApi, type Article, type Publication } from "@/lib/content";
+import { learningApi, pick, type Course } from "@/lib/learning";
 
-type Hit = { id: string; group: "page" | "indicator" | "partner"; title: string; hint: string; href: string };
+type Group = "page" | "indicator" | "partner" | "article" | "publication" | "course";
+type Hit = { id: string; group: Group; title: string; hint: string; href: string };
+type Remote = { articles: Article[]; publications: Publication[]; courses: Course[] };
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** Unified search over PUBLISHED content only (drafts/pending partners are never indexed). */
@@ -19,6 +23,17 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const store = usePartners(); // re-index when partner data loads or changes
+  // Server content is fetched once, on first open, through the PUBLIC queries only
+  // (published rows; RLS enforces the same), so drafts can never appear here.
+  const [remote, setRemote] = useState<Partial<Remote>>({});
+  const [remoteLang, setRemoteLang] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || !CONTENT_AVAILABLE || remoteLang === lang) return;
+    setRemoteLang(lang);
+    const keep = <T,>(p: Promise<T>) => p.catch(() => undefined);
+    Promise.all([keep(contentApi.publicArticles(lang)), keep(contentApi.publicPublications()), keep(learningApi.publicCourses())])
+      .then(([articles, publications, courses]) => setRemote({ articles, publications, courses }));
+  }, [open, lang, remoteLang]);
 
   useEffect(() => {
     const d = ref.current; if (!d) return;
@@ -32,8 +47,11 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     ...PILLARS.map((p) => ({ id: "pl-" + p.id, group: "page" as const, title: t(p.name), hint: t(p.tagline), href: to(p.route) })),
     ...INDICATORS.map((i) => ({ id: "ind-" + i.id, group: "indicator" as const, title: t(i.name), hint: `${t(THEME_LABEL[i.theme])} · ${i.source.name}`, href: to("intelligence") + "#" + i.id })),
     ...partnerStore.publishedFor("2025").map((p) => ({ id: "pt-" + p.id, group: "partner" as const, title: t(p.name), hint: "AGAC 2025", href: to("partners", p.slug) })),
+    ...(remote.courses ?? []).map((c) => ({ id: "co-" + c.id, group: "course" as const, title: pick(c, lang).text, hint: (lang === "fr" ? c.summary_fr || c.summary_en : c.summary_en || c.summary_fr) ?? "", href: to("formation", c.slug) })),
+    ...(remote.publications ?? []).map((p) => ({ id: "pu-" + p.id, group: "publication" as const, title: p.title, hint: [p.authors.join(", "), p.publisher].filter(Boolean).join(" — "), href: to("datalab", p.slug) })),
+    ...(remote.articles ?? []).map((a) => ({ id: "ar-" + a.id, group: "article" as const, title: a.title, hint: a.summary ?? "", href: to("news", a.slug) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [lang, store.list]);
+  ], [lang, store.list, remote]);
 
   const hits = useMemo(() => {
     const n = norm(q.trim());
@@ -42,8 +60,9 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   }, [q, index]);
 
   const go = (h: Hit) => { onClose(); nav(h.href); };
-  const icon = { page: FileText, indicator: Gauge, partner: Building2 };
-  const groupLabel = { page: { fr: "Page", en: "Page" }, indicator: { fr: "Indicateur", en: "Indicator" }, partner: { fr: "Partenaire", en: "Partner" } };
+  const icon = { page: FileText, indicator: Gauge, partner: Building2, article: Newspaper, publication: BookOpenText, course: GraduationCap };
+  const groupLabel = { page: { fr: "Page", en: "Page" }, indicator: { fr: "Indicateur", en: "Indicator" }, partner: { fr: "Partenaire", en: "Partner" },
+    article: { fr: "Article", en: "Article" }, publication: { fr: "Document", en: "Document" }, course: { fr: "Formation", en: "Course" } };
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={t(UI.search)}
