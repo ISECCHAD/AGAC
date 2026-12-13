@@ -1,0 +1,1 @@
+import{u as t,j as s}from"./index-SykeWYKB.js";import{S as a}from"./editorial-BAUmbILJ.js";function o(){const{lang:e}=t();return s.jsx(a,{title:e==="fr"?"Gestion des actualités":"News management"})}export{o as default};
