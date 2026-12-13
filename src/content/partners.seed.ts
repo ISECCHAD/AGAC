@@ -166,13 +166,13 @@ export const PARTNERS_SEED: Partner[] = [
     name: same("YALI Chad"),
     websiteVerified: false, description: null, descriptionValidated: false,
     status: "published", editions: e25(13), updatedAt: U,
-    adminNote: "Identified by ISEC CHAD on 13 December 2026 (logo “YL”). Official website to add.",
+    adminNote: "Identified by ISEC CHAD on 13 December 2026 (logo “YL”). No official website, confirmed by ISEC CHAD on 13 December 2026.",
   },
   {
     id: "p-cardinal", slug: "climate-cardinals", shortName: "Climate Cardinals", logo: "/partners/climate-cardinals.png", logoUsage: "authorised",
     name: same("Climate Cardinals"), website: "https://www.climatecardinals.org/",
     websiteVerified: true, description: null, descriptionValidated: false,
     status: "published", editions: e25(14), updatedAt: U,
-    adminNote: "Identified by ISEC CHAD on 13 December 2026, with its website.",
+    adminNote: "Identified by ISEC CHAD on 13 December 2026, with its website. Full logo with name (white on black, as supplied), confirmed by ISEC CHAD on 13 December 2026.",
   },
 ];
