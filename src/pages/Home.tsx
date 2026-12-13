@@ -15,6 +15,8 @@ import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
 import { Counter, Reveal, SplitWords, Stagger, Typewriter, useParallax } from "@/components/motion";
+import { Photo } from "@/components/Photo";
+import { PHOTOS } from "@/content/photos";
 
 const H = {
   heroTitle: {
@@ -157,6 +159,11 @@ export default function Home() {
             ))}
           </Stagger>
         </div>
+      </Section>
+
+      {/* 2b — The territory, seen from space (public-domain NASA photograph, credited) */}
+      <Section tone="dark" className="!py-12 md:!py-16">
+        <Photo photo={PHOTOS.lakeChadIss2025} dark sizes="(min-width: 1280px) 1200px, 100vw" />
       </Section>
 
       {/* 3 — FIVE SPACES: sticky storytelling (the left column stays while each space scrolls past) */}

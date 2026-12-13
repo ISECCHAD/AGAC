@@ -49,3 +49,17 @@ Objectif : des images de l'Afrique subsaharienne réelle, au niveau éditorial d
 1. **Accès réseau** : l'environnement de développement bloque actuellement Wikimedia Commons, Flickr, NASA et UN Photo. Il faut autoriser ces sites, ou me transmettre les fichiers.
 2. **Photos AGAC 2025** d'ISEC CHAD, avec les formulaires de consentement des personnes reconnaissables.
 3. Confirmer que l'usage est **non commercial** (requis pour les licences NC).
+
+## 6. Premières images intégrées (branche `photos-nasa`)
+
+Trois images NASA, domaine public, licence vérifiée le 13 décembre 2026, registre `src/content/photos.ts`, composant `Photo` (crédit et licence obligatoires) :
+
+| Image | Date | Emplacement |
+|---|---|---|
+| Lac Tchad depuis l'ISS (ISS072-E-571857) | 24 janv. 2025 | Accueil, bandeau après la mission |
+| Lac Tchad en fausses couleurs, Landsat 8 | mars 2017 | Intelligence climatique, « Le territoire vu depuis l'espace » |
+| Lac Iro, sud-est du Tchad (ISS072-E-400084) | 21 déc. 2024 | Intelligence climatique |
+
+Les annotations incrustées par la NASA sont en anglais ; la légende le signale.
+
+Pas encore de photographies de personnes : Wikimedia Commons limite les requêtes venant de l'environnement de développement (erreur 429) et Flickr refuse les requêtes automatisées. Les photos de terrain devront être choisies à la main sur ces sites, ou venir d'ISEC CHAD (programme 2025, avec consentements) ou d'une commande à un·e photographe tchadien·ne.
