@@ -1,3 +1,4 @@
+import { Counter } from "@/components/motion";
 import { BadgeCheck, FileClock } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { fmtNumber } from "@/i18n/locale";
@@ -22,7 +23,7 @@ export function FigureStat({ f, dark }: { f: ArchiveFigure; dark?: boolean }) {
   return (
     <div className={cn("flex flex-col gap-2 border-t pt-4", dark ? "border-line-inverse" : "hairline")}>
       <p className={cn("font-display text-[2.75rem] font-semibold leading-none tracking-[-0.03em] tabular", dark ? "text-lime" : "text-canopy")}>
-        {f.prefix ?? fmtNumber(f.value, lang)}
+        <Counter value={f.value} display={f.prefix ?? fmtNumber(f.value, lang)} locale={lang} />
       </p>
       <p className={cn("text-small font-medium", dark ? "text-ivory" : "text-ink")}>{t(f.label)}</p>
       {f.note && <p className={cn("text-caption", dark ? "text-ink-inverse-muted" : "text-ink-secondary")}>{t(f.note)}</p>}

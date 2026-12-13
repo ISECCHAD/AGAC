@@ -2,6 +2,7 @@ import { Info } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { Button, EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
 import { PillarGlyph } from "@/components/viz/Topo";
+import { Counter, Reveal, SplitWords, Stagger, Typewriter } from "@/components/motion";
 import { Seo } from "@/components/layout/Seo";
 import { UI, type FeatureStatus } from "@/content/ui";
 
@@ -32,6 +33,7 @@ const SWATCHES: { group: string; items: { name: string; hex: string; token: stri
 ];
 
 const TYPE = [
+  ["hero", "text-hero", "Hero — Manrope, clamp 36→68"],
   ["display", "text-display", "Display — Manrope 650"],
   ["h1", "text-h1", "Page heading"],
   ["h2", "text-h2", "Section heading"],
@@ -41,6 +43,15 @@ const TYPE = [
   ["small", "text-small", "Secondary text, 14/1.55"],
   ["caption", "text-caption", "Captions and metadata, 13"],
   ["meta", "text-meta uppercase font-semibold", "EYEBROW / META LABEL, 12"],
+  ["editorial", "font-editorial text-body-lg", "Editorial — Source Serif 4, leads and quotes"],
+] as const;
+
+const MOTION_TOKENS = [
+  ["--motion-fast", "180ms", "Hover, focus, underline"],
+  ["--motion-base", "420ms", "Fades, page transition"],
+  ["--motion-slow", "700ms", "Reveals, image masks"],
+  ["--ease-out", "cubic-bezier(.2,.7,.2,1)", "Entrances"],
+  ["--ease-emph", "cubic-bezier(.16,1,.3,1)", "Masks, emphasis"],
 ] as const;
 
 export default function DesignSystem() {
@@ -88,7 +99,7 @@ export default function DesignSystem() {
           {TYPE.map(([k, cls, sample]) => (
             <li key={k} className="grid items-baseline gap-2 py-4 md:grid-cols-[8rem_1fr]">
               <span className="font-mono text-caption text-ink-secondary">{k}</span>
-              <span className={cls + (k === "display" || k.startsWith("h") ? " font-display" : "")}>{sample}</span>
+              <span className={cls + (k === "display" || k === "hero" || k.startsWith("h") ? " font-display" : "")}>{sample}</span>
             </li>
           ))}
         </ul>
@@ -129,6 +140,48 @@ export default function DesignSystem() {
             <h3 className="text-h3">{fr ? "Glyphes de piliers" : "Pillar glyphs"}</h3>
             <div className="flex gap-4">{(["water", "vegetation", "canopy", "forest", "climate"] as const).map((tone, i) => <PillarGlyph key={tone} tone={tone} index={i + 1} />)}</div>
             <p className="text-caption text-ink-secondary">{fr ? "Contours topographiques générés — motif décoratif, masqué aux lecteurs d'écran." : "Generated topographic contours — decorative, hidden from screen readers."}</p>
+          </div>
+        </div>
+      </Section>
+      <Section tone="white" className="border-t hairline">
+        <h2 className="mb-2 text-h2">{fr ? "Mouvement" : "Motion"}</h2>
+        <p className="mb-8 max-w-prose font-editorial text-body-lg text-ink-secondary">{fr
+          ? "Le mouvement guide la lecture ; il ne la retarde jamais. CSS et IntersectionObserver uniquement, défilement natif. Avec « réduire les animations », tout est affiché immédiatement et la machine à écrire devient un texte fixe."
+          : "Motion guides reading; it never delays it. CSS and IntersectionObserver only, native scrolling. With “reduce motion”, everything is shown at once and the typewriter becomes static text."}</p>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-3 text-h3">{fr ? "Jetons" : "Tokens"}</h3>
+            <table className="w-full text-small">
+              <thead><tr className="text-left text-caption text-ink-secondary"><th scope="col" className="py-2 font-medium">Token</th><th scope="col" className="py-2 font-medium">{fr ? "Valeur" : "Value"}</th><th scope="col" className="py-2 font-medium">{fr ? "Usage" : "Use"}</th></tr></thead>
+              <tbody className="divide-y divide-line-subtle">{MOTION_TOKENS.map(([k, v, u]) => <tr key={k}><td className="py-2 font-mono text-caption">{k}</td><td className="py-2 font-mono text-caption">{v}</td><td className="py-2">{u}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-h3">{fr ? "Règles" : "Rules"}</h3>
+            <ul className="list-disc space-y-1.5 pl-5 text-small">
+              <li>{fr ? "Les états « avant » n'existent que sous prefers-reduced-motion: no-preference." : "“Before” states exist only under prefers-reduced-motion: no-preference."}</li>
+              <li>{fr ? "Toute animation de plus de 5 s a un bouton pause (WCAG 2.2.2)." : "Anything that moves for more than 5 s has a pause button (WCAG 2.2.2)."}</li>
+              <li>{fr ? "Compteurs : uniquement sur des chiffres réels et sourcés ; la valeur finale reste dans le DOM." : "Counters: real, sourced figures only; the final value stays in the DOM."}</li>
+              <li>{fr ? "Pas de parallaxe sur le texte ; facteur ≤ 0,12 sur les motifs décoratifs." : "No parallax on text; factor ≤ 0.12 on decorative motifs."}</li>
+              <li>{fr ? "Aucune bibliothèque de défilement : le défilement reste natif." : "No scroll-hijacking library: scrolling stays native."}</li>
+            </ul>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-h3">Typewriter</h3>
+            <div className="on-dark rounded-lg bg-canopy p-5"><Typewriter phrases={["Learn. Understand. Transform.", "Knowledge into Climate Action."]} className="font-display text-h3 font-semibold text-lime" labels={{ pause: fr ? "Mettre en pause l'exemple" : "Pause the example" }} /></div>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-h3">SplitWords · Counter</h3>
+            <p className="font-display text-h2"><SplitWords text={fr ? "Mots révélés un à un" : "Words revealed one by one"} /></p>
+            <p className="font-display text-[2.5rem] font-semibold leading-none text-canopy"><Counter value={16} locale={lang} /></p>
+            <p className="text-caption text-ink-secondary">{fr ? "16 = modules thématiques dispensés en 2025 (chiffre réel)." : "16 = thematic modules delivered in 2025 (real figure)."}</p>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-h3">Reveal · Stagger</h3>
+            <Reveal variant="mask" className="rounded-lg bg-sand p-6 text-small">variant="mask"</Reveal>
+            <Stagger as="ul" className="grid grid-cols-3 gap-2 text-caption">
+              {["up", "70ms", "140ms"].map((x) => <li key={x} className="rounded-md border hairline p-3">{x}</li>)}
+            </Stagger>
           </div>
         </div>
       </Section>

@@ -9,6 +9,7 @@ import { LangSwitch } from "./LangSwitch";
 import { SearchDialog } from "./SearchDialog";
 import { Logo } from "./Logo";
 import { useAuth } from "@/lib/auth";
+import { useScrolled } from "@/components/motion";
 
 const PLATFORM_KEYS = ["intelligence", "formation", "datalab", "connect", "innovation"] as const;
 const INSTITUTION_KEYS = ["about", "partners", "news", "contact"] as const;
@@ -39,10 +40,15 @@ export function Header() {
     if (open) drawerRef.current?.querySelector<HTMLElement>("a,button")?.focus();
   }, [open]);
 
+  // Home: the header sits transparently over the dark hero, then turns solid once the page scrolls.
+  const scrolled = useScrolled(24);
+  const overHero = pathname === `/${lang}` && !scrolled && !open;
   const label = (k: string) => t(NAV.find((n) => n.key === k)!.label);
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    cn("relative whitespace-nowrap rounded px-2 py-2 text-small font-medium transition-colors hover:text-canopy",
-      isActive ? "text-canopy after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:bg-canopy" : "text-ink-secondary");
+    cn("relative whitespace-nowrap rounded px-2 py-2 text-small font-medium transition-colors after:absolute after:inset-x-2.5 after:-bottom-[13px] after:h-0.5 after:origin-left after:transition-transform after:duration-300",
+      overHero
+        ? cn("hover:text-lime after:bg-lime", isActive ? "text-lime after:scale-x-100" : "text-ink-inverse-muted after:scale-x-0 hover:after:scale-x-100")
+        : cn("hover:text-canopy after:bg-canopy", isActive ? "text-canopy after:scale-x-100" : "text-ink-secondary after:scale-x-0 hover:after:scale-x-100"));
 
   return (
     <>
@@ -74,7 +80,9 @@ export function Header() {
         </div>
       </section>
 
-      <header className="sticky top-0 z-50 border-b hairline bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+      <header className={cn("sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300",
+        overHero ? "on-dark border-transparent bg-transparent text-ink-inverse"
+          : cn("hairline bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80", scrolled && "shadow-sm"))}>
         <div className="container flex h-16 items-center gap-6">
           <Link to={to("home")} className="shrink-0" aria-label="AGAC Intelligence — accueil / home"><Logo /></Link>
 
@@ -83,13 +91,13 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => setSearchOpen(true)} className={btn("ghost", "md", "px-2.5")} aria-keyshortcuts="Control+K Meta+K">
+            <button type="button" onClick={() => setSearchOpen(true)} className={btn("ghost", "md", cn("px-2.5", overHero && "!text-ivory hover:!bg-ivory/10"))} aria-keyshortcuts="Control+K Meta+K">
               <Search aria-hidden className="size-4" />
               <span className="sr-only">{t(UI.search)}</span>
             </button>
-            <Link to={signedIn ? to("workspace") : to("signin")} className={btn("ghost", "md", "hidden md:inline-flex lg:hidden")}>{signedIn ? account : t(UI.signIn)}</Link>
-            <Link to={to("explore")} className={btn("primary", "md", "hidden sm:inline-flex")}>{t(UI.explore)}</Link>
-            <button ref={triggerRef} type="button" className={btn("secondary", "md", "px-2.5 xl:hidden")} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
+            <Link to={signedIn ? to("workspace") : to("signin")} className={btn("ghost", "md", cn("hidden md:inline-flex lg:hidden", overHero && "!text-ivory hover:!bg-ivory/10"))}>{signedIn ? account : t(UI.signIn)}</Link>
+            <Link to={to("explore")} className={btn(overHero ? "inverse" : "primary", "md", "hidden sm:inline-flex")}>{t(UI.explore)}</Link>
+            <button ref={triggerRef} type="button" className={btn(overHero ? "inverse-outline" : "secondary", "md", "px-2.5 xl:hidden")} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(true)}>
               <Menu aria-hidden className="size-5" /><span className="sr-only">{t(UI.menu)}</span>
             </button>
           </div>

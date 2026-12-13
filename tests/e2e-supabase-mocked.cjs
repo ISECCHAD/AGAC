@@ -274,7 +274,9 @@ async function mock(page, log) {
   page.on('dialog', (d) => d.accept());
   const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js', { paths: [process.cwd()] }), 'utf8');
   const shot = (n) => process.env.SHOTS ? page.screenshot({ path: process.env.SHOTS + '/' + n + '.png', fullPage: false }) : null;
+  const settle = require('./settle.cjs');
   const axeOk = async (name) => {
+    await settle(page);
     await shot(name.replace(/\W+/g, '-'));
     await page.addScriptTag({ content: AXE });
     const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));

@@ -84,6 +84,28 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await c.close();
   }
 
+  // Motion layer (R2/R3)
+  {
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.goto(U + '/fr');
+    const hdr = p.locator('header').first();
+    ok(/bg-transparent/.test(await hdr.getAttribute('class')), 'header is transparent over the home hero');
+    const pause = p.getByRole('button', { name: "Mettre en pause l'animation du texte" });
+    ok(await pause.getAttribute('aria-pressed') === 'false', 'typewriter pause button present, not pressed');
+    const sr = await p.locator('h1 ~ * .sr-only, .sr-only').filter({ hasText: 'Apprendre. Comprendre. Transformer.' }).first().innerText();
+    ok(sr.includes("De l'intelligence collective à l'impact collectif."), 'all typewriter phrases are exposed to screen readers');
+    await pause.click(); ok(await pause.getAttribute('aria-pressed') === 'true', 'pause button toggles aria-pressed');
+    const moving = p.locator('.caret').locator('xpath=..');
+    const a = await moving.innerText(); await p.waitForTimeout(700); ok(a === await moving.innerText(), 'typing stops while paused');
+    await p.mouse.wheel(0, 800); ok(await p.waitForFunction(() => !/bg-transparent/.test(document.querySelector('header').className), null, { timeout: 3000 }).then(() => true, () => false), 'header turns solid after scrolling');
+    const rc = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } }); const r = await rc.newPage();
+    await r.goto(U + '/fr');
+    ok(await r.getByText('Apprendre. Comprendre. Transformer.', { exact: true }).isVisible() && await r.locator('.caret').count() === 0 && await r.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 0, 'reduced motion: static first phrase, no caret, no pause button');
+    const hidden = await r.evaluate(() => [...document.querySelectorAll('.reveal, .word, .fade-in')].filter((e) => getComputedStyle(e).opacity !== '1').length);
+    ok(hidden === 0, 'reduced motion: no content starts hidden (' + hidden + ' elements below opacity 1)');
+    const counter = await r.getByText('16', { exact: true }).count(); ok(counter > 0, 'reduced motion: counters show the final value');
+    await rc.close();
+  }
+
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(U + '/en');
   await p.getByRole('button', { name: 'Menu' }).click(); ok(await p.locator('#mobile-nav').getByText('News & Insights').waitFor({timeout:5000}).then(()=>true,()=>false), 'mobile drawer');
   await b.close();
