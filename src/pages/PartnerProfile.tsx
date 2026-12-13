@@ -36,7 +36,7 @@ export default function PartnerProfile() {
         <div className="mb-6">{back}</div>
         <div className="grid gap-10 lg:grid-cols-[20rem_1fr]">
           <div className="space-y-4">
-            <PartnerLogo partner={p} size="lg" className="border hairline" />
+            <PartnerLogo partner={p} size="lg" className="justify-start" />
             {p.website && (
               <a href={p.website} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 text-small font-medium">
                 {lang === "fr" ? "Site officiel" : "Official website"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>

@@ -68,10 +68,18 @@ export const STATUS_LABEL: Record<PartnerStatus, L> = {
 };
 
 const T = "2026-12-12";
+const U = "2026-12-13";
 const e25 = (order: number): PartnerEditionLink[] => [{ edition: "2025", categories: [], contribution: null, contributionDocumented: false, displayOrder: order }];
 const same = (s: string): L => ({ fr: s, en: s });
 
 export const PARTNERS_SEED: Partner[] = [
+  {
+    id: "p-tchad", slug: "republique-du-tchad", logo: "/partners/drapeau-tchad.png", logoUsage: "authorised",
+    name: { fr: "République du Tchad", en: "Republic of Chad" },
+    websiteVerified: false, description: null, descriptionValidated: false,
+    status: "published", editions: e25(0), updatedAt: U,
+    adminNote: "Shown first with the national flag, on ISEC CHAD's instruction (13 December 2026). The coat of arms is no longer used. The nature of the relationship is still to be documented; ministry representatives' participation must NOT be recorded as a partnership.",
+  },
   {
     id: "p-undp", slug: "pnud", shortName: "PNUD / UNDP", logo: "/partners/undp.png", logoUsage: "authorised",
     name: { fr: "Programme des Nations Unies pour le développement (PNUD)", en: "United Nations Development Programme (UNDP)" },
@@ -153,26 +161,18 @@ export const PARTNERS_SEED: Partner[] = [
     websiteVerified: false, description: null, descriptionValidated: false,
     status: "published", editions: e25(12), updatedAt: T,
   },
-  // ---- Held back: not shown publicly until validated --------------------------------
   {
-    id: "p-tchad", slug: "republique-du-tchad", logo: "/partners/republique-du-tchad.png", logoUsage: "to_confirm",
-    name: { fr: "République du Tchad", en: "Republic of Chad" },
+    id: "p-yl", slug: "yali-chad", shortName: "YALI Chad", logo: "/partners/yali-chad.png", logoUsage: "authorised",
+    name: same("YALI Chad"),
     websiteVerified: false, description: null, descriptionValidated: false,
-    status: "pending_validation", editions: e25(13), updatedAt: T,
-    adminNote: "State coat of arms supplied. Use of a national emblem implies official endorsement: confirm the exact institution, nature of the relationship and written authorisation. Ministry representatives' participation must NOT be recorded as a partnership.",
+    status: "published", editions: e25(13), updatedAt: U,
+    adminNote: "Identified by ISEC CHAD on 13 December 2026 (logo “YL”). Official website to add.",
   },
   {
-    id: "p-yl", slug: "a-identifier-yl", logo: "/partners/unidentified-yl-tchad.png", logoUsage: "to_confirm",
-    name: { fr: "Organisation à identifier (logo « YL », Tchad)", en: "Organisation to identify (“YL” logo, Chad)" },
-    websiteVerified: false, description: null, descriptionValidated: false,
-    status: "pending_validation", editions: e25(14), updatedAt: T,
-    adminNote: "Organisation name not supplied. Identify before publication.",
-  },
-  {
-    id: "p-cardinal", slug: "a-identifier-cardinal", logo: "/partners/unidentified-cardinal.png", logoUsage: "to_confirm",
-    name: { fr: "Organisation à identifier (logo cardinal)", en: "Organisation to identify (cardinal logo)" },
-    websiteVerified: false, description: null, descriptionValidated: false,
-    status: "pending_validation", editions: e25(15), updatedAt: T,
-    adminNote: "Organisation name not supplied. Identify before publication.",
+    id: "p-cardinal", slug: "climate-cardinals", shortName: "Climate Cardinals", logo: "/partners/climate-cardinals.png", logoUsage: "authorised",
+    name: same("Climate Cardinals"), website: "https://www.climatecardinals.org/",
+    websiteVerified: true, description: null, descriptionValidated: false,
+    status: "published", editions: e25(14), updatedAt: U,
+    adminNote: "Identified by ISEC CHAD on 13 December 2026, with its website.",
   },
 ];
