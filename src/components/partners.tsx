@@ -8,18 +8,45 @@ import { CATEGORY_LABEL, type Partner } from "@/content/partners.seed";
 import { cn } from "@/lib/cn";
 
 /**
+ * Optical sizing for a logo wall. A square logo and a long wordmark of the same height do not
+ * look the same size, so each logo gets a height that shrinks as it gets wider
+ * (height = base × ratio^-0.4; tall logos stay at the height of a square one): every logo then carries a similar visual weight.
+ * Sizes in px: `box` is the space a logo may use, `base` the height of a square logo.
+ */
+const LOGO_BOX = {
+  sm: { h: 56, w: 128, base: 46 },
+  md: { h: 80, w: 168, base: 70 },
+  lg: { h: 144, w: 300, base: 120 },
+} as const;
+export function logoDisplaySize(ratio: number, size: keyof typeof LOGO_BOX) {
+  const { h: H, w: W, base } = LOGO_BOX[size];
+  // tall logos (narrower than square) keep the height of a square one
+  let h = ratio < 1 ? base : base * Math.pow(ratio, -0.4);
+  let w = h * ratio;
+  if (w > W) { w = W; h = W / ratio; }
+  if (h > H) { h = H; w = H * ratio; }
+  return { width: Math.round(w), height: Math.round(h) };
+}
+
+/**
  * Partner logo, institutional style: no frame, no tile, original proportions, never recoloured
  * or filtered. Shown on a white ground (white sections) so logos with a white background blend in.
+ * `decorative`: the name is already given next to the logo, so the image is skipped by screen readers.
  */
-/** `decorative`: the name is already given next to the logo, so the image is skipped by screen readers. */
 export function PartnerLogo({ partner, className, size = "md", decorative = false }: { partner: Partner; className?: string; size?: "sm" | "md" | "lg"; decorative?: boolean }) {
   const { t } = useLocale();
-  const h = { sm: "h-14", md: "h-20", lg: "h-36" }[size];
+  const [dim, setDim] = useState<{ width: number; height: number } | null>(null);
+  const measure = (img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth && !dim) setDim(logoDisplaySize(img.naturalWidth / img.naturalHeight, size));
+  };
   return (
-    <div className={cn("flex items-center justify-center", h, className)}>
+    <div className={cn("flex items-center justify-center", className)} style={{ height: LOGO_BOX[size].h }}>
       {PREVIEW && partner.logoUsage !== "authorised"
         ? <span className="text-center font-display text-small font-semibold text-canopy">{partner.shortName ?? t(partner.name)}</span>
-        : <img src={asset(partner.logo)} alt={decorative ? "" : t(partner.name)} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />}
+        : <img ref={measure} src={asset(partner.logo)} alt={decorative ? "" : t(partner.name)} loading="lazy" decoding="async"
+            onLoad={(e) => measure(e.currentTarget)}
+            style={dim ?? { maxHeight: LOGO_BOX[size].base }}
+            className={cn("max-h-full max-w-full object-contain transition-opacity duration-300", dim ? "opacity-100" : "opacity-0")} />}
     </div>
   );
 }
