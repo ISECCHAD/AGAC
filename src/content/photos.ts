@@ -106,8 +106,8 @@ export const AGAC_2025_PHOTOS = {
       en: "Five AGAC team members in AGAC t-shirts and caps hold a “J'y étais” (I was there) frame from the YouthConnekt Sahel 2025 forum, in front of cubes in the colours of the Sustainable Development Goals.",
     },
     caption: { fr: "L'équipe AGAC au forum YouthConnekt Sahel 2025.", en: "The AGAC team at the YouthConnekt Sahel 2025 forum." },
-    place: FORUM, date: "2025-10", credit: "ISEC CHAD",
-    licence: { fr: "© ISEC CHAD — tous droits réservés.", en: "© ISEC CHAD — all rights reserved." },
+    place: FORUM, date: "2025-10", credit: "Mahamat Araiya",
+    licence: { fr: "© Mahamat Araiya pour ISEC CHAD — tous droits réservés, reproduit avec autorisation.", en: "© Mahamat Araiya for ISEC CHAD — all rights reserved, reproduced with permission." },
     licenceCheckedOn: "2026-12-13",
   },
   forumEquipe: {
