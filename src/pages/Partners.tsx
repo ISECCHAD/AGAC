@@ -5,6 +5,7 @@ import { fmtNumber } from "@/i18n/locale";
 import { CATEGORY_LABEL, type EditionId, type PartnerCategory } from "@/content/partners.seed";
 import { EmptyState, Notice, PageHeader, Section } from "@/components/ui";
 import { PartnerCard, PartnerListState } from "@/components/partners";
+import { Stagger } from "@/components/motion";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
@@ -47,8 +48,8 @@ export default function Partners() {
         <blockquote className="max-w-measure border-l-2 border-leaf pl-5 text-body-lg text-ink-secondary">{t(PARTNERS_INTRO)}</blockquote>
       </PageHeader>
 
-      <Section className="!pt-10">
-        <div className="mb-8 flex flex-col gap-5">
+      <Section tone="white" className="!pt-10">
+        <div className="mb-12 flex flex-col gap-5">
           <div role="tablist" aria-label={lang === "fr" ? "Édition" : "Edition"} className="flex gap-1 self-start rounded-md border hairline bg-surface-elevated p-1">
             {EDITIONS.map((e) => (
               <button key={e.id} role="tab" type="button" aria-selected={edition === e.id} disabled={!e.available}
@@ -78,15 +79,18 @@ export default function Partners() {
         {store.status !== "ready" ? (
           <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
         ) : list.length ? (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">{list.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}</ul>
+          <>
+            <Stagger as="ul" step={45} key={edition + cat + q} className="grid grid-cols-2 gap-x-8 gap-y-16 sm:grid-cols-3 lg:grid-cols-5">{list.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}</Stagger>
+            <p className="mt-14 text-center text-caption text-ink-secondary">{lang === "fr" ? "La nature de chaque collaboration est en cours de documentation." : "The nature of each collaboration is being documented."}</p>
+          </>
         ) : (
           <EmptyState title={lang === "fr" ? "Aucun partenaire ne correspond" : "No partner matches"}>{lang === "fr" ? "Modifiez la recherche ou le filtre." : "Adjust the search or filter."}</EmptyState>
         )}
 
         <Notice tone="integrity" className="mt-12" title={lang === "fr" ? "Note de transparence" : "Transparency note"}>
           {lang === "fr"
-            ? "Seules les fiches validées sont publiées. La catégorie et la contribution de chaque organisation ne sont affichées qu'une fois documentées ; la participation, l'intervention d'experts, l'appui institutionnel, l'assistance technique et le soutien financier ne sont pas considérés comme équivalents. La participation de représentants ministériels ne vaut pas partenariat. Les logos sont reproduits sans modification et restent la propriété de leurs détenteurs."
-            : "Only validated records are published. Each organisation's category and contribution are shown only once documented; participation, expert speaking, institutional support, technical assistance and financial support are not treated as equivalent. Participation by ministry representatives does not constitute a partnership. Logos are reproduced unaltered and remain the property of their owners."}
+            ? "Seules les fiches validées sont publiées. La catégorie et la contribution de chaque organisation ne sont affichées qu'une fois documentées. La participation, l'intervention d'experts, l'appui institutionnel, l'assistance technique et le soutien financier ne sont pas considérés comme équivalents. La participation de représentants ministériels ne vaut pas partenariat. Les logos sont reproduits sans modification et restent la propriété de leurs détenteurs."
+            : "Only validated records are published. Each organisation's category and contribution are shown only once documented. Participation, expert speaking, institutional support, technical assistance and financial support are not treated as equivalent. Participation by ministry representatives does not constitute a partnership. Logos are reproduced unaltered and remain the property of their owners."}
         </Notice>
       </Section>
     </>

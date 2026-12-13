@@ -9,7 +9,7 @@ import { ARCHIVE_FIGURES, ARCHIVE_OUTPUTS } from "@/content/archive2025";
 import { ButtonLink, EmptyState, Section, SectionHeader, StatusPill, Tag, btn } from "@/components/ui";
 import { AfricaMap } from "@/components/viz/AfricaMap";
 import { PillarGlyph, TopoField } from "@/components/viz/Topo";
-import { PartnerListState, PartnerLogo } from "@/components/partners";
+import { PartnerListState, PartnerMarquee } from "@/components/partners";
 import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
@@ -85,7 +85,6 @@ export default function Home() {
   const { t, to, lang } = useLocale();
   const store = usePartners();
   const partners = partnerStore.publishedFor("2025");
-  const curated = partners.slice(0, 8);
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
   const topoRef = useParallax<HTMLDivElement>(0.12);
   const mapRef = useParallax<HTMLDivElement>(-0.05);
@@ -217,22 +216,14 @@ export default function Home() {
         <div className="mt-8"><ValidationBadge v="declared" dark /></div>
       </Section>
 
-      {/* 9 — PARTNERS 2025 */}
-      <Section labelledBy="partners-title">
+      {/* 9 — PARTNERS 2025: continuous logo band on white */}
+      <Section labelledBy="partners-title" tone="white" className="border-y hairline">
         <SectionHeader id="partners-title" eyebrow={t(H.partnersEyebrow)} title={t(H.partnersTitle)}
           action={<ButtonLink to={to("partners")} variant="secondary">{t(H.partnersCta)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>} />
         {store.status !== "ready" ? (
           <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
-        ) : curated.length ? (
-          <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" step={50}>
-            {curated.map((p) => (
-              <li key={p.id}>
-                <Link to={to("partners", p.slug)} className="lift block rounded-md border hairline">
-                  <PartnerLogo partner={p} size="md" />
-                </Link>
-              </li>
-            ))}
-          </Stagger>
+        ) : partners.length ? (
+          <Reveal variant="fade"><PartnerMarquee partners={partners} /></Reveal>
         ) : (
           <EmptyState title={lang === "fr" ? "Aucun partenaire publié" : "No published partners"} />
         )}

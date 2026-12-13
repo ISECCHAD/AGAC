@@ -78,3 +78,11 @@
 @media print {
   .reveal, .word, .fade-in { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+
+/* Partner logo band: continuous scroll, paused on hover, focus or by the pause button. */
+.marquee-mask { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee var(--marquee-duration, 48s) linear infinite; }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+}

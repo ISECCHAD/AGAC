@@ -93,7 +93,7 @@ export default function Archive() {
           <ButtonLink to={to("partners")} variant="secondary">{lang === "fr" ? "Découvrir tous les partenaires AGAC 2025" : "Discover all AGAC 2025 partners"}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
         </div>
         {store.status !== "ready" ? <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} tiles={6} /> :
-        <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">{partners.map((p) => <li key={p.id}><PartnerLogo partner={p} size="sm" className="border hairline" /></li>)}</ul>}
+        <ul className="grid grid-cols-3 items-center gap-x-8 gap-y-10 md:grid-cols-5 lg:grid-cols-8">{partners.map((p) => <li key={p.id}><PartnerLogo partner={p} size="sm" /></li>)}</ul>}
       </Section>
     </>
   );

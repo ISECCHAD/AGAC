@@ -47,8 +47,12 @@ const OTHER = await mk("other@example.org");
 await db.query(`insert into public.user_roles (user_id, role) values ($1, 'admin'), ($2, 'editor')`, [ADMIN, EDITOR]);
 
 // ---- seed -------------------------------------------------------------------------
-ok((await one(`select count(*)::int n from partners where status = 'published'`)).n === 12, "seed: 12 published partners");
-ok((await one(`select count(*)::int n from partners where status = 'pending_validation'`)).n === 3, "seed: 3 held in pending_validation");
+ok((await one(`select count(*)::int n from partners where status = 'published'`)).n === 15, "seed + 0008: 15 published partners");
+ok((await one(`select count(*)::int n from partners where status = 'pending_validation'`)).n === 0, "seed + 0008: none left pending");
+ok((await one(`select p.slug, m.storage_path from partners p join partner_editions e on e.partner_id = p.id join media_assets m on m.id = p.logo_id where e.edition_id = '2025' order by e.display_order limit 1`)).storage_path === "/partners/drapeau-tchad.png", "0008: République du Tchad first, with the flag");
+ok((await one(`select count(*)::int n from partners where slug in ('yali-chad', 'climate-cardinals') and status = 'published'`)).n === 2, "0008: YALI Chad and Climate Cardinals identified and published");
+// A partner held for validation must stay invisible to visitors.
+await db.query(`insert into public.partners (slug, name_fr, name_en, status) values ('test-pending', 'En attente', 'Pending', 'pending_validation')`);
 ok((await one(`select count(*)::int n from partner_editions where cardinality(categories) > 0`)).n === 0, "seed: no categories claimed");
 
 // ---- sign-up trigger --------------------------------------------------------------
@@ -57,13 +61,13 @@ ok(prof?.display_name === "editor" && prof.preferred_locale === "en", "sign-up c
 ok((await one(`select count(*)::int n from user_roles where user_id = '${LEARNER}' and role = 'learner'`)).n === 1, "sign-up grants 'learner' role");
 
 // ---- anonymous visitor --------------------------------------------------------------
-ok((await anon(`select id from partners`)).rows?.length === 12, "anon sees only the 12 published partners");
-ok((await anon(`select * from public_partners where edition_id = '2025'`)).rows?.length === 12, "anon reads public_partners view");
+ok((await anon(`select id from partners`)).rows?.length === 15, "anon sees only the 15 published partners");
+ok((await anon(`select * from public_partners where edition_id = '2025'`)).rows?.length === 15, "anon reads public_partners view");
 ok((await anon(`select * from partner_internal`)).rows?.length === 0, "anon cannot read internal admin notes");
 ok((await anon(`select * from partner_evidence`)).rows?.length === 0, "anon cannot read evidence references");
 ok((await anon(`select * from audit_logs`)).rows?.length === 0, "anon cannot read audit log");
 ok((await anon(`select * from profiles`)).rows?.length === 0, "anon cannot read profiles");
-ok((await anon(`select * from partners where slug = 'republique-du-tchad'`)).rows?.length === 0, "anon cannot see pending 'République du Tchad'");
+ok((await anon(`select * from partners where slug = 'test-pending'`)).rows?.length === 0, "anon cannot see a partner pending validation");
 ok(!!(await anon(`insert into partners (slug, name_fr, name_en) values ('x', 'x', 'x')`)).error, "anon cannot insert partners");
 ok((await anon(`update partners set name_fr = 'hacked'`)).rows !== undefined && (await one(`select count(*)::int n from partners where name_fr = 'hacked'`)).n === 0, "anon update affects 0 rows");
 ok((await anon(`select * from editions`)).rows?.length === 1, "anon sees only public edition (2025)");

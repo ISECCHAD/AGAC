@@ -10,14 +10,20 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok((await p.$$eval('link[hreflang]', l => l.map(x => x.hreflang))).join() === 'fr,en,x-default', 'hreflang alternates');
   await p.goto(U + '/fr/partenaires/pnud'); ok(await p.locator('h1').innerText() === 'Programme des Nations Unies pour le développement (PNUD)', 'partner profile');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/partners/pnud'); ok(true, 'profile lang switch → /en/partners/pnud');
-  await p.goto(U + '/fr/partenaires/republique-du-tchad'); ok(await p.getByText('Fiche partenaire introuvable').waitFor({timeout:5000}).then(()=>true,()=>false), 'pending record NOT publicly visible');
-  await p.goto(U + '/fr'); await p.waitForTimeout(300); await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.waitForTimeout(100); await p.keyboard.type('tchad'); await p.waitForTimeout(200);
+  await p.goto(U + '/fr/partenaires'); await p.waitForTimeout(300);
+  ok((await p.locator('main ul li h3').first().innerText()).trim() === 'République du Tchad', 'flag of Chad listed first among partners');
+  // Unpublish a record as an admin, then check it disappears from every public surface.
+  await p.goto(U + '/fr/admin/partenaires');
+  const row = p.locator('tr', { hasText: 'Climate Cardinals' });
+  await row.getByRole('button', { name: 'Dépublier' }).click();
+  ok(await row.getByRole('button', { name: /Valider & publier/ }).isEnabled(), 'pending (no category) record is publishable by an admin');
+  await p.goto(U + '/fr/partenaires/climate-cardinals'); ok(await p.getByText('Fiche partenaire introuvable').waitFor({timeout:5000}).then(()=>true,()=>false), 'pending record NOT publicly visible');
+  await p.goto(U + '/fr/partenaires'); await p.waitForTimeout(300); ok(!(await p.getByText('Climate Cardinals').count()), 'pending record absent from the public list');
+  await p.goto(U + '/fr'); await p.waitForTimeout(300); await p.keyboard.press('Control+k'); await p.waitForTimeout(300); await p.keyboard.type('cardinals'); await p.waitForTimeout(300);
   const hits = await p.$$eval('#search-results [role=option]', o => o.map(x => x.innerText.split('\n')[0]));
-  ok(!hits.some(h => /République du Tchad/.test(h)), 'search excludes unpublished partner; hits: ' + hits.join(' | '));
+  ok(!hits.some(h => /Climate Cardinals/.test(h)), 'search excludes unpublished partner; hits: ' + hits.join(' | '));
   await p.keyboard.type('xxxx'); await p.waitForTimeout(200); ok(await p.getByText('Aucun résultat publié').waitFor({timeout:5000}).then(()=>true,()=>false), 'search empty state'); await p.keyboard.press('Escape');
   await p.goto(U + '/fr/admin/partenaires');
-  const row = p.locator('tr', { hasText: 'République du Tchad' });
-  ok(await row.getByRole('button', { name: /Valider & publier/ }).isEnabled(), 'pending (no category) record is publishable by an admin');
   // add undocumented category → must block
   await row.getByRole('button', { name: 'Modifier' }).click();
   await p.getByLabel('Partenaires institutionnels').check(); await p.getByRole('button', { name: 'Enregistrer' }).click();
