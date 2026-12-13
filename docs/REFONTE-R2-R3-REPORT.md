@@ -32,7 +32,7 @@ Règles appliquées :
 ## R3 — Transformation visuelle
 
 ### Accueil
-- **Hero monumental** : titre en trois phrases révélé mot à mot (« Relier les esprits africains. Faire progresser l'intelligence climatique. Transformer les avenirs. »), machine à écrire alternant les quatre messages de la directive (traductions FR proposées, à valider), chapô éditorial, deux appels à l'action (plateforme, programmes), indicateur de défilement.
+- **Hero monumental** : titre en trois phrases révélé mot à mot (« Relier les esprits africains. Faire progresser l'intelligence climatique. Transformer les avenirs. »), machine à écrire alternant les quatre messages de la directive (traductions FR validées par ISEC CHAD le 13 décembre 2026), chapô éditorial, deux appels à l'action (plateforme, programmes), indicateur de défilement.
 - **En-tête adaptatif** : transparent au-dessus du hero, solide avec flou et ombre dès le défilement.
 - Carte de l'Afrique révélée par masque, motif topographique en parallaxe légère.
 - **Récit défilant « Cinq espaces, une plateforme »** : colonne gauche collante avec navigation qui suit l'espace actif ; colonne droite avec chaque espace, toutes ses capacités et leur statut honnête (Opérationnel / Prévu…). Remplace les anciennes sections « piliers » et « parcours ».
@@ -69,6 +69,6 @@ Correctifs trouvés pendant la vérification :
 - Le bouton pause garde un nom fixe ; seul `aria-pressed` indique l'état (évite « Reprendre…, enfoncé »).
 
 ## Décisions toujours attendues
-1. Validation des traductions FR du hero et des phrases de la machine à écrire.
-2. Photographies (droits, consentement, crédits).
+1. ~~Validation des traductions FR du hero et de la machine à écrire~~ — validées le 13 décembre 2026.
+2. Photographies (droits, consentement, crédits) — voir `docs/PHOTOS-PROPOSITION.md`.
 3. Ordre de priorité des modules R5 (quiz et certificats, solutions, mentorat, notifications).
