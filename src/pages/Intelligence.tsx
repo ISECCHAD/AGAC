@@ -3,6 +3,8 @@ import { ExternalLink, PlugZap } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { CLASS_LABEL, COVERAGE_STAGES, INDICATORS, THEME_LABEL, type IndicatorClass, type Theme } from "@/content/indicators";
 import { PILLARS } from "@/content/pillars";
+import { Photo } from "@/components/Photo";
+import { PHOTOS } from "@/content/photos";
 import { DefinitionRow, EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
 import { AfricaMap } from "@/components/viz/AfricaMap";
 import { EmissionsDashboard } from "@/components/viz/EmissionsDashboard";
@@ -76,6 +78,19 @@ export default function Intelligence() {
           <p className="text-ink-secondary">{t(C.dashLead)}</p>
         </div>
         <EmissionsDashboard />
+      </Section>
+
+      <Section className="border-t hairline" labelledBy="space-title">
+        <div className="mb-8 max-w-3xl space-y-2">
+          <h2 id="space-title" className="text-h2">{lang === "fr" ? "Le territoire vu depuis l'espace" : "The territory seen from space"}</h2>
+          <p className="text-ink-secondary">{lang === "fr"
+            ? "Images de la NASA, publiées avec leur source. Elles illustrent ce que l'observation de la Terre permet de lire au Tchad ; les indicateurs territoriaux propres à AGAC Intelligence sont encore prévus."
+            : "NASA images, published with their source. They show what Earth observation can reveal in Chad; AGAC Intelligence's own territorial indicators are still planned."}</p>
+        </div>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <Photo photo={PHOTOS.lakeChadLandsat2017} sizes="(min-width: 1024px) 600px, 100vw" />
+          <Photo photo={PHOTOS.lakeIroIss2024} sizes="(min-width: 1024px) 600px, 100vw" />
+        </div>
       </Section>
 
       <Section className="border-t hairline">
