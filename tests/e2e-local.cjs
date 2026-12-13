@@ -36,7 +36,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(await dash(p.getByText(/Global Carbon Budget/).first()), 'indicator source named (Global Carbon Budget)');
   ok(await dash(p.getByText(/22d9a01|[0-9a-f]{7}/).first()), 'pinned dataset version shown');
   await p.getByRole('combobox', { name: /^Indicateur/ }).selectOption('share_of_temperature_change_from_ghg');
-  ok(await dash(p.getByText('Part de la contribution au réchauffement mondial — Tchad', { exact: false }).first()), 'indicator switch re-scopes chart');
+  ok(await dash(p.getByText('Part de la contribution au réchauffement mondial, Tchad', { exact: false }).first()), 'indicator switch re-scopes chart');
   ok(!(await p.locator('li', { hasText: 'Moyenne mondiale' }).count()), 'world comparison hidden for share-of-warming (world = 100 %)');
   await p.getByRole('combobox', { name: /^Indicateur/ }).selectOption('co2_per_capita');
   await p.getByRole('combobox', { name: /^Pays/ }).selectOption('NER');
@@ -55,7 +55,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   // Phase 7: static heads for crawlers and link previews (no JavaScript needed).
   {
     const raw = await (await p.request.get(U + '/en/about')).text();
-    ok(/<html lang="en">/.test(raw) && /<title>About AGAC — AGAC Intelligence<\/title>/.test(raw) && /property="og:title"/.test(raw), 'prerendered /en/about has its own lang, title and Open Graph tags');
+    ok(/<html lang="en">/.test(raw) && /<title>About AGAC · AGAC Intelligence<\/title>/.test(raw) && /property="og:title"/.test(raw), 'prerendered /en/about has its own lang, title and Open Graph tags');
     const priv = await (await p.request.get(U + '/fr/espace')).text();
     ok(!/data-seo/.test(priv), 'private pages are not prerendered');
     const robots = await (await p.request.get(U + '/robots.txt')).text();

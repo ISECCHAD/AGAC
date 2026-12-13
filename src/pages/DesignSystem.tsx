@@ -11,11 +11,11 @@ const SWATCHES: { group: string; items: { name: string; hex: string; token: stri
   { group: "Primary", items: [
     { name: "Canopy Green", hex: "#123B2A", token: "brand-primary", dark: true, use: "Identity, hero, primary actions", cr: "11.7:1 on Ivory" },
     { name: "Forest Green", hex: "#1E5631", token: "brand-secondary", dark: true, use: "Hover, success, links", cr: "8.1:1" },
-    { name: "Moss Green", hex: "#5F7D4E", token: "data-vegetation", dark: true, use: "Vegetation data, large text only", cr: "4.3:1 — large text" },
+    { name: "Moss Green", hex: "#5F7D4E", token: "data-vegetation", dark: true, use: "Vegetation data, large text only", cr: "4.3:1, large text" },
   ] },
   { group: "Secondary", items: [
-    { name: "Leaf Green", hex: "#A8C686", token: "—", use: "Accents on Canopy only", cr: "6.6:1 on Canopy" },
-    { name: "Water Teal", hex: "#2F7F78", token: "data-water", dark: true, use: "Water data, large text only", cr: "4.4:1 — large text" },
+    { name: "Leaf Green", hex: "#A8C686", token: "none", use: "Accents on Canopy only", cr: "6.6:1 on Canopy" },
+    { name: "Water Teal", hex: "#2F7F78", token: "data-water", dark: true, use: "Water data, large text only", cr: "4.4:1, large text" },
     { name: "Soft Lime", hex: "#D7E8A4", token: "brand-accent", use: "Highlights on Canopy, never text on light", cr: "9.5:1 on Canopy" },
   ] },
   { group: "Neutral", items: [
@@ -33,17 +33,17 @@ const SWATCHES: { group: string; items: { name: string; hex: string; token: stri
 ];
 
 const TYPE = [
-  ["hero", "text-hero", "Hero — Manrope, clamp 36→68"],
-  ["display", "text-display", "Display — Manrope 650"],
+  ["hero", "text-hero", "Hero, Manrope, clamp 36→68"],
+  ["display", "text-display", "Display, Manrope 650"],
   ["h1", "text-h1", "Page heading"],
   ["h2", "text-h2", "Section heading"],
   ["h3", "text-h3", "Card / sub-section heading"],
   ["body-lg", "text-body-lg", "Lead paragraph, 18/1.65"],
-  ["body", "text-body", "Body text — Inter, 16/1.65"],
+  ["body", "text-body", "Body text, Inter, 16/1.65"],
   ["small", "text-small", "Secondary text, 14/1.55"],
   ["caption", "text-caption", "Captions and metadata, 13"],
   ["meta", "text-meta uppercase font-semibold", "EYEBROW / META LABEL, 12"],
-  ["editorial", "font-editorial text-body-lg", "Editorial — Source Serif 4, leads and quotes"],
+  ["editorial", "font-editorial text-body-lg", "Editorial, Source Serif 4, leads and quotes"],
 ] as const;
 
 const MOTION_TOKENS = [
@@ -139,7 +139,7 @@ export default function DesignSystem() {
           <div className="space-y-3">
             <h3 className="text-h3">{fr ? "Glyphes de piliers" : "Pillar glyphs"}</h3>
             <div className="flex gap-4">{(["water", "vegetation", "canopy", "forest", "climate"] as const).map((tone, i) => <PillarGlyph key={tone} tone={tone} index={i + 1} />)}</div>
-            <p className="text-caption text-ink-secondary">{fr ? "Contours topographiques générés — motif décoratif, masqué aux lecteurs d'écran." : "Generated topographic contours — decorative, hidden from screen readers."}</p>
+            <p className="text-caption text-ink-secondary">{fr ? "Contours topographiques générés. Motif décoratif, masqué aux lecteurs d'écran." : "Generated topographic contours. Decorative, hidden from screen readers."}</p>
           </div>
         </div>
       </Section>

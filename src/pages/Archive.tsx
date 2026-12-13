@@ -27,7 +27,7 @@ export default function Archive() {
     <>
       <Seo title={title} />
       <PageHeader eyebrow={lang === "fr" ? "Patrimoine institutionnel" : "Institutional heritage"} title={title}
-        lead={lang === "fr" ? "Le registre de la première édition de l'Académie : ce qui a été organisé, qui y a participé, ce qui a été produit — et ce qui reste à mesurer." : "The record of the Academy's first edition: what was organised, who took part, what was produced — and what remains to be measured."} />
+        lead={lang === "fr" ? "Le registre de la première édition de l'Académie : ce qui a été organisé, qui y a participé, ce qui a été produit et ce qui reste à mesurer." : "The record of the Academy's first edition: what was organised, who took part, what was produced and what remains to be measured."} />
       <Section className="!pt-10">
         <Notice tone="warning" title={lang === "fr" ? "Validation documentaire en cours" : "Documentary validation in progress"} className="mb-14">
           {lang === "fr"
@@ -42,7 +42,7 @@ export default function Archive() {
               {ARCHIVE_TIMELINE.map((e, i) => (
                 <li key={i} className="relative">
                   <span aria-hidden className="absolute -left-[31px] top-1.5 size-3 rounded-full border-2 border-surface bg-leaf" />
-                  <p className="font-mono text-caption text-ink-secondary"><time dateTime={e.start}>{fmtDate(e.start)}</time>{e.end && <> – <time dateTime={e.end}>{fmtDate(e.end)}</time></>}</p>
+                  <p className="font-mono text-caption text-ink-secondary">{e.end && (lang === "fr" ? "Du " : "From ")}<time dateTime={e.start}>{fmtDate(e.start)}</time>{e.end && <>{lang === "fr" ? " au " : " to "}<time dateTime={e.end}>{fmtDate(e.end)}</time></>}</p>
                   <p className="font-display text-body-lg font-semibold">{t(e.title)}</p>
                   <p className="text-small text-ink-secondary">{t(e.detail)}</p>
                 </li>
@@ -52,7 +52,7 @@ export default function Archive() {
           </div>
           <div>
             <h2 className="mb-2 text-h2">{lang === "fr" ? "En images : le forum YouthConnekt Sahel 2025" : "In pictures: the YouthConnekt Sahel 2025 forum"}</h2>
-            <p className="mb-8 max-w-prose text-small text-ink-secondary">{lang === "fr" ? "Photographies d'ISEC CHAD au stand AGAC, N'Djamena, 13–15 octobre 2025." : "ISEC CHAD photographs at the AGAC stand, N'Djamena, 13–15 October 2025."}</p>
+            <p className="mb-8 max-w-prose text-small text-ink-secondary">{lang === "fr" ? "Photographies d'ISEC CHAD au stand AGAC, à N'Djamena, du 13 au 15 octobre 2025." : "ISEC CHAD photographs at the AGAC stand in N'Djamena, 13 to 15 October 2025."}</p>
             <div className="grid gap-10 md:grid-cols-2">
               <Photo photo={AGAC_2025_PHOTOS.forumJyEtais} className="md:col-span-2" sizes="(min-width: 1280px) 1200px, 100vw" />
               <Photo photo={AGAC_2025_PHOTOS.forumEquipe} sizes="(min-width: 768px) 600px, 100vw" />

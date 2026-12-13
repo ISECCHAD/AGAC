@@ -41,7 +41,7 @@ export const THEME_LABEL: Record<Theme, L> = {
   vegetation: { fr: "Végétation", en: "Vegetation" },
 };
 
-const chad: L = { fr: "Tchad — national et 23 provinces (prévu)", en: "Chad — national and 23 provinces (planned)" };
+const chad: L = { fr: "Tchad, niveau national et 23 provinces (prévu)", en: "Chad, national level and 23 provinces (planned)" };
 
 export const INDICATORS: Indicator[] = [
   {
@@ -62,7 +62,7 @@ export const INDICATORS: Indicator[] = [
     unit: "°C", classification: "reanalysis", coverage: chad,
     period: { fr: "Depuis 1940", en: "From 1940" }, resolution: { fr: "Grille ~31 km", en: "~31 km grid" },
     source: { name: "ERA5", publisher: "Copernicus Climate Change Service (C3S) / ECMWF", url: "https://cds.climate.copernicus.eu" },
-    methodology: { fr: "Réanalyse : assimilation d'observations dans un modèle météorologique. Anomalies calculées par rapport à 1991–2020.", en: "Reanalysis: observations assimilated into a weather model. Anomalies computed against 1991–2020." },
+    methodology: { fr: "Réanalyse : assimilation d'observations dans un modèle météorologique. Anomalies calculées par rapport à la moyenne de 1991 à 2020.", en: "Reanalysis: observations assimilated into a weather model. Anomalies computed against the 1991 to 2020 average." },
     limitations: { fr: "Valeur modélisée, pas une mesure directe ; résolution grossière pour l'analyse locale.", en: "A modelled value, not a direct measurement; coarse for local analysis." },
     connection: "not_connected", lastUpdate: null,
   },
@@ -79,7 +79,7 @@ export const INDICATORS: Indicator[] = [
   },
   {
     id: "surface-water-lake-chad", theme: "water",
-    name: { fr: "Surface d'eau libre — bassin du lac Tchad", en: "Open surface water — Lake Chad basin" },
+    name: { fr: "Surface d'eau libre du bassin du lac Tchad", en: "Open surface water in the Lake Chad basin" },
     definition: { fr: "Superficie occupée par l'eau libre, détectée par satellite.", en: "Area covered by open water, detected by satellite." },
     unit: "km²", classification: "observation",
     coverage: { fr: "Bassin du lac Tchad (partie tchadienne en priorité)", en: "Lake Chad basin (Chadian part first)" },
@@ -93,8 +93,8 @@ export const INDICATORS: Indicator[] = [
     id: "t2m-proj", theme: "climate",
     name: { fr: "Projection de température (CMIP6)", en: "Temperature projection (CMIP6)" },
     definition: { fr: "Évolution projetée de la température moyenne selon des scénarios d'émissions (SSP).", en: "Projected change in mean temperature under emission scenarios (SSPs)." },
-    unit: "°C (Δ vs 1995–2014)", classification: "projection", coverage: chad,
-    period: { fr: "2021–2100", en: "2021–2100" }, resolution: { fr: "Grille ~25 km (réduction d'échelle)", en: "~25 km grid (downscaled)" },
+    unit: "°C, écart à la moyenne 1995 à 2014 · °C, change from the 1995 to 2014 mean", classification: "projection", coverage: chad,
+    period: { fr: "2021 à 2100", en: "2021 to 2100" }, resolution: { fr: "Grille ~25 km (réduction d'échelle)", en: "~25 km grid (downscaled)" },
     source: { name: "NEX-GDDP-CMIP6", publisher: "NASA", url: "https://www.nccs.nasa.gov/services/data-collections/land-based-products/nex-gddp-cmip6" },
     methodology: { fr: "Ensemble multi-modèles réduit en échelle ; médiane et intervalle inter-modèles présentés.", en: "Downscaled multi-model ensemble; median and inter-model range shown." },
     limitations: { fr: "Une projection n'est pas une prévision : elle dépend du scénario. L'incertitude inter-modèles doit toujours être affichée.", en: "A projection is not a forecast: it is scenario-dependent. Inter-model spread must always be shown." },

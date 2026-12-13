@@ -40,11 +40,11 @@ export const PHOTOS = {
     },
     caption: {
       fr: "Le lac Tchad, ses eaux, ses zones humides et ses dunes, vus depuis la Station spatiale internationale.",
-      en: "Lake Chad — its water, wetlands and dunes — seen from the International Space Station.",
+      en: "Lake Chad, with its water, wetlands and dunes, seen from the International Space Station.",
     },
     place: { fr: "Bassin du lac Tchad", en: "Lake Chad Basin" },
     date: "2025-01-24",
-    credit: "NASA Earth Observatory — astronaut photograph ISS072-E-571857, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
+    credit: "NASA Earth Observatory, astronaut photograph ISS072-E-571857, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
     licence: NASA_PD,
     source: "https://science.nasa.gov/earth/earth-observatory/lake-chads-water-wetlands-and-dunes-154407/",
     licenceCheckedOn: "2026-12-13",
@@ -82,7 +82,7 @@ export const PHOTOS = {
     },
     place: { fr: "Lac Iro, Tchad", en: "Lake Iro, Chad" },
     date: "2024-12-21",
-    credit: "NASA Earth Observatory — astronaut photograph ISS072-E-400084, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
+    credit: "NASA Earth Observatory, astronaut photograph ISS072-E-400084, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
     licence: NASA_PD,
     source: "https://science.nasa.gov/earth/earth-observatory/gleaming-waters-in-the-sahel-154134/",
     licenceCheckedOn: "2026-12-13",
@@ -93,8 +93,8 @@ export const PHOTOS = {
    of the people shown and the photographer's permission. Re-encoded without metadata.
    The photographer's watermark is kept as it is. */
 const ARAIYAT: Localized = {
-  fr: "© Araiyat Views pour ISEC CHAD — tous droits réservés, reproduit avec autorisation.",
-  en: "© Araiyat Views for ISEC CHAD — all rights reserved, reproduced with permission.",
+  fr: "© Araiyat Views pour ISEC CHAD. Tous droits réservés, reproduit avec autorisation.",
+  en: "© Araiyat Views for ISEC CHAD. All rights reserved, reproduced with permission.",
 };
 const FORUM: Localized = { fr: "Forum YouthConnekt Sahel, N'Djamena", en: "YouthConnekt Sahel Forum, N'Djamena" };
 
@@ -107,7 +107,7 @@ export const AGAC_2025_PHOTOS = {
     },
     caption: { fr: "L'équipe AGAC au forum YouthConnekt Sahel 2025.", en: "The AGAC team at the YouthConnekt Sahel 2025 forum." },
     place: FORUM, date: "2025-10", credit: "Mahamat Araiya",
-    licence: { fr: "© Mahamat Araiya pour ISEC CHAD — tous droits réservés, reproduit avec autorisation.", en: "© Mahamat Araiya for ISEC CHAD — all rights reserved, reproduced with permission." },
+    licence: { fr: "© Mahamat Araiya pour ISEC CHAD. Tous droits réservés, reproduit avec autorisation.", en: "© Mahamat Araiya for ISEC CHAD. All rights reserved, reproduced with permission." },
     licenceCheckedOn: "2026-12-13",
   },
   forumEquipe: {
@@ -127,7 +127,7 @@ export const AGAC_2025_PHOTOS = {
     },
     caption: { fr: "Échange au stand, devant l'affiche des participantes et participants de l'édition 2025.", en: "A conversation at the stand, in front of the poster of the 2025 participants." },
     place: FORUM, date: "2025-10", credit: "ISEC CHAD",
-    licence: { fr: "© ISEC CHAD — tous droits réservés.", en: "© ISEC CHAD — all rights reserved." },
+    licence: { fr: "© ISEC CHAD. Tous droits réservés.", en: "© ISEC CHAD. All rights reserved." },
     licenceCheckedOn: "2026-12-13",
   },
   forumStand: {

@@ -421,10 +421,10 @@ async function mock(page, log) {
   await page.getByLabel('Niveau').selectOption('');
   await page.getByRole('link', { name: 'Gouvernance climatique' }).click();
   ok(await wait(page.getByRole('heading', { level: 1, name: 'Gouvernance climatique' })), 'course page renders');
-  ok(await wait(page.getByText('Module 2 — Les acteurs')), 'syllabus lists modules in order');
+  ok(await wait(page.getByText('Module 2. Les acteurs')), 'syllabus lists modules in order');
   ok(await wait(page.getByRole('link', { name: 'Se connecter' }).last()), 'signed-out visitor invited to sign in to enrol');
   ok(await wait(page.getByText('ne vaut pas certificat', { exact: false })), 'progress is not presented as a certificate');
-  await page.getByText('Module 1 — Introduction').click();
+  await page.getByText('Module 1. Introduction').click();
   ok(await wait(page.getByText('Contenu du module.').first()), 'module content opens');
   await axeOk('course page');
   await page.goto(U + '/en/learning/gouvernance-climatique');
@@ -544,7 +544,7 @@ async function mock(page, log) {
   ok(await wait(page.getByText('Inscription confirmée.')), 'learner enrols');
   ok(log.some((l) => l === 'ENROL learner@agac.test c1'), 'enrolment written for the signed-in learner');
   ok((await page.getByRole('progressbar').getAttribute('aria-valuenow')) === '0', 'progress starts at 0%');
-  await page.getByText('Module 1 — Introduction').click();
+  await page.getByText('Module 1. Introduction').click();
   await page.getByLabel('Marquer ce module comme terminé').first().click();
   ok(await wait(page.getByText('Module marqué comme terminé.')), 'module marked done');
   await page.waitForFunction(() => document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') === '50', null, { timeout: 6000 }).catch(() => {});
@@ -641,7 +641,7 @@ async function mock(page, log) {
   await lp.getByRole('button', { name: 'Masquer' }).click();
   await page.getByLabel('Motif du masquage (visible par l\'auteur·e)').fill('Doublon');
   await page.getByRole('button', { name: 'Masquer le message' }).click();
-  ok(await wait(page.getByText('Masqué par la modération — Doublon')), 'moderator hides a post with a reason');
+  ok(await wait(page.getByText('Masqué par la modération, Doublon')), 'moderator hides a post with a reason');
   ok(await wait(page.getByRole('button', { name: 'Rétablir' })), 'hidden post can be restored');
   await axeOk('community page moderator');
   await page.goto(U + '/fr/espace');

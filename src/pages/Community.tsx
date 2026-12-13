@@ -146,7 +146,7 @@ function PostItem({ p, uid, isMember, canModerate, busy, reports, act }: { p: Po
         <p className="text-small font-semibold">{p.author_name ?? (fr ? "Membre" : "Member")}{mine && <span className="font-normal text-ink-secondary"> {fr ? "(vous)" : "(you)"}</span>}</p>
         <p className="text-caption text-ink-secondary">{when}{p.edited_at ? (fr ? " · modifié" : " · edited") : ""}</p>
       </div>
-      {p.hidden && <p className="mt-2 inline-flex items-center gap-1.5 text-caption font-medium text-status-warning"><EyeOff aria-hidden className="size-3.5" />{fr ? "Masqué par la modération" : "Hidden by moderation"}{p.hidden_reason ? ` — ${p.hidden_reason}` : ""}</p>}
+      {p.hidden && <p className="mt-2 inline-flex items-center gap-1.5 text-caption font-medium text-status-warning"><EyeOff aria-hidden className="size-3.5" />{fr ? "Masqué par la modération" : "Hidden by moderation"}{p.hidden_reason ? `, ${p.hidden_reason}` : ""}</p>}
       {mode === "edit" ? (
         <form className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(() => connectApi.editPost(p.id, text.trim()), fr ? "Message modifié." : "Post edited.").then(close); }}>
           <label className="block text-caption font-medium">{fr ? "Modifier le message" : "Edit the post"}<textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} className="mt-1 block w-full rounded-md border border-line-strong px-3 py-2 text-small" /></label>

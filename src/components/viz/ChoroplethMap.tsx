@@ -1,3 +1,4 @@
+import { useLocale } from "@/i18n/LocaleContext";
 import { useRef, useState } from "react";
 import { AFRICA_COUNTRIES, AFRICA_VIEWBOX } from "@/data/geo.generated";
 import { CHART } from "./LineChart";
@@ -72,8 +73,9 @@ export function ChoroplethMap({ values, names, selected, onSelect, format, break
 
 /** Stepped legend: one swatch per class with its range, plus the hatched no-data swatch. */
 export function ChoroplethLegend({ breaks, format, noDataLabel, unit }: { breaks: number[]; format: (v: number) => string; noDataLabel: string; unit: string }) {
+  const { lang } = useLocale();
   const n = breaks.length + 1;
-  const ranges = Array.from({ length: n }, (_, i) => i === 0 ? `< ${format(breaks[0])}` : i === n - 1 ? `≥ ${format(breaks[n - 2])}` : `${format(breaks[i - 1])} – ${format(breaks[i])}`);
+  const ranges = Array.from({ length: n }, (_, i) => i === 0 ? `< ${format(breaks[0])}` : i === n - 1 ? `≥ ${format(breaks[n - 2])}` : `${format(breaks[i - 1])} ${lang === "fr" ? "à" : "to"} ${format(breaks[i])}`);
   return (
     <div className="text-caption text-ink">
       <p className="mb-1.5 text-ink-secondary">{unit}</p>

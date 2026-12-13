@@ -58,8 +58,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     ...(remote.courses ?? []).map((c) => ({ id: "co-" + c.id, group: "course" as const, title: pick(c, lang).text, hint: (lang === "fr" ? c.summary_fr || c.summary_en : c.summary_en || c.summary_fr) ?? "", href: to("formation", c.slug) })),
     ...(remote.opportunities ?? []).map((o) => ({ id: "op-" + o.id, group: "opportunity" as const, title: pick(o, lang).text, hint: o.organiser, href: to("innovation", o.slug) })),
     ...(remote.communities ?? []).map((c) => ({ id: "cm-" + c.id, group: "community" as const, title: lang === "fr" ? c.name_fr : c.name_en, hint: (lang === "fr" ? c.description_fr : c.description_en)?.slice(0, 120) ?? "", href: to("connect", c.slug) })),
-    ...(remote.people ?? []).map((d) => ({ id: "pe-" + d.id, group: "person" as const, title: d.display_name, hint: [d.headline, d.organisation].filter(Boolean).join(" — "), href: `${to("connect")}?q=${encodeURIComponent(d.display_name)}#dir-title` })),
-    ...(remote.publications ?? []).map((p) => ({ id: "pu-" + p.id, group: "publication" as const, title: p.title, hint: [p.authors.join(", "), p.publisher].filter(Boolean).join(" — "), href: to("datalab", p.slug) })),
+    ...(remote.people ?? []).map((d) => ({ id: "pe-" + d.id, group: "person" as const, title: d.display_name, hint: [d.headline, d.organisation].filter(Boolean).join(", "), href: `${to("connect")}?q=${encodeURIComponent(d.display_name)}#dir-title` })),
+    ...(remote.publications ?? []).map((p) => ({ id: "pu-" + p.id, group: "publication" as const, title: p.title, hint: [p.authors.join(", "), p.publisher].filter(Boolean).join(", "), href: to("datalab", p.slug) })),
     ...(remote.articles ?? []).map((a) => ({ id: "ar-" + a.id, group: "article" as const, title: a.title, hint: a.summary ?? "", href: to("news", a.slug) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [lang, store.list, remote]);

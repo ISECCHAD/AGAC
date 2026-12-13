@@ -105,7 +105,7 @@ export function LineChart({ series, format, unit, label, height = 300 }: Props) 
           onPointerMove={(e) => onMove(e.clientX)} onPointerLeave={() => setHoverYear(null)} />
       </svg>
       {/* Keyboard access to the same readout as hover. */}
-      <div tabIndex={0} role="group" aria-label={label + " — ←/→"} className="absolute inset-0 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal pointer-events-none"
+      <div tabIndex={0} role="group" aria-label={label + ". ←/→"} className="absolute inset-0 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal pointer-events-none"
         onFocus={() => setHoverYear((h) => h ?? years[years.length - 1])} onBlur={() => setHoverYear(null)}
         onKeyDown={(e) => {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
@@ -126,7 +126,7 @@ export function LineChart({ series, format, unit, label, height = 300 }: Props) 
               return (
                 <li key={s.id} className="flex items-center gap-2">
                   <span aria-hidden className="inline-block h-0.5 w-3 rounded" style={{ background: s.color }} />
-                  <span className="font-semibold text-ink" style={{ fontVariantNumeric: "tabular-nums" }}>{v == null ? "—" : format(v)}</span>
+                  <span className="font-semibold text-ink" style={{ fontVariantNumeric: "tabular-nums" }}>{v == null ? "n.d." : format(v)}</span>
                   <span className="truncate text-ink-secondary">{s.label}</span>
                 </li>
               );
