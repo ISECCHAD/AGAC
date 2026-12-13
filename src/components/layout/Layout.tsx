@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, isLocale } from "@/i18n/locale";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ScrollProgress } from "@/components/motion";
 
 export function Layout() {
   const { lang } = useParams();
@@ -25,10 +26,11 @@ export function Layout() {
             : "Demonstration preview — the official site is not live yet. Accounts, the assistant and published content are not active."}
         </p>
       )}
+      <ScrollProgress />
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <ErrorBoundary lang={lang} resetKey={pathname}>
-          <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+          <Suspense fallback={<PageLoading />}><div key={pathname} className="page-in"><Outlet /></div></Suspense>
         </ErrorBoundary>
       </main>
       <Footer />

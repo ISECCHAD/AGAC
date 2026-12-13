@@ -1,9 +1,11 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, CircleDashed, Clock3, Eye, Info, Lock, Hammer, Ban } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/i18n/LocaleContext";
 import { STATUS_LABEL, type FeatureStatus } from "@/content/ui";
+import { Reveal, SplitWords } from "@/components/motion";
+import { TopoField } from "@/components/viz/Topo";
 
 /* ---------------------------------- Button --------------------------------- */
 type Variant = "primary" | "secondary" | "ghost" | "inverse" | "inverse-outline";
@@ -106,26 +108,27 @@ export function Section({ id, className, children, tone = "default", labelledBy 
 
 export function SectionHeader({ id, eyebrow, title, lead, action, dark, className }: { id?: string; eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; action?: ReactNode; dark?: boolean; className?: string }) {
   return (
-    <div className={cn("mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
+    <Reveal className={cn("mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="max-w-measure space-y-3">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h2 id={id} className={cn("text-h2", dark && "text-ivory")}>{title}</h2>
         {lead && <p className={cn("text-body-lg", dark ? "text-ink-inverse-muted" : "text-ink-secondary")}>{lead}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
-    </div>
+    </Reveal>
   );
 }
 
 export function PageHeader({ eyebrow, title, lead, children }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
   return (
     <header className="relative overflow-hidden border-b hairline bg-surface">
-      <div className="container py-14 md:py-20">
+      <TopoField tone="light" className="opacity-70 [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
+      <div className="container relative py-14 md:py-20">
         <div className="max-w-3xl space-y-4">
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="text-h1">{title}</h1>
-          {lead && <p className="max-w-measure text-body-lg text-ink-secondary">{lead}</p>}
-          {children}
+          {eyebrow && <p className="eyebrow fade-in">{eyebrow}</p>}
+          <h1 className="text-h1 md:text-[clamp(2.25rem,1.5rem+2.2vw,3.25rem)]">{typeof title === "string" ? <SplitWords text={title} start={80} step={45} /> : title}</h1>
+          {lead && <p className="font-editorial max-w-measure text-body-lg text-ink-secondary fade-in" style={{ "--fade-delay": "350ms" } as CSSProperties}>{lead}</p>}
+          {children && <div className="fade-in" style={{ "--fade-delay": "500ms" } as CSSProperties}>{children}</div>}
         </div>
       </div>
     </header>

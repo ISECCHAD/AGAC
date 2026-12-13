@@ -26,10 +26,13 @@ export default {
       fontFamily: {
         sans: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
         display: ['"Manrope Variable"', "Manrope", '"Inter Variable"', "system-ui", "sans-serif"],
+        serif: ['"Source Serif 4 Variable"', '"Source Serif 4"', "Georgia", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
         // Type scale: display / h1 / h2 / h3 / body / small / caption / meta
+        // Monumental hero title (home only)
+        "hero": ["clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem)", { lineHeight: "1.02", letterSpacing: "-0.035em", fontWeight: "680" }],
         "display": ["clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem)", { lineHeight: "1.05", letterSpacing: "-0.03em", fontWeight: "650" }],
         "h1": ["clamp(1.875rem, 1.5rem + 1.5vw, 2.75rem)", { lineHeight: "1.1", letterSpacing: "-0.025em", fontWeight: "650" }],
         "h2": ["clamp(1.5rem, 1.3rem + 0.8vw, 2rem)", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "650" }],

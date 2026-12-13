@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Handshake, Microscope, Newspaper, Network, Database, ScrollText } from "lucide-react";
+import { ArrowRight, BookOpen, Handshake, Newspaper, Database, ScrollText } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { UI } from "@/content/ui";
 import { CHAIN, PILLARS } from "@/content/pillars";
@@ -13,9 +14,23 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
+import { Counter, Reveal, SplitWords, Stagger, Typewriter, useParallax } from "@/components/motion";
 
 const H = {
-  heroTitle: { fr: "L'intelligence climatique au service de la transformation de l'Afrique.", en: "Climate intelligence for Africa's transformation." },
+  heroTitle: {
+    fr: "Relier les esprits africains.\nFaire progresser l'intelligence climatique.\nTransformer les avenirs.",
+    en: "Connecting African Minds.\nAdvancing Climate Intelligence.\nTransforming Futures.",
+  },
+  typewriter: {
+    fr: ["Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains.", "De l'intelligence collective à l'impact collectif."],
+    en: ["Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders.", "From Collective Intelligence to Collective Impact."],
+  },
+  programmes: { fr: "Découvrir les programmes", en: "Discover the programmes" },
+  scroll: { fr: "Défiler", en: "Scroll" },
+  spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform" },
+  spacesTitle: { fr: "Des capacités connectées, pas des sites séparés.", en: "Connected capabilities, not separate websites." },
+  spacesLead: { fr: "Un compte, une recherche, un système de design. Chaque espace indique honnêtement ce qui fonctionne déjà et ce qui arrive.", en: "One account, one search, one design system. Each space states honestly what already works and what is coming." },
+  enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space" },
   heroLead: {
     fr: "Une infrastructure panafricaine qui connecte données climatiques, connaissances, formation, leadership et innovation pour renforcer la capacité d'action des nouvelles générations.",
     en: "A Pan-African infrastructure connecting climate data, knowledge, learning, leadership and innovation to strengthen the capacity of new generations to act.",
@@ -29,9 +44,6 @@ const H = {
     fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence relie, dans un même produit, les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
     en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence connects climate evidence, knowledge production, capacity development and collective action in a single product.",
   },
-  pillarsEyebrow: { fr: "Cinq piliers stratégiques", en: "Five strategic pillars" },
-  pillarsTitle: { fr: "Des capacités connectées, pas des sites séparés.", en: "Connected capabilities, not separate websites." },
-  pillarsLead: { fr: "Un compte, une recherche, un système de design. Chaque pilier indique honnêtement son état d'avancement.", en: "One account, one search, one design system. Each pillar states its actual development status." },
   intelEyebrow: { fr: "Aperçu — Intelligence climatique", en: "Preview — Climate Intelligence" },
   intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations." },
   intelLead: {
@@ -40,8 +52,6 @@ const H = {
   },
   notConnected: { fr: "Source identifiée — non connectée", en: "Source identified — not connected" },
   openCatalogue: { fr: "Ouvrir le catalogue d'indicateurs", en: "Open the indicator catalogue" },
-  journeyEyebrow: { fr: "Apprendre · Rechercher · Se connecter", en: "Learn · Research · Connect" },
-  journeyTitle: { fr: "Un parcours continu, de l'indicateur à l'action.", en: "One continuous journey, from indicator to action." },
   archiveEyebrow: { fr: "Archive institutionnelle", en: "Institutional archive" },
   archiveTitle: { fr: "AGAC 2025, en chiffres.", en: "AGAC 2025, in figures." },
   archiveLead: {
@@ -75,28 +85,38 @@ export default function Home() {
   const partners = partnerStore.publishedFor("2025");
   const curated = partners.slice(0, 8);
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
+  const topoRef = useParallax<HTMLDivElement>(0.12);
+  const mapRef = useParallax<HTMLDivElement>(-0.05);
 
   return (
     <>
       <Seo title="" description={t(UI.positioning)} />
 
-      {/* 1 — HERO */}
-      <section aria-labelledby="hero-title" className="on-dark relative overflow-hidden bg-canopy text-ink-inverse">
-        <TopoField />
+      {/* 1 — HERO: monumental title, typewriter, progressive subtitle; the header floats over it */}
+      <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse lg:min-h-[calc(100svh-2.25rem)]">
+        <div ref={topoRef} aria-hidden className="absolute inset-0"><TopoField /></div>
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_75%_40%,rgb(var(--forest)/0.9),transparent_70%)]" />
-        <div className="container relative grid items-center gap-10 py-16 md:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+        <div className="container relative grid flex-1 items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.35fr_1fr] lg:py-16">
           <div className="space-y-7">
-            <p className="eyebrow">{t(UI.positioning)}</p>
-            <h1 id="hero-title" className="text-display text-ivory">{t(H.heroTitle)}</h1>
-            <p className="max-w-measure text-body-lg text-ink-inverse-muted">{t(H.heroLead)}</p>
-            <div className="flex flex-wrap gap-3">
+            <p className="eyebrow fade-in">{t(UI.positioning)}</p>
+            <h1 id="hero-title" className="text-hero text-ivory">
+              {t(H.heroTitle).split("\n").map((line, i) => (
+                <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
+              ))}
+            </h1>
+            <div className="fade-in" style={{ "--fade-delay": "550ms" } as CSSProperties}>
+              <Typewriter phrases={H.typewriter[lang]} className="font-display text-h2 font-semibold text-lime"
+                labels={{ pause: lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
+            </div>
+            <p className="font-editorial max-w-measure text-body-lg text-ink-inverse-muted fade-in" style={{ "--fade-delay": "700ms" } as CSSProperties}>{t(H.heroLead)}</p>
+            <div className="flex flex-wrap gap-3 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
               <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
-              <ButtonLink to={to("about")} variant="inverse-outline" size="lg">{t(UI.discoverAgac)}</ButtonLink>
+              <ButtonLink to={to("formation")} variant="inverse-outline" size="lg">{t(H.programmes)}</ButtonLink>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <AfricaMap emphasis="chad" variant="dark" label={t(H.mapLabel)} />
-            <div className="mt-4 rounded-lg border border-line-inverse bg-canopy/70 p-4 backdrop-blur">
+          <div ref={mapRef} className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <Reveal variant="mask" delay={300}><AfricaMap emphasis="chad" variant="dark" label={t(H.mapLabel)} /></Reveal>
+            <Reveal delay={700} className="mt-4 rounded-lg border border-line-inverse bg-canopy/70 p-4 backdrop-blur">
               <p className="mb-3 text-meta font-semibold uppercase text-leaf">{t(H.coverage)}</p>
               <ol className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
                 {COVERAGE_STAGES.map((s, i) => (
@@ -109,13 +129,17 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-            </div>
+            </Reveal>
           </div>
         </div>
+        <a href="#mission" className="relative mx-auto mb-6 hidden flex-col items-center gap-2 text-caption text-ink-inverse-muted transition-colors hover:text-lime lg:flex">
+          {t(H.scroll)}
+          <span aria-hidden className="block h-10 w-px overflow-hidden bg-ivory/20"><span className="scroll-cue block h-full w-full bg-lime" /></span>
+        </a>
       </section>
 
       {/* 2 — MISSION */}
-      <Section labelledBy="mission-title">
+      <Section id="mission" labelledBy="mission-title">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <div className="space-y-4">
             <p className="eyebrow">{t(H.missionEyebrow)}</p>
@@ -123,7 +147,7 @@ export default function Home() {
             <p className="text-body-lg text-ink-secondary">{t(H.missionLead)}</p>
             <Link to={to("about")} className="link inline-flex items-center gap-1 text-small font-medium">{t(UI.discoverAgac)}<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
-          <ol aria-label={lang === "fr" ? "Chaîne de valeur AGAC" : "AGAC value chain"} className="relative grid content-start gap-0 border-l-2 border-line-subtle pl-6">
+          <Stagger as="ol" aria-label={lang === "fr" ? "Chaîne de valeur AGAC" : "AGAC value chain"} className="relative grid content-start gap-0 border-l-2 border-line-subtle pl-6">
             {CHAIN.map((c, i) => (
               <li key={i} className="relative flex items-baseline gap-4 py-2.5">
                 <span aria-hidden className={cn("absolute -left-[31px] top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-surface", i === CHAIN.length - 1 ? "bg-canopy" : "bg-leaf")} />
@@ -131,33 +155,12 @@ export default function Home() {
                 <span className={cn("font-display text-h3", i === CHAIN.length - 1 ? "text-canopy" : "text-ink")}>{t(c)}</span>
               </li>
             ))}
-          </ol>
+          </Stagger>
         </div>
       </Section>
 
-      {/* 3 — FIVE PILLARS */}
-      <Section tone="white" labelledBy="pillars-title" className="border-y hairline">
-        <SectionHeader id="pillars-title" eyebrow={t(H.pillarsEyebrow)} title={t(H.pillarsTitle)} lead={t(H.pillarsLead)} />
-        <ul className="grid gap-px overflow-hidden rounded-lg border hairline bg-line-subtle sm:grid-cols-2 lg:grid-cols-5">
-          {PILLARS.map((p, i) => (
-            <li key={p.id} className="group relative flex flex-col gap-4 bg-surface-elevated p-6 transition-colors hover:bg-ivory">
-              <div className="flex items-start justify-between">
-                <PillarGlyph tone={p.tone} index={i + 1} />
-                <span className="font-mono text-caption text-ink-secondary">{p.index}</span>
-              </div>
-              <div className="space-y-1.5">
-                <h3 className="text-h3"><Link to={to(p.route)} className="after:absolute after:inset-0">{t(p.name)}</Link></h3>
-                <p className="text-caption font-medium text-moss-ink">{t(p.tagline)}</p>
-              </div>
-              <p className="text-small text-ink-secondary">{t(p.summary)}</p>
-              <div className="mt-auto flex items-center justify-between pt-2">
-                <StatusPill status={p.status} />
-                <ArrowRight aria-hidden className="size-4 text-ink-secondary transition-transform group-hover:translate-x-0.5 group-hover:text-canopy" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* 3 — FIVE SPACES: sticky storytelling (the left column stays while each space scrolls past) */}
+      <SpacesStory />
 
       {/* 4 — CLIMATE INTELLIGENCE PREVIEW */}
       <Section labelledBy="intel-title">
@@ -176,9 +179,9 @@ export default function Home() {
               </ul>
             </div>
           </div>
-          <div className="space-y-3">
+          <Stagger as="div" className="space-y-3">
             {INDICATORS.slice(0, 4).map((ind) => (
-              <Link key={ind.id} to={to("intelligence") + "#" + ind.id} className="group block rounded-lg border hairline bg-surface-elevated p-5 transition-shadow hover:shadow-lg">
+              <Link key={ind.id} to={to("intelligence") + "#" + ind.id} className="lift group block rounded-lg border hairline bg-surface-elevated p-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Tag tone={ind.theme}>{t(THEME_LABEL[ind.theme])}</Tag>
                   <Tag>{t(CLASS_LABEL[ind.classification])}</Tag>
@@ -192,33 +195,8 @@ export default function Home() {
                 <p className="mt-3 flex items-center gap-1.5 text-caption text-status-warning"><span aria-hidden className="size-1.5 rounded-full border border-status-warning" />{t(H.notConnected)}</p>
               </Link>
             ))}
-            <ButtonLink to={to("intelligence")} variant="secondary" className="mt-2">{t(H.openCatalogue)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
-          </div>
-        </div>
-      </Section>
-
-      {/* 5–7 — LEARNING · RESEARCH · NETWORK */}
-      <Section tone="sand" labelledBy="journey-title">
-        <SectionHeader id="journey-title" eyebrow={t(H.journeyEyebrow)} title={t(H.journeyTitle)} />
-        <div className="grid gap-5 md:grid-cols-3">
-          {(["formation", "datalab", "connect"] as const).map((id) => {
-            const p = PILLARS.find((x) => x.id === id)!;
-            const Icon = { formation: BookOpen, datalab: Microscope, connect: Network }[id];
-            return (
-              <article key={id} className="flex flex-col gap-4 rounded-lg border hairline bg-surface-elevated p-6">
-                <div className="flex items-center justify-between">
-                  <span className="grid size-10 place-items-center rounded-md bg-canopy text-lime"><Icon aria-hidden className="size-5" /></span>
-                  <StatusPill status={p.status} />
-                </div>
-                <h3 className="text-h3">{t(p.name)}</h3>
-                <p className="text-small text-ink-secondary">{t(p.summary)}</p>
-                <ul className="space-y-1.5 border-t hairline pt-4 text-small">
-                  {p.capabilities.slice(0, 3).map((c, i) => <li key={i} className="flex gap-2"><span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-moss" />{t(c.label)}</li>)}
-                </ul>
-                <Link to={to(p.route)} className="link mt-auto inline-flex items-center gap-1 text-small font-medium">{t(UI.learnMore)}<ArrowRight aria-hidden className="size-4" /></Link>
-              </article>
-            );
-          })}
+            <div><ButtonLink to={to("intelligence")} variant="secondary" className="mt-2">{t(H.openCatalogue)}<ArrowRight aria-hidden className="size-4" /></ButtonLink></div>
+          </Stagger>
         </div>
       </Section>
 
@@ -239,15 +217,15 @@ export default function Home() {
         {store.status !== "ready" ? (
           <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
         ) : curated.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" step={50}>
             {curated.map((p) => (
               <li key={p.id}>
-                <Link to={to("partners", p.slug)} className="block rounded-md border hairline transition-shadow hover:shadow-lg">
+                <Link to={to("partners", p.slug)} className="lift block rounded-md border hairline">
                   <PartnerLogo partner={p} size="md" />
                 </Link>
               </li>
             ))}
-          </ul>
+          </Stagger>
         ) : (
           <EmptyState title={lang === "fr" ? "Aucun partenaire publié" : "No published partners"} />
         )}
@@ -270,7 +248,7 @@ export default function Home() {
           ))}
           <div className="flex flex-col justify-between gap-6 rounded-lg border hairline p-8">
             <div className="space-y-2">
-              <p className="font-display text-[3.5rem] font-semibold leading-none tracking-[-0.03em] text-canopy">16</p>
+              <p className="font-display text-[3.5rem] font-semibold leading-none tracking-[-0.03em] text-canopy"><Counter value={16} locale={lang} /></p>
               <p className="text-small font-medium">{lang === "fr" ? "modules thématiques dispensés en 2025" : "thematic modules delivered in 2025"}</p>
             </div>
             <p className="text-caption text-ink-secondary">
@@ -298,7 +276,7 @@ export default function Home() {
             <h2 id="collab-title" className="text-h2">{t(H.collabTitle)}</h2>
             <ButtonLink to={to("contact")} size="lg">{t(H.contact)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-3">
+          <Stagger className="grid gap-4 sm:grid-cols-3">
             {COLLAB.map((c, i) => (
               <li key={i} className="space-y-2 rounded-lg bg-surface-elevated p-5">
                 <c.icon aria-hidden className="size-5 text-moss-ink" />
@@ -306,9 +284,80 @@ export default function Home() {
                 <p className="text-caption text-ink-secondary">{t(c.body)}</p>
               </li>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </Section>
     </>
+  );
+}
+
+/** Sticky storytelling: the left column stays in place while the five spaces scroll past. */
+function SpacesStory() {
+  const { t, to, lang } = useLocale();
+  const [active, setActive] = useState(PILLARS[0].id);
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const items = listRef.current?.querySelectorAll<HTMLElement>("[data-space]");
+    if (!items || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setActive(e.target.getAttribute("data-space") as typeof active);
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section aria-labelledby="spaces-title" className="border-y hairline bg-surface-elevated">
+      <div className="container grid gap-10 py-16 md:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+          <Reveal className="space-y-4">
+            <p className="eyebrow">{t(H.spacesEyebrow)}</p>
+            <h2 id="spaces-title" className="text-h1">{t(H.spacesTitle)}</h2>
+            <p className="font-editorial text-body-lg text-ink-secondary">{t(H.spacesLead)}</p>
+          </Reveal>
+          <nav aria-label={lang === "fr" ? "Les cinq espaces" : "The five spaces"} className="hidden pt-4 lg:block">
+            <ol className="space-y-1 border-l-2 border-line-subtle">
+              {PILLARS.map((p) => (
+                <li key={p.id}>
+                  <a href={`#space-${p.id}`} aria-current={active === p.id ? "true" : undefined}
+                    className={cn("-ml-0.5 flex items-baseline gap-3 border-l-2 py-1.5 pl-4 transition-colors duration-300",
+                      active === p.id ? "border-canopy text-canopy" : "border-transparent text-ink-secondary hover:text-canopy")}>
+                    <span className="font-mono text-caption tabular">{p.index}</span>
+                    <span className={cn("font-display font-semibold transition-[font-size] duration-300", active === p.id ? "text-h3" : "text-small")}>{t(p.name)}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+        <ol ref={listRef} className="space-y-6 lg:space-y-[18vh] lg:py-[8vh]">
+          {PILLARS.map((p, i) => (
+            <li key={p.id} id={`space-${p.id}`} data-space={p.id} className="scroll-mt-28">
+              <Reveal as="article" className="lift group relative flex flex-col gap-5 rounded-xl border hairline bg-surface p-6 md:p-8">
+                <div className="flex items-start justify-between">
+                  <PillarGlyph tone={p.tone} index={i + 1} />
+                  <span className="font-mono text-caption text-ink-secondary">{p.index} / 05</span>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-caption font-medium text-moss-ink">{t(p.tagline)}</p>
+                  <h3 className="text-h2"><Link to={to(p.route)} className="after:absolute after:inset-0 group-hover:text-canopy">{t(p.name)}</Link></h3>
+                </div>
+                <p className="text-ink-secondary">{t(p.summary)}</p>
+                <ul className="grid gap-2 border-t hairline pt-4 text-small">
+                  {p.capabilities.map((c, ci) => (
+                    <li key={ci} className="flex items-start justify-between gap-3">
+                      <span>{t(c.label)}</span>
+                      <StatusPill status={c.status} />
+                    </li>
+                  ))}
+                </ul>
+                <span className="mt-1 inline-flex items-center gap-1.5 text-small font-semibold text-canopy">
+                  {t(H.enterSpace)}<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }

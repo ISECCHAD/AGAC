@@ -24,5 +24,57 @@
   .hairline { @apply border-line-subtle; }
   .tabular { font-variant-numeric: tabular-nums; }
   /* Hatched pattern = "demonstration / not real data" cue that does not rely on colour */
+  /* Grid "stack": children share one cell, so a hidden copy can reserve the final size. */
+  .stack { display: inline-grid; }
+  .stack > * { grid-area: 1 / 1; }
+  .lift { @apply transition-[transform,box-shadow] duration-300 ease-out; }
+  .lift:hover, .lift:focus-within { @apply -translate-y-0.5 shadow-lg; }
+  .font-editorial { @apply font-serif; font-optical-sizing: auto; }
   .demo-hatch { background-image: repeating-linear-gradient(135deg, rgb(var(--status-warning) / 0.08) 0 6px, transparent 6px 12px); }
+}
+
+/* ==========================================================================
+   Motion tokens and states. "Before" states exist ONLY when the reader has not asked
+   for reduced motion, so with reduced motion (and in print) everything is simply shown.
+   ========================================================================== */
+:root {
+  --motion-fast: 180ms;
+  --motion-base: 420ms;
+  --motion-slow: 700ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .reveal { transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-emph), clip-path 900ms var(--ease-emph); transition-delay: var(--reveal-delay, 0ms); }
+  .reveal-up:not(.is-in) { opacity: 0; transform: translate3d(0, 18px, 0); }
+  .is-in > .reveal-up { opacity: 1; transform: none; }
+  .reveal-fade:not(.is-in) { opacity: 0; }
+  .reveal-mask:not(.is-in) { clip-path: inset(0 0 100% 0); }
+  .reveal-mask.is-in { clip-path: inset(0 0 0 0); }
+
+  .word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .word { display: inline-block; animation: word-rise var(--motion-slow) var(--ease-emph) both; animation-delay: var(--word-delay, 0ms); }
+  @keyframes word-rise { from { transform: translate3d(0, 105%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .fade-in { animation: fade-in var(--motion-slow) var(--ease-out) both; animation-delay: var(--fade-delay, 0ms); }
+  @keyframes fade-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+
+  .page-in { animation: page-in 380ms var(--ease-out) both; }
+  @keyframes page-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+
+  .scroll-cue { animation: scroll-cue 2.2s var(--ease-out) infinite; }
+  @keyframes scroll-cue { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  .scroll-progress { transition: opacity var(--motion-fast) linear; }
+}
+
+.caret { display: inline-block; width: 0.08em; min-width: 2px; height: 0.95em; margin-left: 0.06em; vertical-align: -0.08em; background: currentColor; animation: caret-blink 1s steps(1) infinite; }
+.caret-paused { animation: none; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+@media print {
+  .reveal, .word, .fade-in { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
