@@ -1,6 +1,8 @@
 import { ArrowRight, ScrollText } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
-import { AMBITIONS, ARCHIVE_FIGURES, ARCHIVE_OUTPUTS, ARCHIVE_SECTIONS } from "@/content/archive2025";
+import { AMBITIONS, ARCHIVE_FIGURES, ARCHIVE_OUTPUTS, ARCHIVE_SECTIONS, ARCHIVE_TIMELINE } from "@/content/archive2025";
+import { AGAC_2025_PHOTOS } from "@/content/photos";
+import { Photo } from "@/components/Photo";
 import { ButtonLink, EmptyState, Notice, PageHeader, Section } from "@/components/ui";
 import { FigureStat, ValidationBadge } from "@/components/archive";
 import { PartnerListState, PartnerLogo } from "@/components/partners";
@@ -10,6 +12,7 @@ import { partnerStore, usePartners } from "@/lib/partnerStore";
 
 export default function Archive() {
   const { t, to, lang } = useLocale();
+  const fmtDate = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
   const store = usePartners();
   const partners = partnerStore.publishedFor("2025");
   const title = lang === "fr" ? "Archive AGAC 2025" : "AGAC 2025 Archive";
@@ -33,7 +36,30 @@ export default function Archive() {
         </Notice>
 
         <div className="space-y-16">
-          <div>{head("activity", 1)}<div className="grid grid-cols-2 gap-8 md:grid-cols-3">{ARCHIVE_FIGURES.filter((f) => f.kind === "activity").map((f) => <FigureStat key={f.id} f={f} />)}</div></div>
+          <div>{head("activity", 1)}<div className="grid grid-cols-2 gap-8 md:grid-cols-3">{ARCHIVE_FIGURES.filter((f) => f.kind === "activity").map((f) => <FigureStat key={f.id} f={f} />)}</div>
+            <h3 className="mb-4 mt-12 text-h3">{lang === "fr" ? "Calendrier documenté" : "Documented timeline"}</h3>
+            <ol className="relative space-y-6 border-l-2 border-line-subtle pl-6">
+              {ARCHIVE_TIMELINE.map((e, i) => (
+                <li key={i} className="relative">
+                  <span aria-hidden className="absolute -left-[31px] top-1.5 size-3 rounded-full border-2 border-surface bg-leaf" />
+                  <p className="font-mono text-caption text-ink-secondary"><time dateTime={e.start}>{fmtDate(e.start)}</time>{e.end && <> – <time dateTime={e.end}>{fmtDate(e.end)}</time></>}</p>
+                  <p className="font-display text-body-lg font-semibold">{t(e.title)}</p>
+                  <p className="text-small text-ink-secondary">{t(e.detail)}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-caption text-ink-secondary">{lang === "fr" ? "Source : supports de communication d'ISEC CHAD (brochure du programme, affiches des sessions). Déclaré, en attente des pièces justificatives." : "Source: ISEC CHAD communication material (programme brochure, session posters). Declared, pending supporting documents."}</p>
+          </div>
+          <div>
+            <h2 className="mb-2 text-h2">{lang === "fr" ? "En images : le forum YouthConnekt Sahel 2025" : "In pictures: the YouthConnekt Sahel 2025 forum"}</h2>
+            <p className="mb-8 max-w-prose text-small text-ink-secondary">{lang === "fr" ? "Photographies d'ISEC CHAD au stand AGAC, N'Djamena, 13–15 octobre 2025." : "ISEC CHAD photographs at the AGAC stand, N'Djamena, 13–15 October 2025."}</p>
+            <div className="grid gap-10 md:grid-cols-2">
+              <Photo photo={AGAC_2025_PHOTOS.forumJyEtais} className="md:col-span-2" sizes="(min-width: 1280px) 1200px, 100vw" />
+              <Photo photo={AGAC_2025_PHOTOS.forumEquipe} sizes="(min-width: 768px) 600px, 100vw" />
+              <Photo photo={AGAC_2025_PHOTOS.forumEchange} sizes="(min-width: 768px) 600px, 100vw" />
+              <Photo photo={AGAC_2025_PHOTOS.forumStand} className="md:col-span-2 md:mx-auto md:w-2/3" sizes="(min-width: 768px) 800px, 100vw" />
+            </div>
+          </div>
           <div>{head("participation", 2)}<div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-5">{ARCHIVE_FIGURES.filter((f) => f.kind === "participation").map((f) => <FigureStat key={f.id} f={f} />)}</div></div>
           <div>{head("output", 3)}
             {ARCHIVE_OUTPUTS.map((o, i) => (

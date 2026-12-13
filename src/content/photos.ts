@@ -7,17 +7,20 @@ import type { L as Localized } from "@/i18n/locale";
  */
 export type PhotoRecord = {
   id: string;
-  /** Base path in public/photos without width suffix; files exist at -800.webp and -1600.webp. */
+  /** Base path in public/photos without width suffix; files exist at -800.webp and -{large}.webp. */
   file: string;
+  /** Width of the large file (default 1600; smaller originals are never upscaled). */
+  large?: number;
   width: number;
   height: number;
   alt: Localized;
   caption: Localized;
   place: Localized;
-  date: string; // acquisition date, ISO
+  date: string; // acquisition date, ISO (YYYY-MM-DD or YYYY-MM)
   credit: string;
   licence: Localized;
-  source: string;
+  /** Public page the image comes from; omitted for ISEC CHAD's own photographs. */
+  source?: string;
   licenceCheckedOn: string;
 };
 
@@ -83,5 +86,57 @@ export const PHOTOS = {
     licence: NASA_PD,
     source: "https://science.nasa.gov/earth/earth-observatory/gleaming-waters-in-the-sahel-154134/",
     licenceCheckedOn: "2026-12-13",
+  },
+} satisfies Record<string, PhotoRecord>;
+
+/* AGAC 2025 photographs supplied by ISEC CHAD (13 December 2026), who confirmed on that date the consent
+   of the people shown and the photographer's permission. Re-encoded without metadata.
+   The photographer's watermark is kept as it is. */
+const ARAIYAT: Localized = {
+  fr: "© Araiyat Views pour ISEC CHAD — tous droits réservés, reproduit avec autorisation.",
+  en: "© Araiyat Views for ISEC CHAD — all rights reserved, reproduced with permission.",
+};
+const FORUM: Localized = { fr: "Forum YouthConnekt Sahel, N'Djamena", en: "YouthConnekt Sahel Forum, N'Djamena" };
+
+export const AGAC_2025_PHOTOS = {
+  forumJyEtais: {
+    id: "forumJyEtais", file: "/photos/agac2025-forum-jy-etais", width: 1600, height: 1067,
+    alt: {
+      fr: "Cinq membres de l'équipe AGAC en t-shirts et casquettes AGAC tiennent un cadre « J'y étais » du forum YouthConnekt Sahel 2025, devant des cubes aux couleurs des Objectifs de développement durable.",
+      en: "Five AGAC team members in AGAC t-shirts and caps hold a “J'y étais” (I was there) frame from the YouthConnekt Sahel 2025 forum, in front of cubes in the colours of the Sustainable Development Goals.",
+    },
+    caption: { fr: "L'équipe AGAC au forum YouthConnekt Sahel 2025.", en: "The AGAC team at the YouthConnekt Sahel 2025 forum." },
+    place: FORUM, date: "2025-10", credit: "ISEC CHAD",
+    licence: { fr: "© ISEC CHAD — tous droits réservés.", en: "© ISEC CHAD — all rights reserved." },
+    licenceCheckedOn: "2026-12-13",
+  },
+  forumEquipe: {
+    id: "forumEquipe", file: "/photos/agac2025-forum-equipe", large: 1080, width: 1080, height: 720,
+    alt: {
+      fr: "Trois membres de l'équipe AGAC, souriants, en t-shirts et casquettes blancs AGAC, devant le stand.",
+      en: "Three smiling AGAC team members in white AGAC t-shirts and caps in front of the stand.",
+    },
+    caption: { fr: "Au stand AGAC du forum.", en: "At the AGAC stand during the forum." },
+    place: FORUM, date: "2025-10", credit: "Araiyat Views", licence: ARAIYAT, licenceCheckedOn: "2026-12-13",
+  },
+  forumEchange: {
+    id: "forumEchange", file: "/photos/agac2025-forum-echange", large: 1020, width: 1020, height: 768,
+    alt: {
+      fr: "Un membre de l'équipe AGAC échange avec une visiteuse au stand ; derrière eux, l'affiche des participantes et participants AGAC 2025.",
+      en: "An AGAC team member talks with a visitor at the stand; behind them, the poster of AGAC 2025 participants.",
+    },
+    caption: { fr: "Échange au stand, devant l'affiche des participantes et participants de l'édition 2025.", en: "A conversation at the stand, in front of the poster of the 2025 participants." },
+    place: FORUM, date: "2025-10", credit: "ISEC CHAD",
+    licence: { fr: "© ISEC CHAD — tous droits réservés.", en: "© ISEC CHAD — all rights reserved." },
+    licenceCheckedOn: "2026-12-13",
+  },
+  forumStand: {
+    id: "forumStand", file: "/photos/agac2025-forum-stand", large: 1080, width: 1080, height: 720,
+    alt: {
+      fr: "Des visiteurs consultent les documents AGAC au stand, accueillis par l'équipe en t-shirts AGAC.",
+      en: "Visitors look through AGAC documents at the stand, welcomed by the team in AGAC t-shirts.",
+    },
+    caption: { fr: "Présentation de l'Académie aux visiteurs du forum.", en: "Presenting the Academy to forum visitors." },
+    place: FORUM, date: "2025-10", credit: "Araiyat Views", licence: ARAIYAT, licenceCheckedOn: "2026-12-13",
   },
 } satisfies Record<string, PhotoRecord>;
