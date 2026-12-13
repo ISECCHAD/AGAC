@@ -66,3 +66,55 @@ export const AMBITIONS: L[] = [
   { fr: "Étendre progressivement la couverture du Tchad au Sahel, puis à l'Afrique francophone.", en: "Progressively extend coverage from Chad to the Sahel, then Francophone Africa." },
   { fr: "Constituer un réseau d'alumni actif au sein d'AGAC Connect.", en: "Build an active alumni network within AGAC Connect." },
 ];
+
+/**
+ * Dated activities, taken from ISEC CHAD's own communication material (programme brochure,
+ * session posters, forum photographs), supplied on 13 December 2026. Declared until an
+ * administrator attaches the supporting documents.
+ */
+export type TimelineEntry = { start: string; end?: string; title: L; detail: L; validation: Validation };
+
+export const ARCHIVE_TIMELINE: TimelineEntry[] = [
+  {
+    start: "2025-08-29", end: "2025-10-18",
+    title: { fr: "Programme de formation en ligne", en: "Online learning programme" },
+    detail: { fr: "8 semaines, environ 4 h par semaine, en visioconférence.", en: "8 weeks, about 4 hours a week, by video conference." },
+    validation: "declared",
+  },
+  {
+    start: "2025-08-29",
+    title: { fr: "Accord de Paris sur le climat et les ODD", en: "The Paris Agreement and the SDGs" },
+    detail: { fr: "Comprendre les engagements internationaux et leur application au Tchad. Série « Conversations et regards croisés ».", en: "Understanding international commitments and how they apply in Chad. “Conversations et regards croisés” series." },
+    validation: "declared",
+  },
+  {
+    start: "2025-09-12",
+    title: { fr: "Gestion des déchets et économie circulaire", en: "Waste management and the circular economy" },
+    detail: { fr: "Approches innovantes et bonnes pratiques pour promouvoir l'économie circulaire au Tchad.", en: "Innovative approaches and good practice for the circular economy in Chad." },
+    validation: "declared",
+  },
+  {
+    start: "2025-09-19",
+    title: { fr: "Suivi-évaluation et reporting", en: "Monitoring, evaluation and reporting" },
+    detail: { fr: "Assurer la transparence et mesurer l'impact des projets.", en: "Ensuring transparency and measuring project impact." },
+    validation: "declared",
+  },
+  {
+    start: "2025-09-20",
+    title: { fr: "L'art et la culture au service de l'activisme climatique", en: "Art and culture for climate activism" },
+    detail: { fr: "Utiliser la créativité pour sensibiliser et mobiliser.", en: "Using creativity to raise awareness and mobilise." },
+    validation: "declared",
+  },
+  {
+    start: "2025-09-26",
+    title: { fr: "Développement de partenariats et levée de fonds", en: "Building partnerships and raising funds" },
+    detail: { fr: "Comprendre et attirer des financements pour des initiatives locales (session de formation).", en: "Understanding and attracting funding for local initiatives (training session)." },
+    validation: "declared",
+  },
+  {
+    start: "2025-10-13", end: "2025-10-15",
+    title: { fr: "Stand AGAC au forum YouthConnekt Sahel (2e édition)", en: "AGAC stand at the YouthConnekt Sahel Forum (2nd edition)" },
+    detail: { fr: "Hôtel Radisson Blu, N'Djamena. Présentation de l'Académie et de ses participantes et participants.", en: "Radisson Blu Hotel, N'Djamena. Presenting the Academy and its participants." },
+    validation: "declared",
+  },
+];
