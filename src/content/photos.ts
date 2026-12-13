@@ -89,7 +89,8 @@ export const PHOTOS = {
   },
 } satisfies Record<string, PhotoRecord>;
 
-/* AGAC 2025 photographs supplied by ISEC CHAD (13 December 2026). Re-encoded without metadata.
+/* AGAC 2025 photographs supplied by ISEC CHAD (13 December 2026), who confirmed on that date the consent
+   of the people shown and the photographer's permission. Re-encoded without metadata.
    The photographer's watermark is kept as it is. */
 const ARAIYAT: Localized = {
   fr: "© Araiyat Views pour ISEC CHAD — tous droits réservés, reproduit avec autorisation.",
