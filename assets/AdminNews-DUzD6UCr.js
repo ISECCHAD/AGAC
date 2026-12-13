@@ -1,0 +1,1 @@
+import{u as t,j as s}from"./index-Cf89pNLB.js";import{S as a}from"./editorial-mMtlF4ks.js";function o(){const{lang:e}=t();return s.jsx(a,{title:e==="fr"?"Gestion des actualités":"News management"})}export{o as default};
