@@ -80,7 +80,7 @@ export default function Partners() {
           <PartnerListState status={store.status} error={store.error} onRetry={() => partnerStore.reload()} />
         ) : list.length ? (
           <>
-            <Stagger as="ul" step={45} key={edition + cat + q} className="grid grid-cols-2 gap-x-8 gap-y-16 sm:grid-cols-3 lg:grid-cols-5">{list.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}</Stagger>
+            <Stagger as="ul" step={45} key={edition + cat + q} className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-16 lg:grid-cols-5">{list.map((p) => <li key={p.id}><PartnerCard partner={p} /></li>)}</Stagger>
             <p className="mt-14 text-center text-caption text-ink-secondary">{lang === "fr" ? "La nature de chaque collaboration est en cours de documentation." : "The nature of each collaboration is being documented."}</p>
           </>
         ) : (

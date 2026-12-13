@@ -12,6 +12,10 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/partners/pnud'); ok(true, 'profile lang switch → /en/partners/pnud');
   await p.goto(U + '/fr/partenaires'); await p.waitForTimeout(300);
   ok((await p.locator('main ul li h3').first().innerText()).trim() === 'République du Tchad', 'flag of Chad listed first among partners');
+  await p.locator('main ul li img').last().evaluate((i) => new Promise((r) => (i.complete ? r() : i.addEventListener('load', r))));
+  await p.waitForTimeout(400);
+  const sizes = await p.$$eval('main ul li img', (a) => a.map((i) => ({ w: i.width, h: i.height })));
+  ok(sizes.length === 15 && sizes.every((s) => s.h >= 30 && s.h <= 70 && s.w <= 168), 'partner logos share a harmonised size: ' + sizes.map((s) => s.w + 'x' + s.h).join(' '));
   // Unpublish a record as an admin, then check it disappears from every public surface.
   await p.goto(U + '/fr/admin/partenaires');
   const row = p.locator('tr', { hasText: 'Climate Cardinals' });
