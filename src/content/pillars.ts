@@ -27,8 +27,8 @@ export const PILLARS: Pillar[] = [
     name: { fr: "AGAC Intelligence", en: "AGAC Intelligence" },
     tagline: { fr: "Intelligence climatique et territoriale", en: "Climate & territorial intelligence" },
     summary: {
-      fr: "Comprendre les réalités climatiques, les pressions environnementales et les dynamiques territoriales — en commençant par le Tchad.",
-      en: "Understand climate realities, environmental pressures and territorial dynamics — starting with Chad.",
+      fr: "Comprendre les réalités climatiques, les pressions environnementales et les dynamiques territoriales, en commençant par le Tchad.",
+      en: "Understand climate realities, environmental pressures and territorial dynamics, starting with Chad.",
     },
     status: "preview", phase: "MVP → V2",
     users: { fr: "Analystes, chercheurs, décideurs publics", en: "Analysts, researchers, public decision-makers" },
@@ -66,7 +66,7 @@ export const PILLARS: Pillar[] = [
     tagline: { fr: "Recherche, connaissances et politiques publiques", en: "Research, knowledge & policy intelligence" },
     summary: {
       fr: "Bibliothèque de recherche, notes de politique et analyses de gouvernance climatique, chaque document étant sourcé et daté.",
-      en: "A research library, policy briefs and climate governance analysis — every document sourced and dated.",
+      en: "A research library, policy briefs and climate governance analysis, with every document sourced and dated.",
     },
     status: "preview", phase: "Phase 4 → V2",
     users: { fr: "Chercheurs, analystes, décideurs", en: "Researchers, analysts, decision-makers" },
@@ -82,8 +82,8 @@ export const PILLARS: Pillar[] = [
     name: { fr: "AGAC Connect", en: "AGAC Connect" },
     tagline: { fr: "Réseau panafricain de leadership climatique", en: "Pan-African climate leadership network" },
     summary: {
-      fr: "Profils professionnels, annuaire d'experts, alumni et communautés thématiques — avec un contrôle total de la confidentialité.",
-      en: "Professional profiles, an expert directory, alumni and thematic communities — with full privacy control.",
+      fr: "Profils professionnels, annuaire d'experts, alumni et communautés thématiques, avec une maîtrise complète de la confidentialité.",
+      en: "Professional profiles, an expert directory, alumni and thematic communities, with full control over privacy.",
     },
     status: "preview", phase: "Phase 5 → V2",
     users: { fr: "Jeunes leaders, experts, alumni, mentors", en: "Young leaders, experts, alumni, mentors" },
@@ -99,8 +99,8 @@ export const PILLARS: Pillar[] = [
     name: { fr: "Innovation & Opportunités", en: "Innovation & Opportunities" },
     tagline: { fr: "Découverte d'opportunités et mise en relation", en: "Opportunity discovery & connection" },
     summary: {
-      fr: "Appels à projets, bourses, programmes et assistance technique — un espace de découverte et de mise en relation, pas un fonds.",
-      en: "Calls for projects, scholarships, programmes and technical assistance — a discovery and connection space, not a fund.",
+      fr: "Appels à projets, bourses, programmes et assistance technique. Un espace pour repérer les opportunités et se mettre en relation. Ce n'est pas un fonds.",
+      en: "Calls for projects, scholarships, programmes and technical assistance. A place to find opportunities and make connections. It is not a fund.",
     },
     status: "preview", phase: "Phase 6 → V2",
     users: { fr: "Innovateurs, porteurs de projets, institutions", en: "Innovators, project leads, institutions" },

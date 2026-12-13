@@ -34,8 +34,8 @@ export const ARCHIVE_FIGURES: ArchiveFigure[] = [
   {
     id: "ministries", value: 4, label: { fr: "ministères tchadiens représentés", en: "Chadian ministries represented" }, kind: "participation", validation: "declared",
     note: {
-      fr: "Participation de représentants — ne constitue pas un partenariat. Chiffre à confirmer : le cahier des charges mentionne quatre puis cinq ministères.",
-      en: "Participation by representatives — not a partnership. Figure to be confirmed: the brief mentions both four and five ministries.",
+      fr: "Participation de représentants, qui ne constitue pas un partenariat. Chiffre à confirmer : le cahier des charges mentionne quatre puis cinq ministères.",
+      en: "Participation by representatives, which is not a partnership. Figure to be confirmed: the brief mentions both four and five ministries.",
     },
   },
 ];
@@ -58,7 +58,7 @@ export const ARCHIVE_SECTIONS: { id: RecordKind | "lessons" | "ambitions"; title
   { id: "output", title: { fr: "Productions", en: "Outputs" }, desc: { fr: "Livrables produits pendant l'édition.", en: "Deliverables produced during the edition." } },
   { id: "outcome", title: { fr: "Résultats observés", en: "Observed outcomes" }, desc: { fr: "Changements mesurés après l'édition, avec méthode.", en: "Changes measured after the edition, with method." } },
   { id: "lessons", title: { fr: "Enseignements", en: "Lessons learned" }, desc: { fr: "Ce que l'équipe retient pour les prochaines éditions.", en: "What the team carries into future editions." } },
-  { id: "ambitions", title: { fr: "Ambitions futures", en: "Future ambitions" }, desc: { fr: "Intentions déclarées — pas des résultats.", en: "Stated intentions — not results." } },
+  { id: "ambitions", title: { fr: "Ambitions futures", en: "Future ambitions" }, desc: { fr: "Intentions déclarées, qui ne sont pas des résultats.", en: "Stated intentions, not results." } },
 ];
 
 export const AMBITIONS: L[] = [

@@ -53,7 +53,7 @@ export function buildParams(question: string, lang: Lang, sources: Source[]): An
     type: "document",
     source: { type: "text", media_type: "text/plain", data: s.body || s.title },
     title: s.title,
-    context: `${KIND_LABEL[s.kind]} — language: ${s.lang}`,
+    context: `${KIND_LABEL[s.kind]}, language: ${s.lang}`,
     citations: { enabled: true },
   }));
   return {

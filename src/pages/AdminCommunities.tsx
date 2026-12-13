@@ -127,7 +127,7 @@ function CommunityEditor({ initial, onClose, onSaved }: { initial?: Community; o
       </div>
       <label className="block text-small font-medium">{fr ? "Thème" : "Theme"}
         <select className={inputCls} value={c.theme ?? ""} onChange={(e) => set({ theme: e.target.value || null })}>
-          <option value="">{fr ? "— Aucun —" : "— None —"}</option>
+          <option value="">{fr ? "Aucun" : "None"}</option>
           {Object.keys(THEMES).map((k) => <option key={k} value={k}>{t(THEMES[k])}</option>)}
         </select></label>
       <p className="text-caption text-ink-secondary">{fr ? "Les modérateur·rice·s sont désigné·e·s parmi les membres, depuis le panneau « Membres » (administrateur·rice uniquement)." : "Moderators are appointed from members, in the “Members” panel (administrators only)."}</p>
@@ -143,7 +143,7 @@ function MembersPanel({ c, onClose }: { c: Community; onClose: () => void }) {
   const run = async (fn: () => Promise<void>) => { setErr(null); try { await fn(); res.reload(); } catch (e) { setErr(errMsg(e, fr)); } };
   const rows = res.data ?? [];
   return (
-    <Drawer title={(fr ? "Membres — " : "Members — ") + (fr ? c.name_fr : c.name_en)} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>{fr ? "Fermer" : "Close"}</Button>}>
+    <Drawer title={(fr ? "Membres de " : "Members of ") + (fr ? c.name_fr : c.name_en)} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>{fr ? "Fermer" : "Close"}</Button>}>
       {err && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{err}</div>}
       {res.status === "loading" && <ListSkeleton />}
       {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}

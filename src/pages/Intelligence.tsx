@@ -22,7 +22,7 @@ const C = {
     fr: "Les indicateurs ci-dessous (précipitations, température, végétation…) ne sont pas encore connectés : leurs sources sont identifiées, et leurs valeurs n'apparaîtront qu'après mise en place et validation des chaînes d'ingestion. Seul le tableau de bord des émissions ci-dessus affiche des données réelles.",
     en: "The indicators below (rainfall, temperature, vegetation…) are not connected yet: their sources are identified, and values will only appear once ingestion pipelines are built and validated. Only the emissions dashboard above shows real data.",
   },
-  dashTitle: { fr: "Émissions et responsabilité climatique — Afrique", en: "Emissions and climate responsibility — Africa" },
+  dashTitle: { fr: "Émissions et responsabilité climatique en Afrique", en: "Emissions and climate responsibility in Africa" },
   dashLead: {
     fr: "Données réelles et sourcées pour 54 pays africains depuis 1990 : émissions par habitant, émissions totales et contribution historique au réchauffement. Le Tchad est sélectionné par défaut.",
     en: "Real, sourced data for 54 African countries since 1990: per-person emissions, total emissions and historical contribution to warming. Chad is selected by default.",
@@ -44,7 +44,7 @@ const C = {
   method: { fr: "Méthodologie", en: "Methodology" },
   limits: { fr: "Limites", en: "Limitations" },
   classification: { fr: "Classification", en: "Classification" },
-  notConnected: { fr: "Non connecté — aucune donnée ingérée", en: "Not connected — no data ingested" },
+  notConnected: { fr: "Non connecté, aucune donnée intégrée", en: "Not connected, no data loaded" },
   capabilities: { fr: "Capacités du module", en: "Module capabilities" },
   roadmap: { fr: "Extension géographique progressive", en: "Progressive geographic expansion" },
   roadmapNote: {

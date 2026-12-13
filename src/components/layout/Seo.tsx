@@ -20,7 +20,7 @@ export function Seo({ title, description, noindex }: { title: string; descriptio
   const hide = noindex || title === "404" || PREVIEW;
   useEffect(() => {
     document.documentElement.lang = lang;
-    const full = title ? `${title} — AGAC Intelligence` : "AGAC Intelligence";
+    const full = title ? `${title} · AGAC Intelligence` : "AGAC Intelligence";
     document.title = full;
     document.querySelectorAll("[data-seo]").forEach((n) => n.remove());
     const origin = SITE.url ?? window.location.origin;

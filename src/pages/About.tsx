@@ -14,8 +14,8 @@ const A = {
   blocks: [
     { h: { fr: "Mission", en: "Mission" }, b: { fr: "Donner à la jeunesse africaine les connaissances, les compétences et les réseaux nécessaires pour participer à la gouvernance climatique et transformer les systèmes.", en: "Equip African youth with the knowledge, skills and networks needed to take part in climate governance and transform systems." } },
     { h: { fr: "Vision", en: "Vision" }, b: { fr: "Une gouvernance climatique africaine fondée sur des données fiables, portée par des leaders formés et connectés.", en: "African climate governance grounded in reliable evidence and led by trained, connected leaders." } },
-    { h: { fr: "Approche", en: "Approach" }, b: { fr: "Relier preuves, connaissances, compétences, leadership, collaboration et solutions — avec rigueur et transparence sur ce qui est mesuré.", en: "Connect evidence, knowledge, skills, leadership, collaboration and solutions — with rigour and transparency about what is measured." } },
-    { h: { fr: "Ambition régionale", en: "Regional ambition" }, b: { fr: "Le Tchad d'abord, puis le Sahel, l'Afrique francophone et le continent — chaque étape annoncée lorsqu'elle est réelle.", en: "Chad first, then the Sahel, Francophone Africa and the continent — each stage announced when it is real." } },
+    { h: { fr: "Approche", en: "Approach" }, b: { fr: "Relier preuves, connaissances, compétences, leadership, collaboration et solutions, avec rigueur et transparence sur ce qui est mesuré.", en: "Connect evidence, knowledge, skills, leadership, collaboration and solutions, with rigour and transparency about what is measured." } },
+    { h: { fr: "Ambition régionale", en: "Regional ambition" }, b: { fr: "Le Tchad d'abord, puis le Sahel, l'Afrique francophone et le continent. Chaque étape est annoncée lorsqu'elle devient réelle.", en: "Chad first, then the Sahel, Francophone Africa and the continent. Each stage is announced once it becomes real." } },
   ],
   distinction: { fr: "L'institution et le produit", en: "The institution and the product" },
   distinctionBody: {

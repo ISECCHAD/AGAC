@@ -106,7 +106,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
     const f = new FormData(e.currentTarget);
     const name = String(f.get("display_name") ?? "").trim();
     const country = String(f.get("country_code") ?? "").trim().toUpperCase();
-    if (name.length < 1 || name.length > 120) { setError(fr ? "Le nom doit contenir entre 1 et 120 caractères." : "Name must be 1–120 characters."); setState("error"); return; }
+    if (name.length < 1 || name.length > 120) { setError(fr ? "Le nom doit contenir entre 1 et 120 caractères." : "Name must be between 1 and 120 characters."); setState("error"); return; }
     if (expertise.length > 12) { setError(fr ? "12 domaines d'expertise au maximum." : "At most 12 areas of expertise."); setState("error"); return; }
     if (country && !/^[A-Z]{2}$/.test(country)) { setError(fr ? "Code pays : deux lettres (ex. TD)." : "Country code: two letters (e.g. TD)."); setState("error"); return; }
     setState("saving"); setError(null);
@@ -147,7 +147,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         {(["private", "members", "public"] as const).map((v) => (
           <label key={v} className="flex items-start gap-3 text-small">
             <input type="radio" name="visibility" value={v} defaultChecked={profile.visibility === v} className="mt-1 accent-canopy" />
-            <span>{{ private: fr ? "Privé — visible par vous seul·e" : "Private — visible only to you", members: fr ? "Membres — visible par les membres connectés" : "Members — visible to signed-in members", public: fr ? "Public — visible par tous, y compris sans compte" : "Public — visible to everyone, including visitors without an account" }[v]}</span>
+            <span>{{ private: fr ? "Privé, visible par vous seul·e" : "Private, visible only to you", members: fr ? "Membres, visible par les membres connectés" : "Members, visible to signed-in members", public: fr ? "Public, visible par tous, y compris sans compte" : "Public, visible to everyone, including visitors without an account" }[v]}</span>
           </label>
         ))}
       </fieldset>

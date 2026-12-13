@@ -99,7 +99,7 @@ export default function CoursePage() {
               {c.external_url && <a href={c.external_url} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 text-small">{fr ? "Page officielle de la formation" : "Official course page"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a>}
             </div>
             <dl className="rounded-lg border hairline bg-surface-elevated px-5">
-              <DefinitionRow term={fr ? "Durée" : "Duration"}>{c.duration_hours != null ? `${c.duration_hours} h` : "—"}</DefinitionRow>
+              <DefinitionRow term={fr ? "Durée" : "Duration"}>{c.duration_hours != null ? `${c.duration_hours} h` : (fr ? "Non précisée" : "Not specified")}</DefinitionRow>
               <DefinitionRow term={fr ? "Modules" : "Modules"}>{mods.length}</DefinitionRow>
               <DefinitionRow term={fr ? "Langue(s)" : "Language(s)"}>{c.languages.map((l) => labelOf(LANG_NAME, l, lang)).join(", ")}</DefinitionRow>
               <DefinitionRow term={fr ? "Thèmes" : "Themes"}>{c.themes.map((x) => labelOf(THEMES, x, lang)).join(", ")}</DefinitionRow>
@@ -124,7 +124,7 @@ function ModuleItem({ m, n, enrolled, done, busy, onToggle }: { m: CourseModule;
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
           {enrolled ? (done ? <CheckCircle2 aria-hidden className="size-5 shrink-0 text-forest" /> : <Circle aria-hidden className="size-5 shrink-0 text-ink-secondary" />) : <span aria-hidden className="w-5 shrink-0 text-center font-mono text-caption text-ink-secondary">{n}</span>}
-          <span className="flex-1 font-medium" lang={t.lang}>{fr ? "Module" : "Module"} {n} — {t.text}{enrolled && <span className="sr-only">{done ? (fr ? " (terminé)" : " (done)") : ""}</span>}</span>
+          <span className="flex-1 font-medium" lang={t.lang}>Module {n}. {t.text}{enrolled && <span className="sr-only">{done ? (fr ? " (terminé)" : " (done)") : ""}</span>}</span>
           {m.duration_minutes && <span className="inline-flex items-center gap-1 text-caption text-ink-secondary"><Clock aria-hidden className="size-3.5" />{m.duration_minutes} min</span>}
         </summary>
         <div className="space-y-4 border-t hairline p-4">

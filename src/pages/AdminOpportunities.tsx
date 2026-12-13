@@ -75,7 +75,7 @@ function Inner() {
                   return (
                     <tr key={o.id} className="border-b hairline align-top last:border-0">
                       <th scope="row" className="p-3 text-left font-medium"><span lang={title.lang}>{title.text || (fr ? "(sans titre)" : "(untitled)")}</span>
-                        <span className="block text-caption font-normal text-ink-secondary">{labelOf(OPP_KIND, o.kind, lang)} · {o.organiser || "—"}</span>
+                        <span className="block text-caption font-normal text-ink-secondary">{labelOf(OPP_KIND, o.kind, lang)} · {o.organiser || (fr ? "Organisateur non renseigné" : "Organiser not given")}</span>
                         {(o.deadline || o.rolling) && <span className="block font-normal"><DeadlineBadge o={o} /></span>}</th>
                       <td className="p-3"><StatusBadge s={o.status} /></td>
                       <td className="p-3 text-caption">{missing.length ? <span className="text-status-error">✕ {fr ? "Manque : " : "Missing: "}{missing.join(", ")}</span> : <span className="text-forest">✓ {fr ? "Prête à publier" : "Ready to publish"}</span>}</td>

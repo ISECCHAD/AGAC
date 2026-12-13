@@ -35,7 +35,7 @@ export default function PublicationPage() {
           {abstract && <section className="mt-8"><h2 className="mb-2 text-h3">{fr ? "Résumé" : "Abstract"}</h2><p lang={abstractLang} className="max-w-prose whitespace-pre-line">{abstract}</p></section>}
           <dl className="mt-10">
             <DefinitionRow term={fr ? "Auteur(s)" : "Author(s)"}>{p.authors.join(", ")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Date" : "Date"}>{p.published_on ? fmtDate(p.published_on, lang) : "—"}</DefinitionRow>
+            <DefinitionRow term={fr ? "Date" : "Date"}>{p.published_on ? fmtDate(p.published_on, lang) : (fr ? "Non datée" : "Undated")}</DefinitionRow>
             <DefinitionRow term={fr ? "Source" : "Source"}>
               {p.publisher}
               {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="link ml-2 inline-flex items-center gap-1">{fr ? "Consulter le document" : "Open the document"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a>}
@@ -43,7 +43,7 @@ export default function PublicationPage() {
             <DefinitionRow term={fr ? "Langue" : "Language"}>{labelOf(LANG_NAME, p.language, lang)}</DefinitionRow>
             <DefinitionRow term={fr ? "Thèmes" : "Themes"}>{p.themes.map((x) => labelOf(THEMES, x, lang)).join(", ")}</DefinitionRow>
             <DefinitionRow term={fr ? "Pertinence géographique" : "Geographic relevance"}>{p.geographies.map((x) => labelOf(GEO, x, lang)).join(", ")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Statut éditorial" : "Editorial status"}>{fr ? "Publié — métadonnées vérifiées par l'équipe AGAC" : "Published — metadata checked by the AGAC team"}</DefinitionRow>
+            <DefinitionRow term={fr ? "Statut éditorial" : "Editorial status"}>{fr ? "Publié, métadonnées vérifiées par l'équipe AGAC" : "Published, metadata checked by the AGAC team"}</DefinitionRow>
           </dl>
           {p.references_text && <section className="mt-10"><h2 className="mb-2 text-h3">{fr ? "Références" : "References"}</h2><p className="whitespace-pre-line text-small text-ink-secondary">{p.references_text}</p></section>}
           <section className="mt-10 rounded-lg border hairline bg-surface-elevated p-5">

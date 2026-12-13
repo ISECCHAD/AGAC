@@ -101,7 +101,7 @@ export function EmissionsDashboard() {
         {tiles.map((tl) => (
           <li key={tl.label} className="rounded-lg border hairline bg-surface-elevated p-4">
             <p className="text-caption text-ink-secondary">{tl.label}{tl.v ? ` · ${tl.v[0]}` : ""}</p>
-            <p className={tl.strong ? "mt-1 text-h2 font-semibold text-ink" : "mt-1 text-h3 font-semibold text-ink"}>{tl.v ? fmt(tl.v[1]) : "—"}</p>
+            <p className={tl.strong ? "mt-1 text-h2 font-semibold text-ink" : "mt-1 text-h3 font-semibold text-ink"}>{tl.v ? fmt(tl.v[1]) : (fr ? "n.d." : "n/a")}</p>
             <p className="text-caption text-ink-secondary">{unit}</p>
           </li>
         ))}
@@ -117,15 +117,15 @@ export function EmissionsDashboard() {
       <div className="grid items-start gap-6 xl:grid-cols-[1.35fr_1fr]">
         <figure className="min-w-0 rounded-lg border hairline bg-white p-4">
           <figcaption className="mb-3 space-y-2">
-            <p className="text-small font-semibold text-ink">{meta.name[lang]} — {meta.compare ? (fr ? `${cname}, Afrique et monde` : `${cname}, Africa and world`) : cname}, {view.series[0].values[0]?.[0]}–{view.series[0].values[view.series[0].values.length - 1]?.[0]}</p>
+            <p className="text-small font-semibold text-ink">{meta.name[lang]}, {meta.compare ? (fr ? `${cname}, Afrique et monde` : `${cname}, Africa and world`) : cname}, {view.series[0].values[0]?.[0]} {fr ? "à" : "to"} {view.series[0].values[view.series[0].values.length - 1]?.[0]}</p>
             <LineLegend series={view.series} />
           </figcaption>
           {view.series[0].values.length
-            ? <LineChart height={400} series={view.series} format={fmt} unit={unit} label={`${meta.name[lang]} — ${view.series.map((s) => s.label).join(", ")}`} />
+            ? <LineChart height={400} series={view.series} format={fmt} unit={unit} label={`${meta.name[lang]}, ${view.series.map((s) => s.label).join(", ")}`} />
             : <p className="py-16 text-center text-small text-ink-secondary">{fr ? "Pas de données pour ce pays." : "No data for this country."}</p>}
         </figure>
         <figure className="min-w-0 rounded-lg border hairline bg-white p-4">
-          <figcaption className="mb-3 text-small font-semibold text-ink">{meta.name[lang]} — {fr ? "Afrique" : "Africa"}, {view.year}</figcaption>
+          <figcaption className="mb-3 text-small font-semibold text-ink">{meta.name[lang]}, {fr ? "Afrique" : "Africa"}, {view.year}</figcaption>
           <ChoroplethMap values={view.byIso} names={names} selected={iso} onSelect={setIso} format={fmt} breaks={view.breaks}
             label={fr ? `Carte de l'Afrique : ${meta.name.fr}, ${view.year}. Les valeurs figurent dans le tableau de données.` : `Map of Africa: ${meta.name.en}, ${view.year}. Values are listed in the data table.`}
             noDataLabel={fr ? "Pas de données" : "No data"} />
@@ -140,7 +140,7 @@ export function EmissionsDashboard() {
           <dt className="font-semibold">{fr ? "À savoir" : "Good to know"}</dt><dd className="mb-3 text-ink-secondary">{meta.caveat[lang]}</dd>
           <dt className="font-semibold">{fr ? "Nature" : "Nature"}</dt><dd className="mb-3 text-ink-secondary">{fr ? "Estimations nationales publiées (inventaires et modèles), non des mesures locales." : "Published national estimates (inventories and models), not local measurements."}</dd>
           <dt className="font-semibold">{fr ? "Source" : "Source"}</dt>
-          <dd className="text-ink-secondary">{src.source} — {fr ? "traitement" : "processed by"} {data.meta.publisher}. <a className="link inline-flex items-center gap-1" href={data.meta.url} target="_blank" rel="noopener noreferrer">{data.meta.dataset}<ExternalLink aria-hidden className="size-3" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a></dd>
+          <dd className="text-ink-secondary">{src.source.replace(/\s[–—]\s/g, ", ")}, {fr ? "traitement" : "processed by"} {data.meta.publisher}. <a className="link inline-flex items-center gap-1" href={data.meta.url} target="_blank" rel="noopener noreferrer">{data.meta.dataset}<ExternalLink aria-hidden className="size-3" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a></dd>
         </dl>
         <div className="space-y-3 rounded-lg border hairline bg-surface-elevated p-5 text-small">
           <p className="font-semibold">{fr ? "Provenance des données" : "Data provenance"}</p>
@@ -155,11 +155,11 @@ export function EmissionsDashboard() {
         <div className="grid gap-6 border-t hairline p-4 lg:grid-cols-2">
           <div tabIndex={0} role="region" aria-label={fr ? "Séries temporelles (tableau)" : "Time series (table)"} className="max-h-96 overflow-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal">
             <table className="w-full text-left text-small">
-              <caption className="mb-2 text-left text-caption text-ink-secondary">{meta.name[lang]} ({unit}) — {view.series.map((s) => s.label).join(", ")}</caption>
+              <caption className="mb-2 text-left text-caption text-ink-secondary">{meta.name[lang]} ({unit}), {view.series.map((s) => s.label).join(", ")}</caption>
               <thead className="sticky top-0 bg-surface-elevated"><tr><th scope="col" className="py-1 pr-3">{fr ? "Année" : "Year"}</th>{view.series.map((s) => <th key={s.id} scope="col" className="py-1 pr-3 text-right">{s.label}</th>)}</tr></thead>
               <tbody style={{ fontVariantNumeric: "tabular-nums" }}>
                 {[...new Set(view.series.flatMap((s) => s.values.map(([y]) => y)))].sort((a, b) => b - a).map((y) => (
-                  <tr key={y} className="border-t hairline"><th scope="row" className="py-1 pr-3 font-normal">{y}</th>{view.series.map((s) => { const v = s.values.find(([yy]) => yy === y)?.[1]; return <td key={s.id} className="py-1 pr-3 text-right">{v == null ? "—" : fmt(v)}</td>; })}</tr>
+                  <tr key={y} className="border-t hairline"><th scope="row" className="py-1 pr-3 font-normal">{y}</th>{view.series.map((s) => { const v = s.values.find(([yy]) => yy === y)?.[1]; return <td key={s.id} className="py-1 pr-3 text-right">{v == null ? (fr ? "n.d." : "n/a") : fmt(v)}</td>; })}</tr>
                 ))}
               </tbody>
             </table>

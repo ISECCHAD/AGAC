@@ -97,7 +97,7 @@ function PublicationCard({ p }: { p: Publication }) {
         <span className="text-ink-secondary">{p.published_on?.slice(0, 4)} · {labelOf(LANG_NAME, p.language, lang)}</span>
       </div>
       <h3 className="mt-2 text-h3" lang={p.language}><Link to={to("datalab", p.slug)} className="after:absolute after:inset-0">{p.title}</Link></h3>
-      <p className="mt-1 text-small text-ink-secondary">{p.authors.join(", ")}{p.publisher ? ` — ${p.publisher}` : ""}</p>
+      <p className="mt-1 text-small text-ink-secondary">{p.authors.join(", ")}{p.publisher ? `, ${p.publisher}` : ""}</p>
       {abstract && <p className="mt-2 line-clamp-2 text-small">{abstract}</p>}
       <div className="mt-3 flex flex-wrap gap-1.5">{p.themes.map((th) => <Tag key={th} tone="water">{labelOf(THEMES, th, lang)}</Tag>)}{p.geographies.map((g) => <Tag key={g}>{labelOf(GEO, g, lang)}</Tag>)}</div>
     </li>

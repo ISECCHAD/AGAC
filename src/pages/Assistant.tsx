@@ -98,7 +98,7 @@ export default function Assistant() {
           <aside className="space-y-5" aria-label={fr ? "Fonctionnement et limites" : "How it works and limits"}>
             <Notice tone="integrity" title={fr ? "Comment l'assistant répond" : "How the assistant answers"}>
               <ul className="list-disc space-y-1 pl-4">
-                <li>{fr ? "Il cherche d'abord dans les contenus publiés de la plateforme — jamais les brouillons." : "It first searches the platform's published content — never drafts."}</li>
+                <li>{fr ? "Il cherche d'abord dans les contenus publiés de la plateforme, jamais dans les brouillons." : "It first searches the platform's published content, never in drafts."}</li>
                 <li>{fr ? "S'il ne trouve rien de pertinent, il le dit, sans répondre de mémoire." : "If nothing relevant is found, it says so rather than answering from memory."}</li>
                 <li>{fr ? "Chaque affirmation renvoie à une source numérotée que vous pouvez ouvrir." : "Every statement links to a numbered source you can open."}</li>
               </ul>

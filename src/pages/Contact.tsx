@@ -41,8 +41,8 @@ export default function Contact() {
       return;
     }
     const topic = TOPICS.find((t) => t.v === v("topic"))!;
-    const subject = `[AGAC Intelligence] ${fr ? topic.fr : topic.en} — ${v("name")}`;
-    const body = `${v("message")}\n\n— ${v("name")}${v("org") ? `, ${v("org")}` : ""}\n${v("email")}`;
+    const subject = `[AGAC Intelligence] ${fr ? topic.fr : topic.en}, ${v("name")}`;
+    const body = `${v("message")}\n\n${v("name")}${v("org") ? `, ${v("org")}` : ""}\n${v("email")}`;
     window.location.href = `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setDone(true);
   }

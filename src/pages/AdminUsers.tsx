@@ -46,7 +46,7 @@ function Inner() {
     const sb = await getSupabase();
     const res = on ? await sb.from("user_roles").insert({ user_id: u.id, role }) : await sb.from("user_roles").delete().match({ user_id: u.id, role });
     if (res.error) setFlash((fr ? "Refusé par le serveur : " : "Refused by the server: ") + res.error.message);
-    else setFlash(`${u.display_name} — ${ROLE_LABEL[role][lang]} ${on ? (fr ? "attribué" : "granted") : (fr ? "retiré" : "removed")}`);
+    else setFlash(`${u.display_name}, ${ROLE_LABEL[role][lang]} ${on ? (fr ? "attribué" : "granted") : (fr ? "retiré" : "removed")}`);
     await load();
   }
 
@@ -73,14 +73,14 @@ function Inner() {
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id} className="border-b hairline last:border-0">
-                    <th scope="row" className="p-3 text-left font-medium">{u.display_name}<span className="block font-mono text-caption font-normal text-ink-secondary">{u.country_code ?? "—"} · {u.created_at.slice(0, 10)}</span></th>
+                    <th scope="row" className="p-3 text-left font-medium">{u.display_name}<span className="block font-mono text-caption font-normal text-ink-secondary">{u.country_code ?? (fr ? "pays n.d." : "country n/a")} · {u.created_at.slice(0, 10)}</span></th>
                     {ROLES.map((r) => {
                       const has = u.roles.includes(r);
                       const self = u.id === auth.session?.user.id && r === "admin";
                       return (
                         <td key={r} className="p-3 text-center">
                           <input type="checkbox" className="size-4 accent-canopy" checked={has} disabled={self}
-                            aria-label={`${ROLE_LABEL[r][lang]} — ${u.display_name}`} onChange={(e) => toggle(u, r, e.target.checked)} />
+                            aria-label={`${ROLE_LABEL[r][lang]}, ${u.display_name}`} onChange={(e) => toggle(u, r, e.target.checked)} />
                         </td>
                       );
                     })}

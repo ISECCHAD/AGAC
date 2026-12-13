@@ -30,38 +30,38 @@ const H = {
   programmes: { fr: "Découvrir les programmes", en: "Discover the programmes" },
   scroll: { fr: "Défiler", en: "Scroll" },
   spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform" },
-  spacesTitle: { fr: "Des capacités connectées, pas des sites séparés.", en: "Connected capabilities, not separate websites." },
-  spacesLead: { fr: "Un compte, une recherche, un système de design. Chaque espace indique honnêtement ce qui fonctionne déjà et ce qui arrive.", en: "One account, one search, one design system. Each space states honestly what already works and what is coming." },
+  spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act." },
+  spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space" },
   heroLead: {
     fr: "Une infrastructure panafricaine qui connecte données climatiques, connaissances, formation, leadership et innovation pour renforcer la capacité d'action des nouvelles générations.",
     en: "A Pan-African infrastructure connecting climate data, knowledge, learning, leadership and innovation to strengthen the capacity of new generations to act.",
   },
-  mapLabel: { fr: "Carte de l'Afrique — le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa — Chad, the reference territory, is highlighted." },
+  mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted." },
   coverage: { fr: "Couverture géographique", en: "Geographic coverage" },
   stage: { active: { fr: "Territoire de référence", en: "Reference territory" }, next: { fr: "Prochaine étape", en: "Next stage" }, later: { fr: "Ambition", en: "Ambition" } },
   missionEyebrow: { fr: "Mission institutionnelle", en: "Institutional mission" },
-  missionTitle: { fr: "De la donnée à l'impact, dans un seul écosystème.", en: "From evidence to impact, in one ecosystem." },
+  missionTitle: { fr: "De la donnée à l'action, sur une seule plateforme.", en: "From evidence to action, on a single platform." },
   missionLead: {
-    fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence relie, dans un même produit, les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
-    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence connects climate evidence, knowledge production, capacity development and collective action in a single product.",
+    fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence réunit sur une même plateforme les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
+    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one platform.",
   },
-  intelEyebrow: { fr: "Aperçu — Intelligence climatique", en: "Preview — Climate Intelligence" },
+  intelEyebrow: { fr: "Aperçu de l'intelligence climatique", en: "Climate Intelligence preview" },
   intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations." },
   intelLead: {
     fr: "Un premier tableau de bord sourcé est en ligne : émissions et contribution au réchauffement pour 54 pays africains (Our World in Data). Les indicateurs territoriaux du Tchad ci-dessous afficheront des valeurs lorsque leurs sources seront connectées et validées.",
     en: "A first sourced dashboard is live: emissions and contribution to warming for 54 African countries (Our World in Data). The Chad territorial indicators below will show values once their sources are connected and validated.",
   },
-  notConnected: { fr: "Source identifiée — non connectée", en: "Source identified — not connected" },
+  notConnected: { fr: "Source identifiée, non connectée", en: "Source identified, not connected" },
   openCatalogue: { fr: "Ouvrir le catalogue d'indicateurs", en: "Open the indicator catalogue" },
   archiveEyebrow: { fr: "Archive institutionnelle", en: "Institutional archive" },
   archiveTitle: { fr: "AGAC 2025, en chiffres.", en: "AGAC 2025, in figures." },
   archiveLead: {
-    fr: "Chiffres de l'édition 2025, présentés comme des activités et une participation — pas comme un impact. Chaque chiffre affiche son état de validation.",
-    en: "Figures from the 2025 edition, presented as activities and participation — not impact. Every figure shows its validation state.",
+    fr: "Chiffres de l'édition 2025, présentés comme des activités et une participation, et non comme un impact. Chaque chiffre affiche son état de validation.",
+    en: "Figures from the 2025 edition, presented as activities and participation, not as impact. Every figure shows its validation state.",
   },
   openArchive: { fr: "Consulter l'archive 2025", en: "Open the 2025 archive" },
-  partnersEyebrow: { fr: "Nos partenaires — AGAC 2025", en: "Our Partners — AGAC 2025" },
+  partnersEyebrow: { fr: "Nos partenaires AGAC 2025", en: "Our AGAC 2025 partners" },
   partnersTitle: { fr: "Une édition rendue possible par un engagement collectif.", en: "An edition made possible by collective commitment." },
   partnersCta: { fr: "Découvrir tous les partenaires AGAC 2025", en: "Discover all AGAC 2025 partners" },
   achievementsEyebrow: { fr: "Réalisations documentées", en: "Documented achievements" },
@@ -181,8 +181,8 @@ export default function Home() {
             <div className="rounded-lg border hairline bg-surface-elevated p-4">
               <AfricaMap emphasis="sahel" variant="light" label={t(H.mapLabel)} className="mx-auto max-w-[19rem]" />
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-caption text-ink-secondary">
-                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-canopy" />{lang === "fr" ? "Tchad — territoire de référence" : "Chad — reference territory"}</li>
-                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-leaf [background-image:repeating-linear-gradient(45deg,rgb(var(--moss)/.6)_0_1.5px,transparent_1.5px_4px)]" />{lang === "fr" ? "Sahel — prochaine étape" : "Sahel — next stage"}</li>
+                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-canopy" />{lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"}</li>
+                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-leaf [background-image:repeating-linear-gradient(45deg,rgb(var(--moss)/.6)_0_1.5px,transparent_1.5px_4px)]" />{lang === "fr" ? "Sahel, prochaine étape" : "Sahel, next stage"}</li>
               </ul>
             </div>
           </div>

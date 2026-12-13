@@ -37,7 +37,7 @@ export default function Partners() {
     const okQ = !q.trim() || (p.name.fr + " " + p.name.en + " " + (p.shortName ?? "")).toLowerCase().includes(q.trim().toLowerCase());
     return okCat && okQ;
   });
-  const title = lang === "fr" ? "Nos partenaires — AGAC 2025" : "Our Partners — AGAC 2025";
+  const title = lang === "fr" ? "Nos partenaires AGAC 2025" : "Our AGAC 2025 partners";
   const chip = (on: boolean) => cn("rounded-full border px-3 py-1 text-caption font-medium", on ? "border-canopy bg-canopy text-ivory" : "border-line-strong/60 bg-surface-elevated hover:border-canopy");
 
   return (

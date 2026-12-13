@@ -145,7 +145,7 @@ export function Typewriter({ phrases, className, labels }: { phrases: string[]; 
   return (
     <div className={cn("flex items-start gap-3", className)}>
       <p className="stack min-w-0 flex-1">
-        <span className="sr-only">{phrases.join(" — ")}</span>
+        <span className="sr-only">{phrases.join(" ")}</span>
         <span aria-hidden className="invisible">{longest}</span>
         <span aria-hidden>{text}<span className={cn("caret", paused && "caret-paused")} /></span>
       </p>

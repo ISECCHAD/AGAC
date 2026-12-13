@@ -60,7 +60,7 @@ function AdminPartnersInner() {
 
   return (
     <>
-      <Seo title={fr ? "Administration — partenaires" : "Admin — partners"} noindex />
+      <Seo title={fr ? "Administration des partenaires" : "Partner administration"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">CMS</p><h1 className="text-h1">{fr ? "Gestion des partenaires" : "Partner management"}</h1></div>
@@ -77,7 +77,7 @@ function AdminPartnersInner() {
               : `Every action is checked by the database (Row Level Security). ${auth.isAdmin ? "As an administrator, you can validate and publish." : "As an editor, you prepare and submit; publishing is reserved for administrators. Editing a published record sends it back to validation."}`}
           </Notice>
         ) : (
-        <Notice tone="locked" className="mb-6" title={fr ? "Prototype local — non sécurisé" : "Local prototype — not secured"}>
+        <Notice tone="locked" className="mb-6" title={fr ? "Prototype local, non sécurisé" : "Local prototype, not secured"}>
           {fr
             ? "Les modifications sont enregistrées uniquement dans ce navigateur (localStorage) et n'affectent aucun autre visiteur. En production, cet écran sera réservé aux administrateurs authentifiés et chaque écriture sera contrôlée côté serveur par les politiques RLS de Supabase (voir supabase/migrations)."
             : "Changes are stored only in this browser (localStorage) and affect no other visitor. In production this screen is restricted to authenticated administrators and every write is enforced server-side by Supabase RLS policies (see supabase/migrations)."}
@@ -110,7 +110,7 @@ function AdminPartnersInner() {
                     <td className="p-3"><div className="w-24"><PartnerLogo partner={p} size="sm" className="!h-14 border hairline !p-2" /></div></td>
                     <td className="p-3">
                       <p className="font-medium">{t(p.name) || <em className="text-ink-secondary">{fr ? "(sans nom)" : "(unnamed)"}</em>}</p>
-                      <p className="font-mono text-caption text-ink-secondary">/{p.slug || "—"} · {p.editions.map((e) => e.edition).join(", ")}</p>
+                      <p className="font-mono text-caption text-ink-secondary">/{p.slug || (fr ? "adresse à définir" : "address to set")} · {p.editions.map((e) => e.edition).join(", ")}</p>
                       {p.adminNote && <p className="mt-1 flex max-w-md gap-1 text-caption text-status-warning"><ShieldAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />{p.adminNote}</p>}
                     </td>
                     <td className="p-3"><span className={cn("inline-block rounded-full border px-2 py-0.5 text-caption font-medium", STATUS_STYLE[p.status])}>{t(STATUS_LABEL[p.status])}</span></td>
@@ -229,7 +229,7 @@ function Editor({ initial, onClose, onSaved }: { initial: Partner; onClose: () =
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="mb-1 text-meta font-semibold uppercase text-ink-secondary">{fr ? `Relation — édition ${link.edition}` : `Relationship — ${link.edition} edition`}</legend>
+            <legend className="mb-1 text-meta font-semibold uppercase text-ink-secondary">{fr ? `Relation, édition ${link.edition}` : `Relationship, ${link.edition} edition`}</legend>
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(CATEGORY_LABEL) as PartnerCategory[]).map((c) => (
                 <label key={c} className="flex items-center gap-2 text-small">

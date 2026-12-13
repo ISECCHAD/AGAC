@@ -67,7 +67,7 @@ function Inner() {
                   const missing = publicationBlockers(p, fr);
                   return (
                     <tr key={p.id} className="border-b hairline align-top last:border-0">
-                      <th scope="row" className="p-3 text-left font-medium">{p.title}<span className="block text-caption font-normal text-ink-secondary">{labelOf(PUBLICATION_TYPE, p.doc_type, lang)} · {p.authors.join(", ") || "—"} · {p.published_on ?? "—"}</span></th>
+                      <th scope="row" className="p-3 text-left font-medium">{p.title}<span className="block text-caption font-normal text-ink-secondary">{labelOf(PUBLICATION_TYPE, p.doc_type, lang)} · {p.authors.join(", ") || "n.d."} · {p.published_on ?? "n.d."}</span></th>
                       <td className="p-3"><StatusBadge s={p.status} /></td>
                       <td className="p-3 text-caption">{missing.length ? <span className="text-status-error">✕ {fr ? "Manque : " : "Missing: "}{missing.join(", ")}</span> : <span className="text-forest">✓ {fr ? "Métadonnées complètes" : "Metadata complete"}</span>}</td>
                       <td className="p-3"><div className="flex flex-wrap justify-end gap-1.5">
@@ -122,7 +122,7 @@ function PublicationEditor({ initial, onClose, onSaved }: { initial: Partial<Pub
       footer={<><Button variant="secondary" onClick={onClose}>{fr ? "Annuler" : "Cancel"}</Button><Button onClick={save} disabled={busy} aria-busy={busy}>{busy ? (fr ? "Enregistrement…" : "Saving…") : (fr ? "Enregistrer" : "Save")}</Button></>}>
       {err && <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{err}</div>}
       <label className="block text-small font-medium">{fr ? "Titre (dans la langue du document)" : "Title (in the document's language)"}<input autoFocus className={inputCls} value={p.title ?? ""} onChange={(e) => set({ title: e.target.value })} /></label>
-      <label className="block text-small font-medium">{fr ? "Auteur(s) — séparés par « ; »" : "Author(s) — separated by “;”"}<input className={inputCls} value={authors} onChange={(e) => setAuthors(e.target.value)} placeholder="Nom, P.; Name, F." /></label>
+      <label className="block text-small font-medium">{fr ? "Auteur(s), séparés par « ; »" : "Author(s), separated by “;”"}<input className={inputCls} value={authors} onChange={(e) => setAuthors(e.target.value)} placeholder="Nom, P.; Name, F." /></label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-small font-medium">{fr ? "Source / éditeur" : "Source / publisher"}<input className={inputCls} value={p.publisher ?? ""} onChange={(e) => set({ publisher: e.target.value })} /></label>
         <label className="block text-small font-medium">{fr ? "Date de publication" : "Publication date"}<input type="date" className={inputCls} value={p.published_on ?? ""} onChange={(e) => set({ published_on: e.target.value })} /></label>
