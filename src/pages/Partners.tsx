@@ -44,7 +44,7 @@ export default function Partners() {
   return (
     <>
       <Seo title={title} description={t(PARTNERS_INTRO).slice(0, 155)} />
-      <PageHeader eyebrow={lang === "fr" ? "Partenaires institutionnels" : "Institutional partners"} title={title}>
+      <PageHeader scene="futures" eyebrow={lang === "fr" ? "Partenaires institutionnels" : "Institutional partners"} title={title}>
         <blockquote className="max-w-measure border-l-2 border-leaf pl-5 text-body-lg text-ink-secondary">{t(PARTNERS_INTRO)}</blockquote>
       </PageHeader>
 

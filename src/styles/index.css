@@ -86,3 +86,12 @@
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
   @keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 }
+
+/* Cinematic backgrounds: slow drift of the poster photo, fade-in of a licensed video */
+.backdrop-light-mask { mask-image: linear-gradient(to right, transparent, #000 35%); -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); }
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop-drift { animation: backdrop-drift 48s ease-in-out infinite alternate; transform-origin: 60% 45%; will-change: transform; }
+  .backdrop-fade-in { animation: backdrop-fade-in 1.6s var(--ease-emph, ease) both; }
+  @keyframes backdrop-drift { from { transform: scale(1.06) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+  @keyframes backdrop-fade-in { from { opacity: 0; } }
+}

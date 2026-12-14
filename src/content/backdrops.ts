@@ -1,0 +1,46 @@
+import { AGAC_2025_PHOTOS, PHOTOS, type PhotoRecord } from "@/content/photos";
+
+/**
+ * Cinematic backgrounds, "Le Sahel. Notre avenir."
+ *
+ * Each scene has a poster photograph (always shown first, and kept whenever video is not
+ * appropriate) and an optional video. Video slots stay `null` until ISEC CHAD supplies footage
+ * whose licence has been checked: no URL is ever invented and no footage is downloaded at random.
+ * The expected files and encoding settings are listed in docs/VIDEO-ASSETS.md.
+ */
+export type VideoSources = {
+  /** H.264 MP4, 1920×1080 (16:9), muted, seamless loop. */
+  mp4: string;
+  /** Optional WebM (VP9) alternative of the same cut. */
+  webm?: string;
+  /** Optional lighter cut for screens under 768 px (960×540 or vertical 720×1280). Without it, phones keep the photo. */
+  mobileMp4?: string;
+  credit: string;
+  licence: string;
+  licenceCheckedOn: string;
+};
+
+export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures";
+
+export type Scene = {
+  id: SceneId;
+  poster: PhotoRecord;
+  /** Focal point of the poster for object-position (keeps the subject in frame when cropped). */
+  focus: string;
+  /** The poster carries printed annotations (NASA labels): soften it so they do not read as text. */
+  annotated?: boolean;
+  video: VideoSources | null;
+};
+
+export const SCENES: Record<SceneId, Scene> = {
+  // A. Le Sahel: Lake Chad seen from the ISS
+  sahel: { id: "sahel", annotated: true, poster: PHOTOS.lakeChadIss2025, focus: "55% 45%", video: null },
+  // B. Défis climatiques: the lake's water and vegetation, Landsat 8
+  challenges: { id: "challenges", annotated: true, poster: PHOTOS.lakeChadLandsat2017, focus: "50% 50%", video: null },
+  // C. La jeunesse en action: AGAC 2025 forum, N'Djamena
+  youth: { id: "youth", poster: AGAC_2025_PHOTOS.forumJyEtais, focus: "50% 35%", video: null },
+  // D. Solutions: AGAC 2025 forum exchanges
+  solutions: { id: "solutions", poster: AGAC_2025_PHOTOS.forumEchange, focus: "50% 40%", video: null },
+  // E. Avenirs climatiques africains: Lake Iro, southern Chad, from the ISS
+  futures: { id: "futures", annotated: true, poster: PHOTOS.lakeIroIss2024, focus: "50% 50%", video: null },
+};

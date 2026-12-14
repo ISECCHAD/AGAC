@@ -67,7 +67,7 @@ export default function Intelligence() {
   return (
     <>
       <Seo title={t(C.title)} description={t(C.lead)} />
-      <PageHeader eyebrow={<>01 · AGAC Intelligence</>} title={t(C.title)} lead={t(C.lead)}>
+      <PageHeader scene="challenges" eyebrow={<>01 · AGAC Intelligence</>} title={t(C.title)} lead={t(C.lead)}>
         <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={pillar.status} /><Tag>{pillar.phase}</Tag></div>
       </PageHeader>
 

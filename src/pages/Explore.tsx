@@ -18,7 +18,7 @@ export default function Explore() {
   return (
     <>
       <Seo title={t(UI.explore)} />
-      <PageHeader eyebrow="AGAC Intelligence" title={t(UI.explore)} lead={lang === "fr" ? "Ce qui est disponible aujourd'hui et ce qui arrive ensuite, clairement distingués." : "What is available today and what comes next, clearly set apart."} />
+      <PageHeader scene="futures" eyebrow="AGAC Intelligence" title={t(UI.explore)} lead={lang === "fr" ? "Ce qui est disponible aujourd'hui et ce qui arrive ensuite, clairement distingués." : "What is available today and what comes next, clearly set apart."} />
       <Section className="!pt-10">
         <h2 className="mb-5 text-h3">{lang === "fr" ? "Disponible maintenant" : "Available now"}</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -26,7 +26,7 @@ export default function Archive() {
   return (
     <>
       <Seo title={title} />
-      <PageHeader eyebrow={lang === "fr" ? "Patrimoine institutionnel" : "Institutional heritage"} title={title}
+      <PageHeader scene="youth" eyebrow={lang === "fr" ? "Patrimoine institutionnel" : "Institutional heritage"} title={title}
         lead={lang === "fr" ? "Le registre de la première édition de l'Académie : ce qui a été organisé, qui y a participé, ce qui a été produit et ce qui reste à mesurer." : "The record of the Academy's first edition: what was organised, who took part, what was produced and what remains to be measured."} />
       <Section className="!pt-10">
         <Notice tone="warning" title={lang === "fr" ? "Validation documentaire en cours" : "Documentary validation in progress"} className="mb-14">
