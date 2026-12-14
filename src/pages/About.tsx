@@ -30,7 +30,7 @@ export default function About() {
   return (
     <>
       <Seo title={t(A.title)} description={t(A.lead)} />
-      <PageHeader eyebrow={t(UI.institution)} title={t(A.title)} lead={t(A.lead)} />
+      <PageHeader scene="sahel" eyebrow={t(UI.institution)} title={t(A.title)} lead={t(A.lead)} />
       <Section>
         <div className="grid gap-px overflow-hidden rounded-lg border hairline bg-line-subtle md:grid-cols-2">
           {A.blocks.map((b, i) => (

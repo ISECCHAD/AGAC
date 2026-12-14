@@ -16,6 +16,7 @@ import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
 import { Counter, Reveal, SplitWords, Stagger, Typewriter, useParallax } from "@/components/motion";
 import { Photo } from "@/components/Photo";
+import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { PHOTOS } from "@/content/photos";
 
 const H = {
@@ -95,8 +96,9 @@ export default function Home() {
 
       {/* 1 — HERO: monumental title, typewriter, progressive subtitle; the header floats over it */}
       <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse lg:min-h-[calc(100svh-2.25rem)]">
-        <div ref={topoRef} aria-hidden className="absolute inset-0"><TopoField /></div>
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_75%_40%,rgb(var(--forest)/0.9),transparent_70%)]" />
+        <CinematicBackdrop scene="sahel" priority />
+        <div ref={topoRef} aria-hidden className="absolute inset-0 opacity-60"><TopoField /></div>
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_60%_at_75%_40%,rgb(var(--forest)/0.55),transparent_70%)]" />
         <div className="container relative grid flex-1 items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.35fr_1fr] lg:py-16">
           <div className="space-y-7">
             <p className="eyebrow fade-in">{t(UI.positioning)}</p>
@@ -207,7 +209,7 @@ export default function Home() {
       </Section>
 
       {/* 8 — AGAC 2025 ARCHIVE */}
-      <Section tone="dark" labelledBy="archive-title" className="relative overflow-hidden">
+      <Section tone="dark" labelledBy="archive-title" backdrop={<CinematicBackdrop scene="youth" />}>
         <SectionHeader dark id="archive-title" eyebrow={t(H.archiveEyebrow)} title={t(H.archiveTitle)} lead={t(H.archiveLead)}
           action={<ButtonLink to={to("archive")} variant="inverse-outline">{t(H.openArchive)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>} />
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">

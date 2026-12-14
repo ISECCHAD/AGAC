@@ -79,7 +79,7 @@ export default function Innovation() {
   return (
     <>
       <Seo title={t(p.name)} description={t(p.summary)} />
-      <PageHeader eyebrow={`${p.index} · ${t(p.tagline)}`} title={t(p.name)} lead={t(p.summary)}>
+      <PageHeader scene="solutions" eyebrow={`${p.index} · ${t(p.tagline)}`} title={t(p.name)} lead={t(p.summary)}>
         <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{p.phase}</Tag></div>
       </PageHeader>
       <Section className="!pt-10">

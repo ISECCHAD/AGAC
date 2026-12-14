@@ -1,3 +1,5 @@
+import { CinematicBackdrop } from "@/components/CinematicBackdrop";
+import type { SceneId } from "@/content/backdrops";
 import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, CircleDashed, Clock3, Eye, Info, Lock, Hammer, Ban } from "lucide-react";
@@ -97,11 +99,12 @@ export function EmptyState({ icon: Icon = Clock3, title, children, action, class
 }
 
 /* --------------------------------- Layout ---------------------------------- */
-export function Section({ id, className, children, tone = "default", labelledBy }: { id?: string; className?: string; children: ReactNode; tone?: "default" | "sand" | "dark" | "white"; labelledBy?: string }) {
+export function Section({ id, className, children, tone = "default", labelledBy, backdrop }: { id?: string; className?: string; children: ReactNode; tone?: "default" | "sand" | "dark" | "white"; labelledBy?: string; /** background layer (e.g. a cinematic scene) */ backdrop?: ReactNode }) {
   const tones = { default: "", sand: "bg-sand/50", white: "bg-surface-elevated", dark: "bg-canopy text-ink-inverse on-dark" };
   return (
-    <section id={id} aria-labelledby={labelledBy} className={cn("py-16 md:py-24", tones[tone], className)}>
-      <div className="container">{children}</div>
+    <section id={id} aria-labelledby={labelledBy} className={cn("py-16 md:py-24", !!backdrop && "relative overflow-hidden", tones[tone], className)}>
+      {backdrop}
+      <div className={cn("container", !!backdrop && "relative")}>{children}</div>
     </section>
   );
 }
@@ -119,9 +122,10 @@ export function SectionHeader({ id, eyebrow, title, lead, action, dark, classNam
   );
 }
 
-export function PageHeader({ eyebrow, title, lead, children }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, lead, children, scene }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode; /** cinematic background, soft panel on the right */ scene?: SceneId }) {
   return (
     <header className="relative overflow-hidden border-b hairline bg-surface">
+      {scene && <CinematicBackdrop scene={scene} variant="light" priority />}
       <TopoField tone="light" className="opacity-70 [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
       <div className="container relative py-14 md:py-20">
         <div className="max-w-3xl space-y-4">
