@@ -340,3 +340,11 @@ Défaut trouvé et corrigé : l'espace membre en anglais (`/en/workspace`), affi
 | responsive | 310 |
 | liens et langues | 4 722 |
 | base de données | 247 |
+
+## Étape 7 : documentation finale
+
+- `README.md` réécrit en français : espaces, démarrage, tableau des tests à jour, règles du projet.
+- Nouveau `docs/DEPLOIEMENT.md` : aperçu GitHub Pages et production, vérifications, retour en arrière.
+- `docs/ARCHITECTURE.md` : pages et adresses à jour (formation, certificats, espace, administration), programme de décembre 2026, nouvelle section d'architecture technique.
+- `docs/SUPABASE-SETUP.md` : migrations 0007 à 0010 et vérification des certificats.
+- `docs/LAUNCH-CHECKLIST.md` : migration 0010, quiz requis pour les certificats, vidéo sous licence, chiffres des tests à jour.

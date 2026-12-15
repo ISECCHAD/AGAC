@@ -1,6 +1,7 @@
 # Launch checklist
 
 Everything the code can check is covered by the test suites (see the end of this page).
+How to deploy, and how to roll back: `DEPLOIEMENT.md`.
 The items below need a decision, an account or a setting outside the code. **Owner** is
 who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploys.
 
@@ -22,11 +23,13 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
   - the daily limit per member.
   See `PHASE-6-REPORT.md`.
 - [ ] **First published content.** Publish the first articles, documents, courses and checked opportunities. Pages show honest empty states until then.
+- [ ] **Courses with certificates.** Each course that offers a certificate needs a quiz on every module before a learner can earn it.
+- [ ] **Home banner video.** The banner shows photographs until licensed footage is supplied (`VIDEO-ASSETS.md`). No third-party photo or video without written permission.
 - [ ] **Moderators.** Decide who moderates communities, and the community charter text.
 
 ## 2. Supabase (Tech)
 
-- [ ] Create the production project and apply `supabase/migrations/` in order (`SUPABASE-SETUP.md` §2).
+- [ ] Create the production project and apply `supabase/migrations/` in order, `0001` to `0010` (`SUPABASE-SETUP.md` §2). An existing project still needs `0010_quizzes_certificates.sql`.
 - [ ] Authentication:
   - Site URL and redirect URLs set to the production domain;
   - "Confirm email" on;
@@ -79,11 +82,14 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 
 | Command | Checks |
 |---|---|
-| `npm run test:db` | 197 checks on the real SQL. Covers RLS on every table, publication rules, deletion and quotas. Also: every SECURITY DEFINER function pins `search_path`, visitors can run no privileged function, and only admins read the audit log. |
-| `npm run test:unit` | The sign-in redirect only accepts paths on this site. |
+| `npm run test:db` | 247 checks on the real SQL, including server-side quiz grading and certificate rules. Covers RLS on every table, publication rules, deletion and quotas. Also: every SECURITY DEFINER function pins `search_path`, visitors can run no privileged function, and only admins read the audit log. |
+| `npm run test:unit` | The sign-in redirect only accepts paths on this site; every photo exists at all its sizes. |
 | `npm run test:assistant` | Assistant logic, and the Anthropic key is absent from the website bundle. |
 | `npm run test:e2e` | Local-mode user journeys, the error page after a deploy, prerendered heads, robots.txt, noindex. |
-| `npm run test:e2e:supabase` | 217 checks against a mocked Supabase API: accounts, roles, CMS, communities, opportunities, assistant, open-redirect attempts. |
-| `npm run test:a11y` | axe (WCAG 2.2 AA) on 30 pages at desktop and phone width, plus a check for sideways scrolling on phones. |
+| `npm run test:e2e:supabase` | 292 checks against a mocked Supabase API: accounts, roles, CMS, courses, quizzes, certificates, communities, opportunities, assistant, open-redirect attempts. |
+| `npm run test:a11y` | axe (WCAG 2.2 AA) on 32 pages at desktop and phone width and with reduced motion, plus a check for sideways scrolling on phones. |
 | `npm run test:csp` | 21 pages load with the production Content-Security-Policy enforced and no violation. |
+| `npm run test:hydration` | Every prerendered preview page hydrates without a mismatch. |
+| `npm run test:responsive` | 31 preview pages at 320, 375, 768, 1024 and 1440 px: no overflow, touch targets. |
+| `npm run test:links` | Links, anchors, images, page languages, hreflang, sitemap, headers, FR ↔ EN switch on 66 pages. |
 | `npm audit` | 0 known vulnerabilities, including development tools. |
