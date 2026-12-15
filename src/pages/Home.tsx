@@ -15,7 +15,7 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
-import { Counter, Reveal, SplitWords, Stagger } from "@/components/motion";
+import { Counter, Reveal, SplitWords, Stagger, Typewriter } from "@/components/motion";
 import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { HeroMedia } from "@/components/HeroMedia";
@@ -33,7 +33,11 @@ const H = {
   spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space" },
   heroEyebrow: { fr: "Plateforme panafricaine d'intelligence climatique", en: "Pan-African Climate Intelligence Platform" },
-  heroStatement: { fr: "De l'intelligence collective à l'action climatique.", en: "From Collective Intelligence to Climate Action." },
+  // Phrases that scroll under the headline, as in the previous hero; the supporting statement comes first.
+  heroPhrases: {
+    fr: ["De l'intelligence collective à l'action climatique.", "Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains."],
+    en: ["From Collective Intelligence to Climate Action.", "Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders."],
+  },
   heroLead: {
     fr: "Une plateforme panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
     en: "A Pan-African platform connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.",
@@ -103,7 +107,10 @@ export default function Home() {
                 <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
               ))}
             </h1>
-            <p className="font-display text-h3 font-semibold text-lime md:text-h2 fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>{t(H.heroStatement)}</p>
+            <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
+              <Typewriter phrases={H.heroPhrases[lang]} className="font-display text-h3 font-semibold text-lime md:text-h2"
+                labels={{ pause: lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
+            </div>
             <p className="font-editorial max-w-[40rem] text-body text-ink-inverse-muted md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
             <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
               <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
