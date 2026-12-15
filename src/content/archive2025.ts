@@ -44,8 +44,8 @@ export const ARCHIVE_OUTPUTS: { title: L; body: L; validation: Validation }[] = 
   {
     title: { fr: "Manifeste de la jeunesse pour la justice climatique au Tchad", en: "Youth Manifesto for Climate Justice in Chad" },
     body: {
-      fr: "Document élaboré par les participants de l'édition 2025. Le texte intégral sera publié dans le Pôle de connaissances une fois la version de référence validée.",
-      en: "Drafted by participants of the 2025 edition. The full text will be published in the Knowledge Hub once the reference version is validated.",
+      fr: "Document élaboré par les participants de l'édition 2025. Le texte intégral sera publié dans le Data Lab une fois la version de référence validée.",
+      en: "Drafted by participants of the 2025 edition. The full text will be published in the Data Lab once the reference version is validated.",
     },
     validation: "declared",
   },
@@ -64,7 +64,7 @@ export const ARCHIVE_SECTIONS: { id: RecordKind | "lessons" | "ambitions"; title
 export const AMBITIONS: L[] = [
   { fr: "Préparer l'édition 2026 sur une infrastructure numérique pérenne.", en: "Prepare the 2026 edition on durable digital infrastructure." },
   { fr: "Étendre progressivement la couverture du Tchad au Sahel, puis à l'Afrique francophone.", en: "Progressively extend coverage from Chad to the Sahel, then Francophone Africa." },
-  { fr: "Constituer un réseau d'alumni actif au sein du Réseau panafricain des jeunes.", en: "Build an active alumni network within the Pan-African Youth Network." },
+  { fr: "Constituer un réseau d'alumni actif au sein d'AGAC Connect.", en: "Build an active alumni network within AGAC Connect." },
 ];
 
 /**

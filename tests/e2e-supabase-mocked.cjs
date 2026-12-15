@@ -396,7 +396,7 @@ async function mock(page, log) {
   ok(await wait(page.getByRole('heading', { name: /Bonjour, Léa Learner/ })), 'workspace greets user by profile name');
   ok(!(await page.getByText('Gestion des partenaires').count()), 'learner has no admin shortcut');
   await page.getByLabel('Pays (code ISO, facultatif)').fill('td');
-  await page.getByLabel('Apparaître dans l\'annuaire des membres du Réseau panafricain des jeunes.').check();
+  await page.getByLabel('Apparaître dans l\'annuaire des membres d\'AGAC Connect.').check();
   await page.getByLabel('Titre professionnel (facultatif)').fill('Analyste climat');
   await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).click();
   ok((await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).getAttribute('aria-pressed')) === 'true', 'expertise chip toggles (aria-pressed)');
