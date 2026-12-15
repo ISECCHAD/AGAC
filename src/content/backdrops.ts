@@ -1,4 +1,4 @@
-import { AGAC_2025_PHOTOS, PHOTOS, type PhotoRecord } from "@/content/photos";
+import { AGAC_2025_PHOTOS, ISEC_PHOTOS, PHOTOS, type PhotoRecord } from "@/content/photos";
 
 /**
  * Cinematic backgrounds, "Le Sahel. Notre avenir."
@@ -20,7 +20,7 @@ export type VideoSources = {
   licenceCheckedOn: string;
 };
 
-export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures";
+export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action";
 
 export type Scene = {
   id: SceneId;
@@ -43,13 +43,19 @@ export const SCENES: Record<SceneId, Scene> = {
   solutions: { id: "solutions", poster: AGAC_2025_PHOTOS.forumEchange, focus: "50% 40%", video: null },
   // E. Avenirs climatiques africains: Lake Iro, southern Chad, from the ISS
   futures: { id: "futures", annotated: true, poster: PHOTOS.lakeIroIss2024, focus: "50% 50%", video: null },
+  // ISEC CHAD's own activities (home hero)
+  circles: { id: "circles", poster: ISEC_PHOTOS.circles, focus: "50% 50%", video: null },
+  gathering: { id: "gathering", poster: ISEC_PHOTOS.arcades, focus: "50% 40%", video: null },
+  team: { id: "team", poster: ISEC_PHOTOS.greenShirts, focus: "55% 45%", video: null },
+  action: { id: "action", poster: ISEC_PHOTOS.action, focus: "50% 45%", video: null },
 };
 
 /**
  * Home hero: the scenes shown one after another, with a slow crossfade. Each plays its licensed
  * video when one exists, otherwise its photograph. The first one is the poster seen on arrival,
- * in the static HTML and whenever motion is reduced or data saving is on. Footage wanted for this
+ * in the static HTML and whenever motion is reduced or data saving is on. It alternates ISEC CHAD's
+ * own photographs of its activities with NASA views of Chad's lakes. Footage wanted for this
  * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
  * climate innovation) is listed in docs/VIDEO-ASSETS.md.
  */
-export const HERO_SEQUENCE: SceneId[] = ["sahel", "youth", "futures", "solutions"];
+export const HERO_SEQUENCE: SceneId[] = ["circles", "sahel", "gathering", "action", "futures", "team"];
