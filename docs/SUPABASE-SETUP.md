@@ -23,8 +23,12 @@ Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_202
 `0003_news_library_account.sql` (news, research library, account deletion), then
 `0004_learning_catalogue.sql` (courses, modules, enrolments, progress), then
 `0005_connect.sql` (directory view, communities, posts, moderation, reports), then
-`0006_innovation_assistant.sql` (opportunities, saved opportunities, assistant search and quota) into **SQL Editor**
-and run each one, in that order.
+`0006_innovation_assistant.sql` (opportunities, saved opportunities, assistant search and quota), then
+`0007_partner_logos_authorised.sql`, `0008_partners_identified_flag.sql` and `0009_partner_notes_cardinals_yali.sql`
+(partner logo permissions and notes, as instructed by ISEC CHAD in December 2026), then
+`0010_quizzes_certificates.sql` (module quizzes graded on the server, certificates issued on verified completion,
+public verification by code) into **SQL Editor** and run each one, in that order.
+All migrations are non-destructive.
 
 ## 3. Storage for uploaded logos
 1. **Storage → New bucket** → name `logos`, **Public bucket: on**.
@@ -72,6 +76,7 @@ select id, 'admin' from auth.users where email = 'you@your-domain.org';
 - As admin, open a pending record, then try to tick "documented" without an evidence reference. The form refuses, and so does the database.
 - `/fr/actualites` and `/fr/data-lab` show "no content published yet" until an admin publishes something from `/fr/admin/actualites` or `/fr/admin/bibliotheque`.
 - `/fr/formation` shows "no courses published yet" until an admin publishes a course from `/fr/admin/formations`. A course needs FR and EN titles and summaries, a duration, a theme and at least one module. Enrolment stays closed until an admin opens it.
+- As admin, add a quiz to every module of a course that offers a certificate (`/fr/admin/formations`). A learner who passes every quiz can request the certificate on the course page; anyone can check it at `/fr/certificats/<code>`.
 - A test account can delete itself from **Mon espace → Supprimer mon compte**. The last administrator cannot.
 
 ## Security model in one paragraph

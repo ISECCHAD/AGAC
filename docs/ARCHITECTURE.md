@@ -1,4 +1,4 @@
-# AGAC INTELLIGENCE — Product Architecture (Step 1)
+# AGAC INTELLIGENCE: Product and technical architecture
 
 > Nature meets intelligence. This document defines the product before the pages:
 > users, journeys, information architecture, data model and delivery plan.
@@ -40,7 +40,8 @@ Recommendations use only those shared tags plus consented profile interests.
 | home | `/fr` | `/en` | Live |
 | about | `/a-propos` | `/about` | Live |
 | intelligence | `/intelligence-climatique` | `/climate-intelligence` | Preview (emissions dashboard live, OWID data; territorial indicators planned) |
-| formation | `/formation[/:slug]` | `/learning[/:slug]` | Live (catalogue, enrolment, progress) |
+| formation | `/formation[/:slug]` | `/learning[/:slug]` | Live (catalogue, enrolment, progress, module quizzes graded on the server, certificates on verified completion) |
+| certificates | `/certificats[/:code]` | `/certificates[/:code]` | Live (public verification by code) |
 | datalab | `/data-lab[/:slug]` | `/data-lab[/:slug]` | Live (research library) |
 | connect | `/connect[/:slug]` | `/connect[/:slug]` | Live (directory, moderated communities) |
 | innovation | `/innovation-opportunites[/:slug]` | `/innovation-opportunities[/:slug]` | Live (verified opportunities, saved items) |
@@ -49,15 +50,16 @@ Recommendations use only those shared tags plus consented profile interests.
 | archive | `/agac-2025` | `/agac-2025` | Live (figures "declared") |
 | news | `/actualites` | `/news` | Live (honest empty state) |
 | contact | `/contact` | `/contact` | Live (mailto hand-off) |
-| explore / sign-in / sign-up | … | … | Live / Unavailable until Phase 3 |
-| admin | `/admin/partenaires` | `/admin/partners` | Local prototype |
+| explore / sign-in / sign-up | `/explorer`, `/connexion`, `/inscription` | `/explore`, `/sign-in`, `/sign-up` | Live (accounts need Supabase) |
+| workspace | `/espace` | `/workspace` | Live with Supabase (profile, enrolments, saved items, certificates, account deletion) |
+| admin | `/admin/partenaires`, `/admin/utilisateurs`, `/admin/actualites`, `/admin/bibliotheque`, `/admin/formations`, `/admin/communautes`, `/admin/opportunites` | `/admin/partners`, `/admin/users`, `/admin/news`, `/admin/library`, `/admin/courses`, `/admin/communities`, `/admin/opportunities` | Live with Supabase, staff only (partners: local prototype without Supabase) |
+| privacy | `/confidentialite` | `/privacy` | Draft, awaiting legal review |
 | design system | `/systeme-de-design` | `/design-system` | Live |
 
 **Navigation model.** A utility bar holds institutional links, account and language;
-the main bar holds the five platform pillars and the primary action
-("Explore the platform"). Below 1280 px everything moves to a drawer.
-The future authenticated workspace (`/fr/espace`, `/en/workspace`) gets its own
-side navigation inside the same shell.
+the main bar holds the five spaces in their original order (AGAC Intelligence,
+AGAC Formation, AGAC Data Lab, AGAC Connect, Innovation & Opportunités) and the
+primary action ("Explore the platform"). Below 1280 px everything moves to a drawer.
 
 ## 4. Data model (target — Supabase/PostgreSQL)
 
@@ -84,7 +86,72 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | 1 Product foundation | Architecture, design system, bilingual shell, homepage | **Delivered** |
 | 2 Institutional platform | About, archive, partners, news, contact, CMS | **Delivered** (partner and news CMS on Supabase) |
 | 3 Auth & users | Supabase Auth, profiles, roles, RLS | **Delivered** — awaiting a live Supabase project |
-| 4 Learning & Data Lab | News CMS, research library, course catalogue, enrolment & progress, unified search, account deletion | **Delivered** (quizzes, cohorts and certificates → V2) |
+| 4 Learning & Data Lab | News CMS, research library, course catalogue, enrolment & progress, unified search, account deletion | **Delivered**; quizzes and certificates added in December 2026 (cohorts and advanced pathways → later) |
 | 5 Intelligence & Connect | Emissions dashboard (sourced data, map, CSV), consent-based directory, moderated communities | **Delivered** (territorial indicators, MapLibre, alumni, messaging → later) |
 | 6 Innovation & AI | Verified opportunities directory, saved items, document assistant (retrieval over published content, cited answers, daily quota) | **Delivered** (project showcase, matchmaking, semantic search → later) |
 | 7 QA & launch | Security review and fixes, headers/CSP, error recovery, prerendered heads, robots/sitemap, Lighthouse and axe audits, draft privacy notice, launch checklist | **Delivered** (live checks listed in `LAUNCH-CHECKLIST.md`) |
+
+### December 2026 programme (second master prompt)
+
+| Stage | Scope | State |
+|---|---|---|
+| 1–3 | Audit, navigation, performance (full-body prerender of the preview, 1200 px images), home sections, quizzes and certificates | **Delivered** |
+| 4 | Content migration | Not needed (content already in the platform) |
+| 5 | Responsive layout and touch targets (320 to 1440 px) | **Delivered** |
+| 6 | Final audits: links, languages, headers, accessibility, slow-phone loading | **Delivered** (`AUDIT-PLATEFORME-2026-12.md`) |
+| Hero | Three-line headline, cinematic sequence of ISEC CHAD and NASA photographs, pause control | **Delivered** (licensed video still to be supplied, `VIDEO-ASSETS.md`) |
+| 7 | Final documentation | **Delivered** (this file, `DEPLOIEMENT.md`, README, checklist) |
+
+## 6. Technical architecture
+
+**Rendering.** A single-page React application (Vite, React Router). Each public page is
+also written as its own HTML file at build time (`scripts/prerender.mjs`):
+
+| Build | Command | Prerender | Backend |
+|---|---|---|---|
+| Production | `npm run build` → `dist/` | Page heads only (title, description, canonical, hreflang, Open Graph), with Chromium | Supabase |
+| Public preview | `npm run build:pages` → `dist-pages/` | Full page body from `src/entry-server.tsx`; the browser then hydrates it (`hydrateRoot`) | None (local mode) |
+| Mocked tests | `npm run build:supabase-mock` → `dist-mock/` | None | Mocked Supabase API |
+
+Code that needs the browser (motion, media queries, storage) reads it through
+`useSyncExternalStore` or effects, so the server render and the first client render match
+(`npm run test:hydration`).
+
+**Local mode and Supabase.** `src/lib/supabase.ts` creates a client only when
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set. Without them, account features
+say they are not open yet and the partner admin keeps its data in the browser. Every rule
+that matters (who can read, write, publish, grade, issue a certificate) lives in the
+database: Row Level Security, and SECURITY DEFINER functions with a pinned `search_path`.
+The interface only hides what the database would refuse anyway.
+
+**Languages.** `src/i18n/routes.ts` maps each route key to a French and an English slug;
+the language switch swaps the slug and keeps the sub-path. Copy lives in `src/content/` as
+`{ fr, en }` pairs. `LocaleProvider` sets `<html lang>`.
+
+**Media.** Photos are WebP at 800, 1200 and sometimes 1600 px in `public/photos/`, each
+listed in `src/content/photos.ts` with credit, licence and the date the licence was checked.
+The home banner (`src/components/HeroMedia.tsx`) plays the scenes of `HERO_SEQUENCE`
+(`src/content/backdrops.ts`): only the first image loads with the page, motion starts after
+four seconds on the client, and never with reduced motion or data saving. A scene plays a
+video only when a licensed file is listed for it.
+
+**Assistant.** `supabase/functions/assistant/` (Deno). It searches published content with the
+member's own rights, sends cited excerpts to the Claude API, and records only counts. The API
+key is a function secret; `npm run test:assistant` checks it never reaches the website bundle.
+
+**Security headers.** Content-Security-Policy without inline scripts or styles, HSTS,
+`frame-ancestors 'none'` and related headers, identical in `public/_headers` and
+`vercel.json` (`npm run test:csp`, `npm run test:links`).
+
+**Code layout.**
+
+```
+src/pages/        one file per page (admin pages prefixed Admin)
+src/components/   shared UI: layout/, editorial (CMS forms), Quiz, HeroMedia, viz/ (map, charts)
+src/content/      bilingual copy, partner and photo registers
+src/lib/          Supabase access per area (auth, learning, connect, innovation, content)
+src/i18n/         locales and localised routes
+supabase/         migrations 0001–0010, assistant Edge Function
+scripts/          builds, prerender, data generators, database and unit tests
+tests/            browser tests (Playwright, axe)
+```

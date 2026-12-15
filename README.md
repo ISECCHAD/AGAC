@@ -1,43 +1,86 @@
 # AGAC Intelligence
 
-Pan-African Climate Intelligence & Governance Infrastructure — Académie de Gouvernance et d'Activisme Climatique.
+Plateforme panafricaine d'intelligence climatique d'ISEC CHAD, née de l'Académie de Gouvernance et d'Activisme Climatique (AGAC).
+Pan-African Climate Intelligence Platform by ISEC CHAD.
 
-AGAC Intelligence is an integrated AI-powered climate education and intelligence platform by ISEC CHAD, empowering young leaders through climate knowledge, data-driven insights, digital learning and action-oriented innovation across Africa.
+Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **Innovation & Opportunités**. Le site est en français par défaut (`/fr`), et en anglais (`/en`).
 
-React 18 · TypeScript · Vite · Tailwind CSS · React Router (Lovable-compatible stack).
+React 18 · TypeScript · Vite 7 · Tailwind CSS · React Router 7 · Supabase (PostgreSQL, Auth, Edge Functions).
+
+- Aperçu public : https://isecchad.github.io/AGAC/ (mode local, sans comptes)
+- Production prévue : https://agac-intelligence.org
+
+## Démarrer
+
+Node 20.19 ou plus récent.
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173 → /fr
-npm run build      # type-check + production build + prerendered page heads (needs Node 20.19+)
-npm run gen:geo    # regenerate the Africa map paths (Natural Earth)
-npm run gen:seed   # regenerate the partner seed SQL from src/content/partners.seed.ts
-npm run data:emissions  # refresh the emissions dataset (Our World in Data, pinned commit, CC BY 4.0)
+npm run build      # vérification des types, build de production, en-têtes de pages pré-rendus
+npm run build:pages   # aperçu GitHub Pages dans dist-pages/ (pages pré-rendues en entier)
 ```
 
-**Production.** Set `VITE_SITE_URL` (canonical links, sitemap). Security headers are in
-`public/_headers` and `vercel.json`. Before going live, work through `docs/LAUNCH-CHECKLIST.md`.
+Sans variables d'environnement, le site tourne en **mode local** : toutes les pages publiques fonctionnent, les comptes sont annoncés comme « pas encore ouverts » et l'administration des partenaires est un prototype limité au navigateur. Pour brancher Supabase, voir `docs/SUPABASE-SETUP.md`.
 
-**Backend.** Without environment variables the site runs in *local mode* (no accounts,
-browser-only admin prototype). To connect Supabase, follow `docs/SUPABASE-SETUP.md`.
+Outils de données :
 
-**Tests**
 ```bash
-npm run test:db                      # 197 RLS/security tests on the real schema (PGlite)
-npm run test:unit                    # safe sign-in redirects
-npm run test:assistant               # type-check + unit tests of the assistant Edge Function (no API call)
-npm run build && npx vite preview --port 4173   # then, in another terminal:
-npm run test:e2e && npm run test:a11y && npm run test:csp
-npm run build:supabase-mock && npx vite preview --outDir dist-mock --port 4174
-npm run test:e2e:supabase            # UI + axe checks against a mocked Supabase API
+npm run gen:geo         # régénère les tracés de la carte d'Afrique (Natural Earth)
+npm run gen:seed        # régénère le SQL du registre des partenaires depuis src/content/partners.seed.ts
+npm run data:emissions  # rafraîchit les données d'émissions (Our World in Data, commit épinglé, CC BY 4.0)
 ```
-Browser tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
 
-- `docs/ARCHITECTURE.md` — users, journeys, IA, data model, roadmap
-- `docs/PHASE-1-REPORT.md`, `docs/PHASE-2-3-REPORT.md`, `docs/PHASE-4-REPORT.md`, `docs/PHASE-5-REPORT.md`, `docs/PHASE-6-REPORT.md`, `docs/PHASE-7-REPORT.md` — what works, what doesn't, open questions
-- `docs/SUPABASE-SETUP.md` — connecting the backend, step by step
-- `docs/LAUNCH-CHECKLIST.md` — decisions, settings and live checks needed before launch
-- `src/styles/tokens.css` — design tokens (with measured contrast)
-- `src/content/` — all bilingual content; `partners.seed.ts` holds the partner register
-- `supabase/functions/assistant/` — the document assistant (Deno Edge Function; the Anthropic key is a server secret)
-- `supabase/migrations/` — schema with Row Level Security + 2025 partner seed (tested, not yet applied to a live project)
+## Tests
+
+| Commande | Ce qui est vérifié |
+|---|---|
+| `npm run test:db` | 247 tests de sécurité et de règles métier sur le vrai schéma SQL (PGlite) : RLS, publication, quiz notés côté serveur, certificats. |
+| `npm run test:unit` | Les redirections après connexion ne mènent qu'à des pages du site ; chaque photo existe à toutes ses tailles. |
+| `npm run test:assistant` | Types et logique de la fonction assistant, sans appel à l'API. La clé Anthropic est absente du site. |
+| `npm run test:e2e` | Parcours en mode local, hero, pré-rendu, robots.txt (build sur le port 4173). |
+| `npm run test:e2e:supabase` | 292 contrôles contre une API Supabase simulée : comptes, rôles, CMS, formation, quiz, certificats, communautés, assistant (build `dist-mock` sur le port 4174). |
+| `npm run test:a11y` | axe (WCAG 2.2 AA) sur 32 pages, en bureau, en téléphone et en mouvement réduit. |
+| `npm run test:csp` | 21 pages avec la politique de sécurité de production appliquée, sans violation. |
+| `npm run test:hydration` | Les pages pré-rendues de l'aperçu s'hydratent sans écart (après `build:pages`). |
+| `npm run test:responsive` | 31 pages de l'aperçu à 5 largeurs, de 320 à 1440 px : pas de débordement, cibles tactiles (après `build:pages`). |
+| `npm run test:links` | Liens, ancres, images, langues, hreflang, sitemap, en-têtes, bascule FR ↔ EN (après `build:pages`). |
+| `npm run perf` | Temps de chargement sur téléphone lent. |
+
+Préparer les serveurs pour les tests navigateur :
+
+```bash
+npm run build && npx vite preview --port 4173 --strictPort
+npm run build:supabase-mock && npx vite preview --outDir dist-mock --port 4174 --strictPort
+```
+
+Les tests navigateur utilisent Playwright avec Chromium.
+
+## Documentation
+
+| Fichier | Contenu |
+|---|---|
+| `docs/ARCHITECTURE.md` | Utilisateurs, parcours, pages, architecture technique, modèle de données, feuille de route. |
+| `docs/DEPLOIEMENT.md` | Publier l'aperçu GitHub Pages et la production, revenir en arrière. |
+| `docs/SUPABASE-SETUP.md` | Brancher le backend pas à pas, assistant compris. |
+| `docs/LAUNCH-CHECKLIST.md` | Décisions, réglages et vérifications à faire avant le lancement. |
+| `docs/AUDIT-PLATEFORME-2026-12.md` | Audit de décembre 2026 et étapes de mise en conformité. |
+| `docs/VIDEO-ASSETS.md` | Vidéos d'arrière-plan recherchées, avec les règles de licence. |
+| `docs/PHASE-*-REPORT.md`, `docs/REFONTE-R2-R3-REPORT.md` | Rapports des phases de construction. |
+
+Repères dans le code :
+
+- `src/content/` : tous les textes bilingues ; `partners.seed.ts` est le registre des partenaires, `photos.ts` le registre des photos et de leurs licences ;
+- `src/i18n/routes.ts` : les adresses localisées ;
+- `src/styles/tokens.css` : les jetons de design, avec les contrastes mesurés ;
+- `supabase/migrations/` : le schéma avec Row Level Security, de `0001` à `0010` ;
+- `supabase/functions/assistant/` : l'assistant documentaire (la clé Anthropic est un secret serveur).
+
+## Règles du projet
+
+- Aucune donnée, statistique, partenaire, logo, témoignage ou certification inventés.
+- Une fonction prévue n'est jamais présentée comme disponible.
+- Seuls les partenaires validés sont publics ; une participation ministérielle n'est pas un partenariat.
+- Les logos ne sont ni modifiés ni recolorés.
+- Aucune clé secrète dans le code du site ; la sécurité repose sur la base de données, pas sur l'interface.
+- Aucune photo ou vidéo de tiers sans autorisation écrite.
