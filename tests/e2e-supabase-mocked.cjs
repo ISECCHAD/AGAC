@@ -45,7 +45,14 @@ const COURSES = [
   COURSE('c1', 'gouvernance-climatique', 'Gouvernance climatique', 'Climate governance', 'published'),
   COURSE('c2', 'adaptation-avancee', 'Adaptation avancée', '', 'pending_validation', { level: 'advanced', summary_en: null }),
 ];
-const MODULES = [MOD('m1', 'c1', 1, 'Introduction', 'Introduction'), MOD('m2', 'c1', 2, 'Les acteurs', 'The actors')];
+COURSES.push(COURSE('c3', 'climat-et-eau', 'Climat et eau', 'Climate and water', 'published', { certificate_enabled: true }));
+const MODULES = [MOD('m1', 'c1', 1, 'Introduction', 'Introduction'), MOD('m2', 'c1', 2, 'Les acteurs', 'The actors'), MOD('m3', 'c3', 1, "Le cycle de l'eau", 'The water cycle')];
+// Quizzes: public part (no key) + answer key kept apart, like the database
+const QUIZZES = [{ id: 'q1', module_id: 'm3', pass_mark: 70, max_attempts: 2, quiz_questions: [
+  { id: 'qq1', position: 1, prompt_fr: 'Quel lac borde N\'Djamena au nord ?', prompt_en: 'Which lake lies north of N\'Djamena?', multiple: false, quiz_options: [
+    { id: 'o1', position: 1, label_fr: 'Le lac Tchad', label_en: 'Lake Chad' }, { id: 'o2', position: 2, label_fr: 'Le lac Victoria', label_en: 'Lake Victoria' }] }] }];
+const KEYS = { o1: true, o2: false };
+const ATTEMPTS = []; const CERTS = [];
 const ENROL = []; const PROGRESS = [];
 // ── Phase 5: Connect (directory view, communities, posts, reports)
 const DIR = [
@@ -128,7 +135,7 @@ async function mock(page, log) {
     }
     const isStaff = me && me[1].roles.some((r) => r === 'admin' || r === 'editor');
     const isAdmin = me && me[1].roles.includes('admin');
-    const withMods = (c) => ({ ...c, course_modules: MODULES.filter((m) => m.course_id === c.id) });
+    const withMods = (c) => ({ certificate_enabled: false, ...c, course_modules: MODULES.filter((m) => m.course_id === c.id).map((m) => ({ ...m, quizzes: QUIZZES.find((q) => q.module_id === m.id) ?? null })) });
     if (path === '/rest/v1/courses') {
       const vis = isStaff ? COURSES : COURSES.filter((c) => c.status === 'published');
       if (method === 'GET') return rows(filt(vis, url).map(withMods));
@@ -138,6 +145,8 @@ async function mock(page, log) {
         const body = JSON.parse(req.postData()); const target = filt(COURSES, url);
         if (body.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
         if (body.status === 'published' && target.some((c) => !MODULES.some((m) => m.course_id === c.id))) return json(400, { code: 'P0001', message: 'Cannot publish: the course needs at least one module' });
+        if (body.certificate_enabled === true && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can enable certificates' });
+        if (body.certificate_enabled === true && target.some((c) => MODULES.some((m) => m.course_id === c.id && !QUIZZES.some((q) => q.module_id === m.id)))) return json(400, { code: 'P0001', message: 'Cannot enable certificates: every module needs a quiz with an answer key' });
         target.forEach((c) => Object.assign(c, body)); log.push('PATCH courses ' + JSON.stringify(body)); return route.fulfill({ status: 204 });
       }
     }
@@ -164,6 +173,59 @@ async function mock(page, log) {
         if (!m || !ENROL.some((e) => e.user_id === me[1].id && e.course_id === m.course_id)) return json(403, { code: '42501', message: 'new row violates row-level security policy' });
         PROGRESS.push({ user_id: me[1].id, module_id: m.id }); return route.fulfill({ status: 201 }); }
       if (method === 'DELETE') { filt(mine, url).forEach((p) => PROGRESS.splice(PROGRESS.indexOf(p), 1)); return route.fulfill({ status: 204 }); }
+    }
+    // ── Quizzes and certificates (graded and issued "server-side" here, as in the database)
+    if (path === '/rest/v1/quizzes') {
+      if (!isStaff) return json(403, { code: '42501', message: 'denied' });
+      if (method === 'GET') return rows(filt(QUIZZES, url).map((q) => ({ ...q, quiz_questions: q.quiz_questions.map((qq) => ({ ...qq, quiz_options: qq.quiz_options.map((o) => ({ ...o, quiz_option_keys: { is_correct: !!KEYS[o.id] } })) })) })));
+      if (method === 'DELETE') { filt(QUIZZES, url).forEach((q) => QUIZZES.splice(QUIZZES.indexOf(q), 1)); log.push('DELETE quizzes ' + url.search); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/quiz_option_keys') { log.push('KEY READ by ' + (me ? me[0] : 'anon')); return isStaff ? rows([]) : rows([]); }
+    if (path === '/rest/v1/rpc/save_quiz') {
+      if (!isStaff) return json(400, { code: 'P0001', message: 'Only staff can edit quizzes' });
+      const b2 = JSON.parse(req.postData()); log.push('SAVE_QUIZ ' + JSON.stringify(b2));
+      const old = QUIZZES.findIndex((q) => q.module_id === b2.p_module_id); if (old >= 0) QUIZZES.splice(old, 1);
+      const qid = 'q' + (QUIZZES.length + 10);
+      QUIZZES.push({ id: qid, module_id: b2.p_module_id, pass_mark: b2.p_payload.pass_mark, max_attempts: b2.p_payload.max_attempts, quiz_questions: b2.p_payload.questions.map((q, i) => ({ id: qid + 'qq' + i, position: i + 1, prompt_fr: q.prompt_fr, prompt_en: q.prompt_en, multiple: q.multiple,
+        quiz_options: q.options.map((o, j) => { const oid = qid + 'o' + i + j; KEYS[oid] = o.is_correct; return { id: oid, position: j + 1, label_fr: o.label_fr, label_en: o.label_en }; }) })) });
+      return json(200, qid);
+    }
+    if (path === '/rest/v1/quiz_attempts') { if (!me) return json(401, { message: 'JWT required' }); return rows(filt(ATTEMPTS.filter((a) => isAdmin || a.user_id === me[1].id), url)); }
+    if (path === '/rest/v1/rpc/submit_quiz_attempt') {
+      if (!me) return json(401, { message: 'Not signed in' });
+      const b2 = JSON.parse(req.postData()); const q = QUIZZES.find((x) => x.id === b2.p_quiz_id); const m = q && MODULES.find((x) => x.id === q.module_id);
+      if (!m || !ENROL.some((e) => e.user_id === me[1].id && e.course_id === m.course_id)) return json(400, { code: 'P0001', message: 'Enrol in the course to take this quiz' });
+      const mine = ATTEMPTS.filter((a) => a.user_id === me[1].id && a.quiz_id === q.id);
+      if (mine.some((a) => a.passed)) return json(400, { code: 'P0001', message: 'Quiz already passed' });
+      if (mine.length >= q.max_attempts) return json(400, { code: 'P0001', message: 'No attempts left' });
+      const questions = {}; let right = 0;
+      for (const qq of q.quiz_questions) { const want = qq.quiz_options.filter((o) => KEYS[o.id]).map((o) => o.id).sort().join(); const got = [...new Set(b2.p_answers[qq.id] ?? [])].sort().join(); questions[qq.id] = want === got; if (want === got) right++; }
+      const pct = Math.floor(right * 100 / q.quiz_questions.length); const passed = pct >= q.pass_mark;
+      ATTEMPTS.push({ user_id: me[1].id, quiz_id: q.id, score_pct: pct, passed, submitted_at: '2026-12-14T10:00:00Z' }); log.push('ATTEMPT ' + me[0] + ' ' + JSON.stringify(b2.p_answers));
+      return json(200, { score_pct: pct, passed, pass_mark: q.pass_mark, attempts_left: q.max_attempts - mine.length - 1, questions });
+    }
+    if (path === '/rest/v1/rpc/request_certificate') {
+      if (!me) return json(401, { message: 'Not signed in' });
+      const b2 = JSON.parse(req.postData()); const c = COURSES.find((x) => x.id === b2.p_course_id);
+      if (!c?.certificate_enabled) return json(400, { code: 'P0001', message: 'This course does not issue certificates' });
+      const missing = MODULES.filter((m) => m.course_id === c.id && !ATTEMPTS.some((a) => a.user_id === me[1].id && a.passed && QUIZZES.find((q) => q.id === a.quiz_id)?.module_id === m.id)).length;
+      if (missing) return json(400, { code: 'P0001', message: `Completion not verified: ${missing} module quiz(zes) not passed yet` });
+      const name = String(b2.p_holder_name).trim().replace(/\s+/g, ' ');
+      if (name.length < 2) return json(400, { code: 'P0001', message: 'Enter your full name as it should appear (2 to 120 characters)' });
+      let cert = CERTS.find((x) => x.user_id === me[1].id && x.course_id === c.id && !x.revoked_at);
+      if (!cert) { cert = { id: 'cert' + CERTS.length, code: 'AGAC-2026-7KQM-X4TP', user_id: me[1].id, course_id: c.id, holder_name: name, course_title_fr: c.title_fr, course_title_en: c.title_en, duration_hours: c.duration_hours, issued_at: '2026-12-14T10:05:00Z', revoked_at: null, revoked_reason: null }; CERTS.push(cert); }
+      log.push('CERT ' + me[0] + ' ' + cert.code); return json(200, cert.code);
+    }
+    if (path === '/rest/v1/certificates') { if (!me) return json(401, { message: 'JWT required' }); return rows(filt(CERTS.filter((x) => isAdmin || x.user_id === me[1].id), url).map(({ user_id, ...x }) => x)); }
+    if (path === '/rest/v1/rpc/verify_certificate') {
+      const b2 = JSON.parse(req.postData()); const x = CERTS.find((c) => c.code === String(b2.p_code).trim().toUpperCase());
+      return json(200, x ? [{ code: x.code, holder_name: x.holder_name, course_title_fr: x.course_title_fr, course_title_en: x.course_title_en, duration_hours: x.duration_hours, issued_at: x.issued_at, revoked: !!x.revoked_at, revoked_at: x.revoked_at }] : []);
+    }
+    if (path === '/rest/v1/rpc/revoke_certificate') {
+      if (!isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can revoke a certificate' });
+      const b2 = JSON.parse(req.postData()); const x = CERTS.find((c) => c.id === b2.p_certificate_id);
+      if (!String(b2.p_reason || '').trim()) return json(400, { code: 'P0001', message: 'A reason is required' });
+      x.revoked_at = '2026-12-14T11:00:00Z'; x.revoked_reason = b2.p_reason; log.push('REVOKE ' + x.code + ' ' + b2.p_reason); return route.fulfill({ status: 204 });
     }
     // ── Phase 5: Connect
     const isMember = (cid) => me && MEMBERS.some((m) => m.community_id === cid && m.user_id === me[1].id);
@@ -556,8 +618,98 @@ async function mock(page, log) {
   await page.getByRole('button', { name: 'Se désinscrire' }).click();
   ok(await wait(page.getByText('Désinscription effectuée.')), 'learner unenrols');
   ok(PROGRESS.length === 0, 'unenrolling cleared progress');
+  // ── Quizzes and certificates: learner
+  await page.goto(U + '/fr/formation/climat-et-eau');
+  ok(await wait(page.getByRole('heading', { name: 'Certificat AGAC' })), 'course offering a certificate shows the certificate box');
+  ok(await wait(page.getByText('Inscrivez-vous pour pouvoir l\'obtenir.')), 'certificate requires enrolment');
+  await page.getByText("Module 1. Le cycle de l'eau").click();
+  ok(await wait(page.getByText('Ce module se termine par un quiz de 1 question(s), ouvert aux inscrit·es.')), 'quiz announced to visitors, not shown');
+  await page.getByRole('button', { name: "S'inscrire" }).click();
+  ok(await wait(page.getByText('Inscription confirmée.')), 'learner enrols in the certified course');
+  ok(await wait(page.getByRole('heading', { name: 'Quiz du module' })), 'enrolled learner sees the module quiz');
+  ok(await wait(page.getByText('1 question · réussite à 70 % · 2 tentatives restantes')), 'quiz shows pass mark and attempts left');
+  ok(!(await page.getByRole('button', { name: 'Obtenir mon certificat' }).count()), 'no certificate request before passing the quizzes');
+  await page.getByRole('button', { name: 'Valider mes réponses' }).click();
+  ok(await wait(page.getByText('Répondez à la question 1 avant de valider.')), 'unanswered question blocked on the client');
+  await axeOk('course page with quiz');
+  await page.getByLabel('Le lac Victoria').check();
+  await page.getByRole('button', { name: 'Valider mes réponses' }).click();
+  ok(await wait(page.getByText('Score : 0 %. Il faut 70 % pour réussir.')), 'wrong answer graded by the server: failed');
+  ok(await wait(page.getByText('Question 1 : à revoir')) && !(await page.getByText('Le lac Tchad').locator('xpath=ancestor::label').getByText(/bonne réponse/i).count()), 'result says which question to review, not the right option');
+  ok(await wait(page.getByText('Relisez le module, puis réessayez. Tentatives restantes : 1.')), 'attempts left shown');
+  await page.getByLabel('Le lac Tchad').check();
+  await page.getByRole('button', { name: 'Valider mes réponses' }).click();
+  ok(await wait(page.getByText('Quiz réussi, 100 %')), 'right answer passes the quiz');
+  ok(!log.some((l) => l.startsWith('KEY READ')), 'the learner\'s browser never requests the answer key');
+  ok(log.some((l) => l === 'ATTEMPT learner@agac.test {"qq1":["o1"]}'), 'answers sent to the server for grading');
+  await page.getByLabel("Nom complet, tel qu'il figurera sur le certificat").fill('  Léa   Learner ');
+  await page.getByRole('button', { name: 'Obtenir mon certificat' }).click();
+  await page.waitForURL('**/fr/certificats/AGAC-2026-7KQM-X4TP');
+  ok(await wait(page.getByText('Certificat authentique et valide, inscrit au registre AGAC.')), 'certificate issued after verified completion');
+  ok(await wait(page.getByText('Léa Learner', { exact: true })) && await wait(page.getByText('Climat et eau', { exact: true })), 'certificate shows holder and course');
+  ok(await page.evaluate(() => document.querySelector('meta[name=robots]')?.getAttribute('content') === 'noindex'), 'certificate page kept out of search engines');
+  await axeOk('certificate page');
+  await page.goto(U + '/fr/espace');
+  ok(await wait(page.getByRole('heading', { name: 'Mes certificats' })) && await wait(page.getByText('AGAC-2026-7KQM-X4TP')), 'workspace lists my certificates');
+  await page.goto(U + '/fr/formation/climat-et-eau');
+  ok(await wait(page.getByRole('link', { name: /Voir mon certificat/ })), 'course page links to the issued certificate');
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'learner signed out');
+
+  // ── Certificates: public verification (signed out), then admin quiz editing and revocation
+  await page.goto(U + '/fr/certificats');
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Vérifier un certificat' })), 'public verification page');
+  await page.getByLabel('Code du certificat').fill('abc');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  ok(await wait(page.getByText('Format attendu : AGAC-2026-XXXX-XXXX.')), 'malformed code refused');
+  await axeOk('certificate verification form');
+  await page.getByLabel('Code du certificat').fill('agac-2026-7kqm-x4tp');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await page.waitForURL('**/fr/certificats/AGAC-2026-7KQM-X4TP');
+  ok(await wait(page.getByText('Certificat authentique et valide, inscrit au registre AGAC.')), 'anyone verifies a valid certificate by code');
+  await page.goto(U + '/fr/certificats/AGAC-2026-ZZZZ-ZZZZ');
+  ok(await wait(page.getByRole('heading', { name: 'Aucun certificat ne correspond à ce code' })), 'unknown code: not found');
+  await page.goto(U + '/en/certificates/AGAC-2026-7KQM-X4TP');
+  ok(await wait(page.getByRole('heading', { level: 1, name: 'Certificate of completion' })) && await wait(page.getByText('Climate and water', { exact: true })), 'certificate in English');
+
+  await page.goto(U + '/fr/connexion?next=/fr/admin/formations');
+  await page.getByLabel('Adresse e-mail').fill('admin@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-1');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/admin/formations');
+  const c1row = page.getByRole('row', { name: /Gouvernance climatique/ });
+  ok(await wait(c1row.getByText('Certificat : 2 module(s) sans quiz')), 'course CMS says which modules lack a quiz');
+  await c1row.getByRole('button', { name: 'Activer le certificat' }).click();
+  ok(await wait(page.getByText("Impossible d'activer les certificats : chaque module doit avoir un quiz avec sa bonne réponse.")), 'certificate refused while modules lack quizzes (server rule, clear message)');
+  await c1row.getByRole('button', { name: 'Modifier' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Ajouter un quiz du module 1/ }).click();
+  ok(await wait(page.getByLabel('Seuil de réussite (%)')), 'quiz editor opens for a module');
+  await page.getByRole('button', { name: 'Enregistrer le quiz' }).click();
+  ok(await wait(page.getByText(/À corriger : question 1 : énoncé manquant/)), 'incomplete quiz not sent');
+  await page.getByLabel('Énoncé (FR)').fill('Qui négocie à la COP ?');
+  await page.getByLabel('Énoncé (EN)').fill('Who negotiates at the COP?');
+  await page.getByLabel('Réponse 1 (FR)').fill('Les États Parties');
+  await page.getByLabel('Réponse 1 (EN)').fill('The States Parties');
+  await page.getByLabel('Réponse 2 (FR)').fill('Les entreprises');
+  await page.getByLabel('Réponse 2 (EN)').fill('Companies');
+  await page.getByRole('radio', { name: 'Bonne réponse' }).first().check();
+  await axeOk('quiz editor');
+  await page.getByRole('button', { name: 'Enregistrer le quiz' }).click();
+  ok(await wait(page.getByText('Quiz enregistré.')), 'admin saves a quiz');
+  ok(log.some((l) => l.startsWith('SAVE_QUIZ') && l.includes('"is_correct":true') && l.includes('"p_module_id":"m1"')), 'quiz and answer key saved in one server call');
+  ok(await wait(page.getByRole('dialog').getByRole('button', { name: /Quiz \(1\) du module 1/ })), 'module shows its quiz');
+  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).last().click();
+  const c3row = page.getByRole('row', { name: /Climat et eau/ });
+  await c3row.getByRole('button', { name: 'Certificats délivrés' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('Léa Learner')), 'admin lists issued certificates');
+  await page.evaluate(() => { window.prompt = () => 'Délivré par erreur'; });
+  await page.getByRole('dialog').getByRole('button', { name: /Révoquer/ }).click();
+  ok(await wait(page.getByText('Certificat AGAC-2026-7KQM-X4TP révoqué.')), 'admin revokes a certificate with a reason');
+  ok(log.some((l) => l === 'REVOKE AGAC-2026-7KQM-X4TP Délivré par erreur'), 'revocation sent with its reason');
+  await page.goto(U + '/fr/certificats/AGAC-2026-7KQM-X4TP');
+  ok(await wait(page.getByText('Certificat révoqué')), 'verification shows the revocation');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
 
   // ── Phase 5: AGAC Connect — directory and communities (signed out)
   await page.goto(U + '/fr/connect');

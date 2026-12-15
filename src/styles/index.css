@@ -95,3 +95,11 @@
   @keyframes backdrop-drift { from { transform: scale(1.06) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
   @keyframes backdrop-fade-in { from { opacity: 0; } }
 }
+
+/* Certificates: printing a certificate page prints the certificate only */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+}
