@@ -48,7 +48,16 @@ const both = (key: keyof typeof ROUTES, el: JSX.Element, sub = "") => {
 export default function App() {
   return (
     <AuthProvider>
-    <BrowserRouter basename={BASE || undefined}>
+      <BrowserRouter basename={BASE || undefined}>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+/** The route table, shared by the browser app and the build-time renderer (src/entry-server.tsx). */
+export function AppRoutes() {
+  return (
       <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
@@ -89,7 +98,5 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
-    </BrowserRouter>
-    </AuthProvider>
   );
 }

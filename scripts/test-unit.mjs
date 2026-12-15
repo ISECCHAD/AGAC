@@ -11,5 +11,17 @@ for (const bad of ["//evil.example", "/\\evil.example", "/fr/\\..\\..\\evil", "h
 ok(safeInternalPath("/fr/../../evil") === null, "dot segments cannot climb out of /fr or /en");
 ok(safeInternalPath("/fr/a/../espace") === "/fr/espace", "harmless dot segments are normalised");
 
+// Every photo record has the files its srcset asks for (src/lib/base.ts photoSrcSet).
+import { existsSync, readFileSync } from "node:fs";
+for (const src of ["src/content/photos.ts", "src/content/backdrops.ts"]) {
+  const text = readFileSync(src, "utf8");
+  for (const m of text.matchAll(/file: "(\/photos\/[^"]+)"(?:, large: (\d+))?/g)) {
+    const large = Number(m[2] ?? 1600);
+    const widths = [800, ...(large > 1200 ? [1200] : []), large];
+    const missing = widths.filter((w) => !existsSync(`public${m[1]}-${w}.webp`));
+    ok(!missing.length, `${m[1]} has ${widths.join("/")} px files${missing.length ? ` (missing ${missing})` : ""}`);
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

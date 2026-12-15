@@ -1,9 +1,14 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/manrope/wght.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
+import "@fontsource-variable/source-serif-4/wght.css";
 import "@/styles/index.css";
 import App from "./App";
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+const root = document.getElementById("root")!;
+const app = <StrictMode><App /></StrictMode>;
+// Pages pre-rendered at build time (scripts/prerender.mjs --body) already hold their HTML:
+// React takes it over instead of rebuilding it, so text and images show before the JS runs.
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);

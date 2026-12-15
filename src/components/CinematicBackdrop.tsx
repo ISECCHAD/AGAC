@@ -3,7 +3,7 @@ import { Pause, Play } from "lucide-react";
 import { SCENES, type SceneId } from "@/content/backdrops";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useLocale } from "@/i18n/LocaleContext";
-import { asset } from "@/lib/base";
+import { asset, photoSrcSet } from "@/lib/base";
 import { cn } from "@/lib/cn";
 
 /**
@@ -59,8 +59,11 @@ export function CinematicBackdrop({ scene, variant = "dark", priority = false, c
       <div className={cn("absolute inset-0", variant === "light" && "backdrop-light-mask left-auto w-full md:w-[62%]")}>
         <img
           src={asset(`${p.file}-${large}.webp`)}
-          srcSet={`${asset(`${p.file}-800.webp`)} 800w, ${asset(`${p.file}-${large}.webp`)} ${large}w`}
-          sizes={variant === "light" ? "(min-width: 768px) 62vw, 100vw" : "100vw"}
+          srcSet={photoSrcSet(p.file, large)}
+          // Both variants sit under a heavy overlay (84 to 94% green, or 42% opacity desaturated):
+          // on phones the 800 px file looks the same whatever the screen density, and keeps the
+          // first screen light on slow networks.
+          sizes={variant === "light" ? "(min-width: 768px) 62vw, 260px" : "(max-width: 767px) 260px, 100vw"}
           alt="" width={p.width} height={p.height}
           loading={priority ? "eager" : "lazy"} decoding="async"
           {...(priority ? { fetchpriority: "high" } : {})}

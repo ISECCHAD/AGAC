@@ -84,7 +84,7 @@ export function Header() {
         overHero ? "on-dark border-transparent bg-transparent text-ink-inverse"
           : cn("hairline bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80", scrolled && "shadow-sm"))}>
         <div className="container flex h-16 items-center gap-6">
-          <Link to={to("home")} className="shrink-0" aria-label="AGAC Intelligence, accueil / home"><Logo /></Link>
+          <Link to={to("home")} className="shrink-0" aria-label="AGAC Intelligence, accueil / home"><Logo inverse={overHero} /></Link>
 
           <nav aria-label={t(UI.primaryNav)} className="hidden flex-1 items-center gap-0.5 xl:flex">
             {PLATFORM_KEYS.map((k) => <NavLink key={k} to={to(k)} className={navCls}>{label(k)}</NavLink>)}

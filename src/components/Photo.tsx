@@ -1,12 +1,12 @@
 import { useLocale } from "@/i18n/LocaleContext";
-import { asset } from "@/lib/base";
+import { asset, photoSrcSet } from "@/lib/base";
 import { cn } from "@/lib/cn";
 import { Reveal } from "@/components/motion";
 import type { PhotoRecord } from "@/content/photos";
 
 /**
  * A captioned photograph. Credit and licence are always shown: a photo cannot be placed
- * without them. Lazy-loaded, responsive WebP (800 / 1600 px).
+ * without them. Lazy-loaded, responsive WebP (800 / 1200 / 1600 px).
  */
 export function Photo({ photo, className, sizes = "100vw", priority = false, dark = false }: {
   photo: PhotoRecord; className?: string; sizes?: string; priority?: boolean; dark?: boolean;
@@ -24,7 +24,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
       <Reveal variant="mask" className="overflow-hidden rounded-lg bg-sand">
         <img
           src={asset(`${photo.file}-${large}.webp`)}
-          srcSet={`${asset(`${photo.file}-800.webp`)} 800w, ${asset(`${photo.file}-${large}.webp`)} ${large}w`}
+          srcSet={photoSrcSet(photo.file, large)}
           sizes={sizes} width={photo.width} height={photo.height}
           alt={t(photo.alt)} loading={priority ? "eager" : "lazy"} decoding="async"
           className="block h-auto w-full"

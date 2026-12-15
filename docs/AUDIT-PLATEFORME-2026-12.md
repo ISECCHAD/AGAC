@@ -79,11 +79,10 @@ Lecture des résultats :
 - **La stabilité visuelle est excellente** : CLS proche de 0.
 - **Le LCP est mauvais** : au-dessus de 4 s, le seuil de Google pour une « bonne » valeur est 2,5 s. C'est le point faible principal, et il compte pour les connexions lentes visées par le brief.
 
-Causes identifiées :
+Causes identifiées (le client Supabase, lui, est déjà chargé à la demande et ne pèse pas sur le démarrage) :
 1. **La page est vide tant que le JavaScript n'a pas tourné.** Le corps HTML ne contient que l'application. L'archive principale fait environ 112 Ko gzip, soit 334 Ko décompressés, à télécharger, analyser et exécuter avant le premier affichage.
-2. **Le client Supabase est dans l'archive principale**, y compris sur l'aperçu qui ne l'utilise pas.
-3. **La photo du hero fait 213 Ko** : sur un écran mobile haute densité, le navigateur choisit la version 1600 px. Il manque une taille intermédiaire.
-4. **Source Serif 4 « optical size » pèse 120 Ko** pour quelques titres.
+2. **La photo du hero fait 213 Ko** : sur un écran mobile haute densité, le navigateur choisit la version 1600 px. Il manque une taille intermédiaire.
+3. **Source Serif 4 « optical size » pèse 120 Ko** pour quelques titres.
 
 ---
 
@@ -110,7 +109,6 @@ Le même gain s'obtient en restant sur Vite et React :
 | Action | Gain attendu | Risque |
 |---|---|---|
 | **Pré-rendu complet** : `prerender.mjs` écrit déjà le `<head>`, il écrirait aussi le `<body>` des pages publiques, puis React reprend la main (`hydrateRoot`) | Le texte et le hero s'affichent sans attendre le JS. C'est le gain principal sur le LCP, et un gain SEO. | Moyen. Le contenu Supabase reste chargé côté client, avec un état d'attente propre. |
-| Sortir Supabase de l'archive principale (import dynamique) | Environ 40 à 50 Ko gzip de moins au démarrage | Faible |
 | Ajouter une taille 1200 px aux photos | Environ 90 Ko de moins sur mobile pour le hero | Faible |
 | Précharger l'image du hero et la police des titres | Découverte plus précoce | Faible |
 | Remplacer Source Serif « opsz » par la coupe standard limitée au latin | Environ 80 Ko de moins | Faible. Le rendu est à valider à l'œil. |

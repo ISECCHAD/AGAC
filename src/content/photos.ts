@@ -7,7 +7,7 @@ import type { L as Localized } from "@/i18n/locale";
  */
 export type PhotoRecord = {
   id: string;
-  /** Base path in public/photos without width suffix; files exist at -800.webp and -{large}.webp. */
+  /** Base path in public/photos without width suffix; files exist at -800.webp, -1200.webp (when large > 1200) and -{large}.webp. */
   file: string;
   /** Width of the large file (default 1600; smaller originals are never upscaled). */
   large?: number;

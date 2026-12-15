@@ -9,16 +9,28 @@
 //
 // It also writes dist/robots.txt and, only when VITE_SITE_URL is set, dist/sitemap.xml.
 //
-// Usage: node scripts/prerender.mjs [--optional] [--out dist]
+// Usage: node scripts/prerender.mjs [--optional] [--out dist] [--base /] [--body]
 //   --optional  skip with a warning (exit 0) when no headless browser is available, so a
 //               host without Chromium still builds the plain app.
+//   --base      the base path the build was made for (e.g. /AGAC/ for GitHub Pages).
+//   --body <file>  also write each page's <body>, rendered by the server build of
+//               src/entry-server.tsx (<file>), which the app then hydrates (src/main.tsx).
+//               Text and the hero image show before any JS runs. Only for builds whose
+//               content is all in the bundle (the GitHub Pages preview): a page fed by
+//               Supabase would otherwise freeze build-time data into its HTML.
+//   --keep-noindex  write pages that ask not to be indexed too (preview builds).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
 const args = process.argv.slice(2);
 const optional = args.includes("--optional");
 const OUT = args.includes("--out") ? args[args.indexOf("--out") + 1] : "dist";
+const BASE = args.includes("--base") ? args[args.indexOf("--base") + 1].replace(/\/?$/, "/") : "/";
+const BODY = args.includes("--body") ? args[args.indexOf("--body") + 1] : "";
+// The GitHub Pages preview marks every page noindex; its pages are still written.
+const KEEP_NOINDEX = args.includes("--keep-noindex");
 import { loadEnv } from "vite";
 // Same sources as the app build: .env.production (and .env.local etc.), overridden by the shell.
 const env = loadEnv("production", process.cwd(), "VITE_");
@@ -66,23 +78,26 @@ if (!browser) {
 }
 
 const { preview } = await import("vite");
-const server = await preview({ preview: { port: 0, strictPort: false, open: false }, build: { outDir: OUT }, logLevel: "silent" });
-const ORIGIN = server.resolvedUrls.local[0].replace(/\/$/, "");
+const server = await preview({ base: BASE, preview: { port: 0, strictPort: false, open: false }, build: { outDir: OUT }, logLevel: "silent" });
+// resolvedUrls already carry the base path: keep the origin only.
+const ORIGIN = new URL(server.resolvedUrls.local[0]).origin;
 const template = readFileSync(join(OUT, "index.html"), "utf8");
 const page = await browser.newPage();
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const entry = template.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+const entry = template.match(new RegExp(`src="(${BASE}assets/[^"]+\\.js)"`))?.[1];
+if (BODY && !template.includes('<div id="root"></div>')) { console.error("prerender: empty #root not found in index.html"); process.exit(1); }
+const ssr = BODY ? await import(pathToFileURL(resolve(BODY)).href) : null;
 let requested = [];
 page.on("request", (r) => {
   const u = new URL(r.url());
-  if (u.origin === ORIGIN && /^\/assets\/.+\.js$/.test(u.pathname) && u.pathname !== entry) requested.push(u.pathname);
+  if (u.origin === ORIGIN && u.pathname.startsWith(`${BASE}assets/`) && u.pathname.endsWith(".js") && u.pathname !== entry) requested.push(u.pathname);
 });
 
 async function capture(path) {
   requested = [];
-  await page.goto(ORIGIN + path, { waitUntil: "networkidle" });
+  await page.goto(ORIGIN + BASE.slice(0, -1) + path, { waitUntil: "networkidle" });
   // Seo runs in an effect after the page renders; wait until it has replaced the head.
   await page.waitForFunction(() => document.querySelector("[data-seo]") || document.querySelector('meta[name="robots"]'), null, { timeout: 15000 });
   return page.evaluate((origin) => {
@@ -98,7 +113,7 @@ async function capture(path) {
       seo,
       links: [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")),
     };
-  }, ORIGIN).then((h) => ({ ...h, chunks: [...new Set(requested)] }));
+  }, ORIGIN).then(async (h) => ({ ...h, chunks: [...new Set(requested)], body: ssr ? await ssr.render(path) : "" }));
 }
 
 function render(head) {
@@ -108,6 +123,7 @@ function render(head) {
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(head.description)}$2`);
   // Fetch this page's own code in parallel with the entry script instead of after it.
   const preload = head.chunks.map((c) => `<link rel="modulepreload" crossorigin href="${esc(c)}">`);
+  if (BODY) html = html.replace('<div id="root"></div>', () => `<div id="root">${head.body}</div>`);
   return html.replace("</head>", `    ${[...preload, ...head.seo].join("\n    ")}\n  </head>`);
 }
 
@@ -122,14 +138,16 @@ try {
     // Partner profiles: follow only the links the partners page itself shows, so the
     // app's own publication rules decide which partners appear.
     if (/^\/(fr\/partenaires|en\/partners)$/.test(path)) {
-      for (const href of head.links) {
+      for (const href of head.links.map((h) => (h ?? "").replace(BASE.slice(0, -1), ""))) {
         if (/^\/(fr\/partenaires|en\/partners)\/[a-z0-9-]+$/.test(href ?? "") && !seen.has(href)) { seen.add(href); queue.push(href); }
       }
     }
-    if (head.noindex) continue;
+    if (head.noindex && !KEEP_NOINDEX) continue;
     const file = join(OUT, path === "/" ? "index.html" : `${path.slice(1)}.html`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, render(head));
+    // GitHub Pages answers "/fr" with "/fr/" when a "fr/" folder exists: serve the page there too.
+    if (BODY && /^\/(fr|en)$/.test(path)) { mkdirSync(join(OUT, path.slice(1)), { recursive: true }); writeFileSync(join(OUT, path.slice(1), "index.html"), render(head)); }
     written.push({ path, head });
   }
 } finally {
