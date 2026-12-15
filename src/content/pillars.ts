@@ -89,10 +89,11 @@ export const PILLARS: Pillar[] = [
     capabilities: [
       c("Catalogue de cours bilingue", "Bilingual course catalogue", "live"),
       c("Inscription et suivi de progression (déclaratif)", "Enrolment and progress tracking (self-recorded)", "live"),
-      c("Parcours, quiz et évaluations", "Pathways, quizzes and assessments", "planned"),
+      c("Quiz par module, corrigés côté serveur", "Module quizzes, marked on the server", "live"),
+      c("Parcours et évaluations avancées", "Pathways and advanced assessments", "planned"),
       c("Gestion des cohortes", "Cohort management", "planned"),
       c("Ressources téléchargeables hors ligne", "Offline-ready downloadable resources", "planned"),
-      c("Certificats délivrés sur achèvement vérifié", "Certificates issued on verified completion", "planned"),
+      c("Certificats délivrés sur achèvement vérifié, vérifiables en ligne", "Certificates issued on verified completion, verifiable online", "live"),
     ],
   },
   {
