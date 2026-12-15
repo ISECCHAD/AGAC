@@ -15,9 +15,10 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
-import { Counter, Reveal, SplitWords, Stagger, Typewriter, useParallax } from "@/components/motion";
+import { Counter, Reveal, SplitWords, Stagger } from "@/components/motion";
 import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
+import { HeroMedia } from "@/components/HeroMedia";
 import { PHOTOS } from "@/content/photos";
 
 const H = {
@@ -25,19 +26,17 @@ const H = {
     fr: "Relier les esprits africains.\nFaire progresser l'intelligence climatique.\nTransformer les avenirs.",
     en: "Connecting African Minds.\nAdvancing Climate Intelligence.\nTransforming Futures.",
   },
-  typewriter: {
-    fr: ["Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains.", "De l'intelligence collective à l'impact collectif."],
-    en: ["Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders.", "From Collective Intelligence to Collective Impact."],
-  },
   programmes: { fr: "Découvrir les programmes", en: "Discover the programmes" },
   scroll: { fr: "Défiler", en: "Scroll" },
   spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform" },
   spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act." },
   spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space" },
+  heroEyebrow: { fr: "Plateforme panafricaine d'intelligence climatique", en: "Pan-African Climate Intelligence Platform" },
+  heroStatement: { fr: "De l'intelligence collective à l'action climatique.", en: "From Collective Intelligence to Climate Action." },
   heroLead: {
-    fr: "Une infrastructure panafricaine qui connecte données climatiques, connaissances, formation, leadership et innovation pour renforcer la capacité d'action des nouvelles générations.",
-    en: "A Pan-African infrastructure connecting climate data, knowledge, learning, leadership and innovation to strengthen the capacity of new generations to act.",
+    fr: "Une plateforme panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
+    en: "A Pan-African platform connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.",
   },
   mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted." },
   coverage: { fr: "Couverture géographique", en: "Geographic coverage" },
@@ -88,52 +87,28 @@ export default function Home() {
   const store = usePartners();
   const partners = partnerStore.publishedFor("2025");
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
-  const topoRef = useParallax<HTMLDivElement>(0.12);
-  const mapRef = useParallax<HTMLDivElement>(-0.05);
 
   return (
     <>
       <Seo title="" description={t(UI.positioning)} />
 
-      {/* 1 — HERO: monumental title, typewriter, progressive subtitle; the header floats over it */}
-      <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse lg:min-h-[calc(100svh-2.25rem)]">
-        <CinematicBackdrop scene="sahel" priority />
-        <div ref={topoRef} aria-hidden className="absolute inset-0 opacity-60"><TopoField /></div>
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_60%_at_75%_40%,rgb(var(--forest)/0.55),transparent_70%)]" />
-        <div className="container relative grid flex-1 items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.35fr_1fr] lg:py-16">
-          <div className="space-y-7">
-            <p className="eyebrow fade-in">{t(UI.positioning)}</p>
-            <h1 id="hero-title" className="text-hero text-ivory">
+      {/* 1 — HERO: full-bleed cinematic sequence, the navigation floats over it, text anchored bottom left */}
+      <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex min-h-[calc(100svh-2.25rem)] flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse">
+        <HeroMedia />
+        <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
+          <div className="space-y-6 md:space-y-7">
+            <p className="text-meta font-semibold uppercase tracking-[0.18em] text-leaf fade-in">{t(H.heroEyebrow)}</p>
+            <h1 id="hero-title" className={cn("hero-lines text-ivory", lang === "fr" ? "hero-lines-fr" : "hero-lines-en")}>
               {t(H.heroTitle).split("\n").map((line, i) => (
                 <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
               ))}
             </h1>
-            <div className="fade-in" style={{ "--fade-delay": "550ms" } as CSSProperties}>
-              <Typewriter phrases={H.typewriter[lang]} className="font-display text-h2 font-semibold text-lime"
-                labels={{ pause: lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
-            </div>
-            <p className="font-editorial max-w-measure text-body-lg text-ink-inverse-muted fade-in" style={{ "--fade-delay": "700ms" } as CSSProperties}>{t(H.heroLead)}</p>
-            <div className="flex flex-wrap gap-3 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
+            <p className="font-display text-h3 font-semibold text-lime md:text-h2 fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>{t(H.heroStatement)}</p>
+            <p className="font-editorial max-w-[40rem] text-body text-ink-inverse-muted md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
+            <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
               <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
               <ButtonLink to={to("formation")} variant="inverse-outline" size="lg">{t(H.programmes)}</ButtonLink>
             </div>
-          </div>
-          <div ref={mapRef} className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <Reveal variant="mask" delay={300}><AfricaMap emphasis="chad" variant="dark" label={t(H.mapLabel)} /></Reveal>
-            <Reveal delay={700} className="mt-4 rounded-lg border border-line-inverse bg-canopy/70 p-4 backdrop-blur">
-              <p className="mb-3 text-meta font-semibold uppercase text-leaf">{t(H.coverage)}</p>
-              <ol className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-                {COVERAGE_STAGES.map((s, i) => (
-                  <li key={i} className="space-y-0.5">
-                    <span className={cn("flex items-center gap-1.5 text-small font-semibold", s.status === "active" ? "text-lime" : "text-ivory/90")}>
-                      <span aria-hidden className={cn("size-2 rounded-full", s.status === "active" ? "bg-lime" : s.status === "next" ? "border border-leaf bg-leaf/40" : "border border-ivory/50")} />
-                      {t(s.name)}
-                    </span>
-                    <span className="block text-caption text-ink-inverse-muted">{t(H.stage[s.status])}</span>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
           </div>
         </div>
         <a href="#mission" className="relative mx-auto mb-6 hidden flex-col items-center gap-2 text-caption text-ink-inverse-muted transition-colors hover:text-lime lg:flex">
@@ -186,6 +161,20 @@ export default function Home() {
                 <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-canopy" />{lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"}</li>
                 <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-leaf [background-image:repeating-linear-gradient(45deg,rgb(var(--moss)/.6)_0_1.5px,transparent_1.5px_4px)]" />{lang === "fr" ? "Sahel, prochaine étape" : "Sahel, next stage"}</li>
               </ul>
+              <div className="mt-4 border-t hairline pt-3">
+                <p className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{t(H.coverage)}</p>
+                <ol className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+                  {COVERAGE_STAGES.map((st, i) => (
+                    <li key={i} className="space-y-0.5">
+                      <span className="flex items-center gap-1.5 text-small font-semibold text-ink">
+                        <span aria-hidden className={cn("size-2 rounded-full", st.status === "active" ? "bg-canopy" : st.status === "next" ? "border border-moss bg-leaf" : "border border-line-strong")} />
+                        {t(st.name)}
+                      </span>
+                      <span className="block text-caption text-ink-secondary">{t(H.stage[st.status])}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
           <Stagger as="div" className="space-y-3">
