@@ -59,6 +59,7 @@ export function HeroMedia() {
   // In the page: the current scene, the one fading out and the next one (preloaded, invisible).
   const mounted = moving ? new Set([prev, index, next]) : new Set([0]);
   const current = scenes[index];
+  const credit = (current.video && moving ? current.video.credit : current.poster.credit).split(",")[0];
 
   return (
     <div ref={rootRef} className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -71,9 +72,11 @@ export function HeroMedia() {
       <div className="absolute inset-0 bg-[linear-gradient(to_top_right,rgb(var(--canopy)/0.95)_0%,rgb(var(--canopy)/0.82)_42%,rgb(var(--canopy)/0.5)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-48 bg-[linear-gradient(to_bottom,rgb(var(--canopy)/0.7),transparent)]" />
 
-      <p className="absolute bottom-3 right-14 z-[1] max-w-[18rem] text-right text-[0.6875rem] leading-tight text-ink-inverse-muted">
-        {lang === "fr" ? "Image de fond : " : "Background: "}{(current.video && moving ? current.video.credit : current.poster.credit).split(",")[0]}
-      </p>
+      {credit && (
+        <p className="absolute bottom-3 right-14 z-[1] max-w-[18rem] text-right text-[0.6875rem] leading-tight text-ink-inverse-muted">
+          {lang === "fr" ? "Image de fond : " : "Background: "}{credit}
+        </p>
+      )}
       {moving && (
         <button type="button" aria-pressed={paused} onClick={() => setPaused((p) => !p)}
           className="pointer-events-auto absolute bottom-2 right-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">

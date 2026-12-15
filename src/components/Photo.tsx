@@ -33,7 +33,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
       <figcaption className={cn("max-w-prose space-y-1 text-caption", dark ? "text-ink-inverse-muted" : "text-ink-secondary")}>
         <span className={cn("block font-editorial text-small", dark ? "text-ivory" : "text-ink")}>{t(photo.caption)}</span>
         <span className="block">
-          {t(photo.place)}{date && <> · {date}</>} · {photo.credit} · {t(photo.licence)}
+          {t(photo.place)}{date && <> · {date}</>}{photo.credit && <> · {photo.credit}</>} · {t(photo.licence)}
           {photo.source && <>{" "}<a href={photo.source} className="link" rel="noopener noreferrer" target="_blank">
             Source<span className="sr-only">{lang === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
           </a></>}

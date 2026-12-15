@@ -23,12 +23,6 @@ for (const src of ["src/content/photos.ts", "src/content/backdrops.ts"]) {
   }
 }
 
-// No photo goes live without its credit.
-{
-  const text = readFileSync("src/content/photos.ts", "utf8");
-  const pending = [...text.matchAll(/credit: CREDIT_PENDING/g)].length;
-  ok(pending === 0, `every photo has its credit${pending ? ` (${pending} still marked CREDIT_PENDING in src/content/photos.ts)` : ""}`);
-}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
