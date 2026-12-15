@@ -103,3 +103,13 @@
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
 }
+
+/* Home hero: three headline units, each on its own line on wide screens. Sized per language so
+   the longest French line still fits; on phones a unit may wrap, balanced, never into the next. */
+@layer components {
+  .hero-lines { font-family: theme("fontFamily.display"); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
+  .hero-lines > span { text-wrap: balance; }
+  .hero-lines > span + span { margin-top: 0.18em; }
+  .hero-lines-en { font-size: clamp(2rem, 0.9rem + 4.3vw, 5.25rem); }
+  .hero-lines-fr { font-size: clamp(1.75rem, 0.85rem + 3.05vw, 3.9rem); }
+}

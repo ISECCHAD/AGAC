@@ -14,6 +14,32 @@ photographie reste affichée, avec un lent mouvement de caméra.
 | `solutions` | D. Solutions : reboisement, agriculture durable, énergie, innovation locale | Innovation, Connect | Forum AGAC 2025, ISEC CHAD |
 | `futures` | E. Avenirs climatiques africains : paysages, villes, coopération | Pied de page, Partenaires, Explorer | Lac Iro depuis l'ISS, NASA, domaine public |
 
+## Bannière de l'accueil : séquence cinématique
+
+La bannière de l'accueil enchaîne plusieurs scènes en fondu lent, une toutes les 8 secondes
+(`HERO_SEQUENCE` dans `src/content/backdrops.ts`, composant `src/components/HeroMedia.tsx`).
+Aujourd'hui : lac Tchad depuis l'ISS, forum AGAC 2025, lac Iro depuis l'ISS, échanges du forum.
+Chaque scène lit sa vidéo dès qu'elle est renseignée, sinon sa photographie.
+
+Séquences documentaires recherchées pour cette bannière, tournées en Afrique, sans effets :
+
+| Plan | Contenu | Scène à renseigner |
+|---|---|---|
+| 1 | Ennedi (arches, falaises) et Sahara tchadien, vues larges ou aériennes | `sahel` |
+| 2 | Lac Tchad : eaux, îles, pêche, roselières | `challenges` |
+| 3 | Paysages sahéliens et communautés rurales, avec leur accord | `futures` |
+| 4 | Villes et infrastructures africaines (N'Djamena et autres capitales) | `futures` |
+| 5 | Jeunes chercheurs et leaders climatiques africains au travail | `youth` |
+| 6 | Innovation climatique et développement durable (solaire, reboisement, agriculture) | `solutions` |
+
+Pour ajouter un plan absent de la séquence (Ennedi, villes), il suffit d'ajouter une scène avec
+sa photographie d'affiche et sa vidéo, puis son identifiant dans `HERO_SEQUENCE`.
+
+Comportement propre à la bannière : seules la scène affichée et la suivante sont chargées ;
+la séquence s'arrête hors de l'écran et dans un onglet masqué ; un bouton permet de la mettre
+en pause. Avec « moins d'animations » ou l'économie de données, seule la première photographie
+est chargée et rien ne bouge.
+
 ## Fichiers attendus (dans `public/video/`)
 
 Pour chaque scène `<scene>` :

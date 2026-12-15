@@ -44,3 +44,12 @@ export const SCENES: Record<SceneId, Scene> = {
   // E. Avenirs climatiques africains: Lake Iro, southern Chad, from the ISS
   futures: { id: "futures", annotated: true, poster: PHOTOS.lakeIroIss2024, focus: "50% 50%", video: null },
 };
+
+/**
+ * Home hero: the scenes shown one after another, with a slow crossfade. Each plays its licensed
+ * video when one exists, otherwise its photograph. The first one is the poster seen on arrival,
+ * in the static HTML and whenever motion is reduced or data saving is on. Footage wanted for this
+ * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
+ * climate innovation) is listed in docs/VIDEO-ASSETS.md.
+ */
+export const HERO_SEQUENCE: SceneId[] = ["sahel", "youth", "futures", "solutions"];
