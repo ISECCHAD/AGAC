@@ -69,7 +69,7 @@ function Inner() {
         {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
         {res.status === "ready" && rows.length === 0 && <EmptyState title={fr ? "Aucune formation" : "No courses yet"}>{fr ? "Créez une formation, puis ajoutez ses modules." : "Create a course, then add its modules."}</EmptyState>}
         {res.status === "ready" && rows.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+          <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
             <table className="w-full min-w-[820px] text-left text-small">
               <caption className="sr-only">{fr ? "Formations" : "Courses"}</caption>
               <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">
@@ -209,9 +209,9 @@ function Modules({ course, onChanged }: { course: Course; onChanged: (text: stri
         {mods.map((m, i) => {
           const tt = pick(m, lang);
           return (
-            <li key={m.id} className="flex items-center gap-2 rounded-md border hairline bg-surface-elevated p-2 text-small">
+            <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-md border hairline bg-surface-elevated p-2 text-small">
               <span className="w-6 text-center font-mono text-caption text-ink-secondary">{i + 1}</span>
-              <span className="flex-1" lang={tt.lang}>{tt.text}{(!m.title_fr || !m.title_en) && <span className="ml-2 text-caption text-status-warning">{fr ? "(une seule langue)" : "(one language only)"}</span>}</span>
+              <span className="min-w-0 flex-1 basis-40 break-words" lang={tt.lang}>{tt.text}{(!m.title_fr || !m.title_en) && <span className="ml-2 text-caption text-status-warning">{fr ? "(une seule langue)" : "(one language only)"}</span>}</span>
               <button type="button" className={btn("ghost", "sm")} disabled={i === 0} onClick={() => swap(i, i - 1)}><ArrowUp aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Monter" : "Move up"}</span></button>
               <button type="button" className={btn("ghost", "sm")} disabled={i === mods.length - 1} onClick={() => swap(i, i + 1)}><ArrowDown aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Descendre" : "Move down"}</span></button>
               <button type="button" className={btn("ghost", "sm")} aria-expanded={quizFor === m.id} onClick={() => { setEdit(null); setQuizFor(quizFor === m.id ? null : m.id); }}>

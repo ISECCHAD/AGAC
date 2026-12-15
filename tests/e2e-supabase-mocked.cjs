@@ -343,6 +343,23 @@ async function mock(page, log) {
     await page.addScriptTag({ content: AXE });
     const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
     ok(v.length === 0, 'axe: ' + name + (v.length ? ' → ' + v.join('; ') : ''));
+    // Same screen on a 375 px phone: nothing wider than the viewport (connected pages are not pre-rendered,
+    // so tests/responsive.cjs cannot see them).
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 375, height: 800 }); await page.waitForTimeout(150);
+    const [wide, culprits] = await page.evaluate(() => {
+      const W = innerWidth, out = [];
+      for (const el of document.querySelectorAll('body *')) {
+        const r = el.getBoundingClientRect();
+        if (r.right <= W + 1 || !el.parentElement || el.parentElement.getBoundingClientRect().right > W + 1) continue;
+        let skip = false;
+        for (let a = el.parentElement; a; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.position === 'fixed' || /(hidden|clip|auto|scroll)/.test(cs.overflowX)) { skip = true; break; } }
+        if (!skip) out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 4).join('.') + ' (' + Math.round(r.width) + ' px)');
+      }
+      return [document.documentElement.scrollWidth - W, out.slice(0, 3)];
+    });
+    ok(wide <= 0, 'mobile 375 px, no horizontal overflow: ' + name + (wide > 0 ? ' (+' + wide + ' px: ' + culprits.join(', ') + ')' : ''));
+    await page.setViewportSize(vp);
   };
   const wait = (loc) => loc.waitFor({ timeout: 6000 }).then(() => true, () => false);
 

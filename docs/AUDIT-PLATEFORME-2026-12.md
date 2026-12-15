@@ -257,3 +257,19 @@ Règles d'affichage :
 | Unitaires | 31/31 |
 | Hydratation | 117/117 |
 | Déploiement GitHub Pages | 13/13 |
+
+## Étape 5 : réalisé (composants et comportement responsive)
+
+Contrôle automatisé `npm run test:responsive` : 31 pages publiques, aux largeurs 320, 375, 768, 1024 et 1440 px. Il vérifie l'absence de défilement horizontal et la taille des cibles tactiles selon WCAG 2.2 (critère 2.5.8, 24 px, avec les deux exceptions prévues : lien dans une phrase et espacement suffisant).
+
+Corrections :
+
+- Accueil à 320 px : le bouton « Découvrir tous les partenaires AGAC 2025 » dépassait de 41 px. Les boutons passent désormais à la ligne sur mobile.
+- Boutons : hauteur minimale fixée par taille (32, 40 et 48 px).
+- Cibles de 17 à 23 px portées à 24 px minimum : sélecteur de langue, barre utilitaire de l'en-tête, liens « Ouvrir », export CSV, liens de sources, case de consentement du formulaire de contact.
+- Espaces d'administration à 375 px : les tableaux défilaient bien dans leur cadre, mais les libellés réservés aux lecteurs d'écran (`sr-only`, positionnés en absolu) sortaient de ce cadre et élargissaient la page de 376 à 436 px. Les cadres de défilement sont maintenant positionnés (`relative`), dans les sept pages du CMS et dans le panneau latéral d'édition.
+- Liste des modules d'une formation : la ligne passe à la ligne sur mobile au lieu de déborder du panneau.
+
+Le test e2e connecté (`test:e2e:supabase`) vérifie aussi, à chaque contrôle d'accessibilité, l'absence de défilement horizontal à 375 px.
+
+Résultats : responsive 310/310, e2e 48, e2e connecté 292, a11y toutes pages, CSP 21, unitaires 31, assistant 27, hydratation 117, base de données 247.

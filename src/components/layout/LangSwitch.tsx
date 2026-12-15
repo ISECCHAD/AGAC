@@ -17,7 +17,7 @@ export function LangSwitch({ dark }: { dark?: boolean }) {
           <Link key={l} to={switchPath(pathname, l) + search + hash} hrefLang={l} lang={l} aria-current={active ? "true" : undefined}
             aria-label={l === "fr" ? "Français" : "English"}
             onClick={() => { try { localStorage.setItem("agac.lang", l); } catch { /* ignore */ } }}
-            className={cn("rounded px-1.5 py-0.5 uppercase tracking-wider",
+            className={cn("inline-flex min-h-6 min-w-7 items-center justify-center rounded px-1.5 uppercase tracking-wider",
               dark ? (active ? "bg-lime text-canopy" : "text-ink-inverse-muted hover:text-lime")
                    : (active ? "bg-canopy text-ivory" : "text-ink-secondary hover:text-canopy"))}>
             {l}

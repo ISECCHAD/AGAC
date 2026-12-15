@@ -96,7 +96,7 @@ function AdminPartnersInner() {
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+        <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
           <table className="w-full min-w-[760px] text-left text-small">
             <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">
               <tr><th className="p-3 font-semibold">Logo</th><th className="p-3 font-semibold">{fr ? "Organisation" : "Organisation"}</th><th className="p-3 font-semibold">{fr ? "Statut" : "Status"}</th><th className="p-3 font-semibold">{fr ? "Contrôles" : "Checks"}</th><th className="p-3 text-right font-semibold">Actions</th></tr>

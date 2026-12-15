@@ -51,7 +51,7 @@ function Column({ space, icon: Icon, title, children }: {
       <p className="eyebrow">{t(pillar.name)}</p>
       <h3 id={headingId} className="mt-2 flex items-center gap-2 text-h3"><Icon aria-hidden className="size-5 text-moss-ink" />{title}</h3>
       <div className="mt-5 flex-1">{children}</div>
-      <Link to={to(space as RouteKey)} className="mt-6 inline-flex items-center gap-1.5 text-small font-semibold text-canopy hover:underline">
+      <Link to={to(space as RouteKey)} className="mt-6 inline-flex min-h-6 items-center gap-1.5 text-small font-semibold text-canopy hover:underline">
         {lang === "fr" ? `Ouvrir ${t(pillar.name)}` : `Open ${t(pillar.name)}`}<ArrowRight aria-hidden className="size-4" />
       </Link>
     </section>

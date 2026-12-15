@@ -64,7 +64,7 @@ function Inner() {
         {!rows && !error && <PageLoading />}
         {rows && rows.length === 0 && <EmptyState title={fr ? "Aucun utilisateur" : "No users"} />}
         {rows && rows.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+          <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
             <table className="w-full min-w-[900px] text-left text-small">
               <caption className="sr-only">{fr ? "Utilisateurs et rôles" : "Users and roles"}</caption>
               <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">

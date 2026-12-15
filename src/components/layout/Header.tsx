@@ -60,18 +60,18 @@ export function Header() {
           <p className="text-ink-inverse-muted">{t(UI.institution)}</p>
           <nav aria-label="Institution" className="flex items-center gap-5">
             {INSTITUTION_KEYS.map((k) => (
-              <NavLink key={k} to={to(k)} className={({ isActive }) => cn("hover:text-lime", isActive ? "text-lime" : "text-ink-inverse-muted")}>{label(k)}</NavLink>
+              <NavLink key={k} to={to(k)} className={({ isActive }) => cn("inline-flex min-h-6 items-center hover:text-lime", isActive ? "text-lime" : "text-ink-inverse-muted")}>{label(k)}</NavLink>
             ))}
             <span aria-hidden className="h-4 w-px bg-ivory/20" />
             {signedIn ? (
               <>
-                <NavLink to={to("workspace")} className="text-ink-inverse-muted hover:text-lime">{account}</NavLink>
-                <button type="button" onClick={() => auth.signOut()} className="text-ink-inverse-muted hover:text-lime">{fr ? "Se déconnecter" : "Sign out"}</button>
+                <NavLink to={to("workspace")} className="inline-flex min-h-6 items-center text-ink-inverse-muted hover:text-lime">{account}</NavLink>
+                <button type="button" onClick={() => auth.signOut()} className="inline-flex min-h-6 items-center text-ink-inverse-muted hover:text-lime">{fr ? "Se déconnecter" : "Sign out"}</button>
               </>
             ) : (
               <>
-                <NavLink to={to("signin")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signIn)}</NavLink>
-                <NavLink to={to("signup")} className="text-ink-inverse-muted hover:text-lime">{t(UI.signUp)}</NavLink>
+                <NavLink to={to("signin")} className="inline-flex min-h-6 items-center text-ink-inverse-muted hover:text-lime">{t(UI.signIn)}</NavLink>
+                <NavLink to={to("signup")} className="inline-flex min-h-6 items-center text-ink-inverse-muted hover:text-lime">{t(UI.signUp)}</NavLink>
               </>
             )}
             <span aria-hidden className="h-4 w-px bg-ivory/20" />

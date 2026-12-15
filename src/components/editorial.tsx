@@ -70,7 +70,7 @@ export function Drawer({ title, onClose, children, footer }: { title: string; on
           <h2 id="drawer-title" className="text-h3">{title}</h2>
           <button type="button" className={btn("ghost", "sm")} onClick={onClose}><X aria-hidden className="size-4" /><span className="sr-only">{lang === "fr" ? "Fermer" : "Close"}</span></button>
         </div>
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">{children}</div>
+        <div className="relative flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-6">{children}</div>
         <div className="flex justify-end gap-2 border-t hairline px-6 py-4">{footer}</div>
       </div>
     </div>

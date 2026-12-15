@@ -78,7 +78,7 @@ export default function Contact() {
             <label className="block text-small font-medium">{fr ? "Message" : "Message"}<textarea name="message" rows={6} className={fieldCls("message")} {...aria("message")} /><Err k="message" /></label>
             <div>
               <label className="flex items-start gap-3 text-small">
-                <input name="consent" type="checkbox" className="mt-1 size-4 accent-canopy" {...aria("consent")} />
+                <input name="consent" type="checkbox" className="size-6 shrink-0 accent-canopy" {...aria("consent")} />
                 <span>{fr ? "J'accepte que l'AGAC utilise ces informations uniquement pour répondre à ma demande." : "I agree that AGAC may use this information solely to reply to my request."}</span>
               </label>
               <Err k="consent" />

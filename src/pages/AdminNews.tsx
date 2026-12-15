@@ -49,7 +49,7 @@ function Inner() {
         {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
         {res.status === "ready" && groups.length === 0 && <EmptyState title={fr ? "Aucun article" : "No articles yet"}>{fr ? "Créez le premier article ; il restera en brouillon jusqu'à validation." : "Create the first article; it stays a draft until validated."}</EmptyState>}
         {res.status === "ready" && groups.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+          <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
             <table className="w-full min-w-[760px] text-left text-small">
               <caption className="sr-only">{fr ? "Articles" : "Articles"}</caption>
               <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">

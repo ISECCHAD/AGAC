@@ -146,7 +146,7 @@ export function EmissionsDashboard() {
           <p className="font-semibold">{fr ? "Provenance des données" : "Data provenance"}</p>
           <p className="text-ink-secondary">{fr ? "Version figée du jeu de données" : "Pinned dataset version"} <code className="font-mono">{data.meta.commit.slice(0, 7)}</code>, {fr ? "récupérée le" : "retrieved on"} {fmtDate(data.meta.retrieved, lang)}. {fr ? "Licence" : "Licence"} <a className="link" href={data.meta.licenceUrl} target="_blank" rel="noopener noreferrer">{data.meta.licence}</a>.</p>
           <p className="text-ink-secondary">{data.meta.citation}</p>
-          <button type="button" onClick={csv} className="link inline-flex items-center gap-1.5 font-medium"><Download aria-hidden className="size-4" />{fr ? "Télécharger ces séries (CSV, avec la source)" : "Download these series (CSV, with source)"}</button>
+          <button type="button" onClick={csv} className="link inline-flex min-h-6 items-center gap-1.5 text-left font-medium"><Download aria-hidden className="size-4" />{fr ? "Télécharger ces séries (CSV, avec la source)" : "Download these series (CSV, with source)"}</button>
         </div>
       </div>
 
