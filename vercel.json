@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|brand/|partners/|photos/).*)",
+      "source": "/((?!assets/|brand/|partners/|photos/|video/).*)",
       "destination": "/index.html"
     }
   ],

@@ -40,6 +40,15 @@ la séquence s'arrête hors de l'écran et dans un onglet masqué ; un bouton pe
 en pause. Avec « moins d'animations » ou l'économie de données, seule la première photographie
 est chargée et rien ne bouge.
 
+### Vidéo en place
+
+| Scène | Contenu | Source | Licence |
+|---|---|---|---|
+| `orbit` | Côte libyenne, Sahara, Nil et lac Nasser vus depuis la Station spatiale internationale (2021), 20 s | NASA, *Earth from Space in 4K, Expedition 65 Edition* (`jsc2022m000172`, extrait de 25:42 à 26:02), images.nasa.gov | Domaine public (NASA), vérifié le 15 décembre 2026 |
+
+Fichiers : `public/video/sahara-iss-1920.mp4` (H.264, 3,5 Mo), `sahara-iss-1920.webm` (VP9, 1,2 Mo),
+`sahara-iss-960.mp4` (mobile, 0,8 Mo) ; affiche `public/photos/sahara-nil-iss-*.webp` (première image de l'extrait).
+
 ## Fichiers attendus (dans `public/video/`)
 
 Pour chaque scène `<scene>` :
