@@ -29,6 +29,7 @@ const DataLab = lazy(() => import("@/pages/DataLab"));
 const Publication = lazy(() => import("@/pages/Publication"));
 const Formation = lazy(() => import("@/pages/Formation"));
 const Course = lazy(() => import("@/pages/Course"));
+const Certificate = lazy(() => import("@/pages/Certificate"));
 const AdminCourses = lazy(() => import("@/pages/AdminCourses"));
 const AdminNews = lazy(() => import("@/pages/AdminNews"));
 const AdminLibrary = lazy(() => import("@/pages/AdminLibrary"));
@@ -67,6 +68,8 @@ export function AppRoutes() {
             {both("intelligence", <Intelligence />)}
             {both("formation", <Formation />)}
             {both("formation", <Course />, "/:slug")}
+            {both("certificates", <Certificate />)}
+            {both("certificates", <Certificate />, "/:code")}
             {both("datalab", <DataLab />)}
             {both("datalab", <Publication />, "/:slug")}
             {both("connect", <Connect />)}

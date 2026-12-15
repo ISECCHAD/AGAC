@@ -201,6 +201,86 @@ ok((await E(`delete from courses where id = '${CRS}' returning id`)).rows?.lengt
 await O(`insert into enrolments (course_id) values ('${CRS}')`);
 await O(`insert into module_progress (module_id) values ('${M1}')`);
 
+// ================= AGAC Formation: quizzes and certificates (0010) =================
+const QLU = await mk("quiz-learner@example.org");
+const QL = (sql, p) => as("authenticated", QLU, sql, p);
+const Q1 = (await E(`insert into quizzes (module_id, pass_mark, max_attempts) values ('${M1}', 70, 2) returning id`)).rows?.[0]?.id;
+ok(!!Q1, "editor creates a module quiz");
+ok((await one(`select status from courses where id = '${CRS}'`)).status === "pending_validation", "editor quiz change sends the published course back to review");
+ok(!!(await O(`insert into quizzes (module_id) values ('${M2}')`)).error, "learner cannot create a quiz");
+const QQ1 = (await E(`insert into quiz_questions (quiz_id, position, prompt_fr, prompt_en) values ('${Q1}', 1, 'Q1 ?', 'Q1?') returning id`)).rows[0].id;
+const QQ2 = (await E(`insert into quiz_questions (quiz_id, position, prompt_fr, prompt_en, multiple) values ('${Q1}', 2, 'Q2 ?', 'Q2?', true) returning id`)).rows[0].id;
+const opt = async (q, pos, label, right) => { const id = (await E(`insert into quiz_options (question_id, position, label_fr, label_en) values ('${q}', ${pos}, '${label}', '${label}') returning id`)).rows[0].id; await E(`insert into quiz_option_keys (option_id, is_correct) values ('${id}', ${right})`); return id; };
+const A1 = await opt(QQ1, 1, "Bonne", true), A2 = await opt(QQ1, 2, "Fausse", false);
+const B1 = await opt(QQ2, 1, "Vrai 1", true), B2 = await opt(QQ2, 2, "Vrai 2", true), B3 = await opt(QQ2, 3, "Faux", false);
+await A(`update courses set status = 'published' where id = '${CRS}'`);
+ok((await anon(`select id from quiz_options where question_id = '${QQ1}'`)).rows?.length === 2, "anon reads the options of a published quiz");
+const keyAnon = await anon(`select * from quiz_option_keys`), keyLearner = await QL(`select * from quiz_option_keys`);
+ok((keyAnon.error || keyAnon.rows.length === 0) && keyLearner.rows?.length === 0, "answer key hidden from visitors and learners");
+ok((await E(`select * from quiz_option_keys`)).rows?.length === 5, "staff read the answer key");
+ok(!!(await QL(`insert into quiz_attempts (user_id, quiz_id, score_pct, passed) values ('${QLU}', '${Q1}', 100, true)`)).error, "learner cannot write an attempt directly");
+ok(/Enrol in the course/.test((await QL(`select submit_quiz_attempt('${Q1}', '{}'::jsonb)`)).error ?? ""), "quiz refused when not enrolled");
+ok(/Not signed in|permission denied/.test((await anon(`select submit_quiz_attempt('${Q1}', '{}'::jsonb)`)).error ?? ""), "anon cannot submit a quiz");
+await QL(`insert into enrolments (course_id) values ('${CRS}')`);
+const sub = async (ans) => { const r = await QL(`select submit_quiz_attempt('${Q1}', $1::jsonb) as r`, [JSON.stringify(ans)]); return r.error ? { error: r.error } : r.rows[0].r; };
+const r1 = await sub({ [QQ1]: [A1], [QQ2]: [B1] });            // Q2 incomplete → 50 %
+ok(r1.score_pct === 50 && r1.passed === false && r1.questions[QQ1] === true && r1.questions[QQ2] === false && r1.attempts_left === 1, "server grades: partial multi-answer counts as wrong (50 %, failed)");
+ok(!("correct" in r1) && !JSON.stringify(r1).includes(B2), "result does not reveal the right answers");
+const r2 = await sub({ [QQ1]: [A1], [QQ2]: [B2, B1] });          // all right
+ok(r2.score_pct === 100 && r2.passed === true, "server grades: exact answer set passes (100 %)");
+ok(/already passed/.test((await sub({ [QQ1]: [A2] })).error ?? ""), "no further attempts once passed");
+ok((await QL(`select score_pct from quiz_attempts`)).rows?.length === 2 && (await O(`select * from quiz_attempts where user_id = '${QLU}'`)).rows?.length === 0, "learners see only their own attempts");
+// attempt limit (OTHER, enrolled earlier)
+const subO = async (ans) => { const r = await O(`select submit_quiz_attempt('${Q1}', $1::jsonb) as r`, [JSON.stringify(ans)]); return r.error ? { error: r.error } : r.rows[0].r; };
+await subO({ [QQ1]: [A2] }); await subO({ [QQ1]: [A2], [QQ2]: [B3] });
+ok(/No attempts left/.test((await subO({ [QQ1]: [A1], [QQ2]: [B1, B2] })).error ?? ""), "attempt limit enforced on the server");
+ok(/Only administrators/.test((await E(`select reset_quiz_attempts('${OTHER}', '${Q1}')`)).error ?? ""), "editor cannot reset attempts");
+ok((await A(`select reset_quiz_attempts('${OTHER}', '${Q1}') as n`)).rows?.[0]?.n === 2, "admin grants fresh attempts (failed attempts cleared, logged)");
+// certificates
+const saveQ = (who, mod, payload) => who(`select save_quiz('${mod}', $1::jsonb) as id`, [JSON.stringify(payload)]);
+ok(/Only staff/.test((await saveQ(QL, M2, { questions: [{ prompt_fr: "x", options: [{ label_fr: "a", is_correct: true }, { label_fr: "b" }] }] })).error ?? ""), "learner cannot save a quiz");
+ok(/mark at least one correct option/.test((await saveQ(A, M2, { questions: [{ prompt_fr: "x", options: [{ label_fr: "a" }, { label_fr: "b" }] }] })).error ?? ""), "save_quiz refuses a question without a correct option");
+ok(/exactly one correct option/.test((await saveQ(A, M2, { questions: [{ prompt_fr: "x", options: [{ label_fr: "a", is_correct: true }, { label_fr: "b", is_correct: true }] }] })).error ?? ""), "save_quiz refuses two right answers on a single-answer question");
+ok((await one(`select count(*)::int n from quizzes where module_id = '${M2}'`)).n === 0, "a refused save leaves nothing behind (atomic)");
+const TCRS = (await E(`insert into courses (slug, title_fr) values ('quiz-sandbox', 'Bac à sable') returning id`)).rows[0].id;
+const TMOD = (await E(`insert into course_modules (course_id, title_fr) values ('${TCRS}', 'M') returning id`)).rows[0].id;
+const okSave = await saveQ(E, TMOD, { pass_mark: 80, max_attempts: 2, questions: [
+  { prompt_fr: "Un ?", prompt_en: "One?", options: [{ label_fr: "a", label_en: "a", is_correct: true }, { label_fr: "b", label_en: "b" }] },
+  { prompt_fr: "Deux ?", prompt_en: "Two?", multiple: true, options: [{ label_fr: "c", is_correct: true }, { label_fr: "d", is_correct: true }, { label_fr: "e" }] }] });
+ok(!okSave.error && (await one(`select count(*)::int n from quiz_option_keys k join quiz_options o on o.id = k.option_id join quiz_questions q on q.id = o.question_id where q.quiz_id = '${okSave.rows?.[0]?.id}' and k.is_correct`)).n === 3, "editor saves a whole quiz with its key in one call");
+await saveQ(E, TMOD, { questions: [{ prompt_fr: "Seule", options: [{ label_fr: "x", is_correct: true }, { label_fr: "y" }] }] });
+ok((await one(`select count(*)::int n from quiz_questions where quiz_id = '${okSave.rows?.[0]?.id}'`)).n === 1 && (await one(`select pass_mark from quizzes where module_id = '${TMOD}'`)).pass_mark === 80, "saving again replaces the questions and keeps the settings");
+ok(/Only administrators can enable certificates/.test((await E(`update courses set certificate_enabled = true where id = '${CRS}'`)).error ?? ""), "editor cannot enable certificates");
+ok(/every module needs a quiz/.test((await A(`update courses set certificate_enabled = true where id = '${CRS}'`)).error ?? ""), "certificates refused while a module has no quiz");
+const Q2 = (await A(`insert into quizzes (module_id) values ('${M2}') returning id`)).rows[0].id;
+const QQ3 = (await A(`insert into quiz_questions (quiz_id, prompt_fr, prompt_en) values ('${Q2}', 'Q3 ?', 'Q3?') returning id`)).rows[0].id;
+const C1 = (await A(`insert into quiz_options (question_id, label_fr, label_en) values ('${QQ3}', 'Oui', 'Yes') returning id`)).rows[0].id;
+ok(/every module needs a quiz/.test((await A(`update courses set certificate_enabled = true where id = '${CRS}'`)).error ?? ""), "certificates refused while a question has no answer key");
+await A(`insert into quiz_option_keys (option_id, is_correct) values ('${C1}', true)`);
+ok(!(await A(`update courses set certificate_enabled = true where id = '${CRS}'`)).error, "admin enables certificates once every module has a keyed quiz");
+ok(/Completion not verified: 1/.test((await QL(`select request_certificate('${CRS}', 'Fatimé Abakar')`)).error ?? ""), "certificate refused until every module quiz is passed");
+ok(/full name/.test((await QL(`select request_certificate('${CRS}', 'x')`)).error ?? ""), "holder name validated");
+await QL(`select submit_quiz_attempt('${Q2}', $1::jsonb)`, [JSON.stringify({ [QQ3]: [C1] })]);
+await QL(`insert into module_progress (module_id) values ('${M2}')`);
+const code = (await QL(`select request_certificate('${CRS}', '  Fatimé   Abakar ') as c`)).rows?.[0]?.c;
+ok(/^AGAC-\d{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(code ?? ""), "certificate issued on verified completion: " + code);
+ok((await QL(`select request_certificate('${CRS}', 'Autre Nom') as c`)).rows?.[0]?.c === code, "requesting again returns the same certificate");
+ok(!!(await QL(`insert into certificates (code, user_id, course_id, holder_name, course_title_fr, course_title_en) values ('AGAC-2026-AAAA-BBBB', '${QLU}', '${CRS}', 'X Y', 'a', 'b')`)).error, "learner cannot forge a certificate");
+ok((await QL(`update certificates set holder_name = 'Autre' returning id`)).rows?.length === 0 || !!(await QL(`update certificates set holder_name = 'Autre' returning id`)).error, "learner cannot edit a certificate");
+const v = (await anon(`select * from verify_certificate($1)`, [code.toLowerCase()])).rows?.[0];
+ok(v?.holder_name === "Fatimé Abakar" && v.course_title_en === "Climate governance 101" && v.revoked === false && !("user_id" in v), "anyone verifies a code: name, course, date, status only");
+ok((await anon(`select * from verify_certificate('AGAC-2026-ZZZZ-ZZZZ')`)).rows?.length === 0, "unknown code: no result");
+ok((await anon(`select * from certificates`)).rows?.length === 0 || !!(await anon(`select * from certificates`)).error, "certificates are not listable by visitors");
+ok((await O(`select * from certificates`)).rows?.length === 0, "learners cannot see others' certificates");
+const CERT = (await A(`select id from certificates where code = '${code}'`)).rows[0].id;
+ok(/Only administrators/.test((await E(`select revoke_certificate('${CERT}', 'Erreur')`)).error ?? ""), "editor cannot revoke a certificate");
+ok(/reason is required/.test((await A(`select revoke_certificate('${CERT}', '')`)).error ?? ""), "revocation needs a reason");
+ok(!(await A(`select revoke_certificate('${CERT}', 'Délivré par erreur')`)).error, "admin revokes a certificate");
+ok((await anon(`select revoked from verify_certificate('${code}')`)).rows?.[0]?.revoked === true, "verification shows the revocation");
+ok((await one(`select count(*)::int n from audit_logs where table_name = 'certificates' and action = 'REVOKE'`)).n === 1, "revocation logged");
+ok((await one(`select count(*)::int n from audit_logs where table_name in ('quiz_attempts', 'certificates') and action not in ('REVOKE', 'RESET')`)).n === 0, "learner answers and certificates not copied to the audit log");
+ok(!!(await A(`delete from courses where id = '${CRS}'`)).error, "a course with certificates cannot be deleted");
+
 // ================= Phase 5: AGAC Connect =================
 const U1 = await mk("u1@example.org", { display_name: "Awa" });
 const U2 = await mk("u2@example.org", { display_name: "Brahim" });
@@ -363,7 +443,7 @@ const ownerViews = (await db.query(`select c.relname from pg_class c join pg_nam
 ok(JSON.stringify(ownerViews) === JSON.stringify(REVIEWED_OWNER_VIEWS), "owner-privileged views are exactly the reviewed set: " + ownerViews.join(", "));
 const anonExec = (await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute') order by 1`)).rows.map((r) => r.proname);
-const ANON_OK = ["audit_row", "can_moderate", "guard_post_update", "has_role", "is_member", "is_staff", "handle_new_user"];
+const ANON_OK = ["audit_row", "can_moderate", "guard_post_update", "has_role", "is_member", "is_staff", "handle_new_user", "quiz_is_public", "verify_certificate"];
 const unexpected = anonExec.filter((f) => !ANON_OK.includes(f));
 ok(unexpected.length === 0, "anon can execute no privileged function beyond read-only helpers and triggers" + (unexpected.length ? ": " + unexpected.join(", ") : ""));
 const auditAnon = await anon(`select count(*)::int n from audit_logs`);

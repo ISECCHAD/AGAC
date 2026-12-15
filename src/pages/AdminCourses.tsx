@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowDown, ArrowUp, Award, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { COURSE_FORMAT, COURSE_LEVEL, LANG_NAME, THEMES, labelOf, type CourseFormat, type CourseLevel } from "@/content/library";
 import { CONTENT_AVAILABLE, slugify, useAsync, type EditorialStatus } from "@/lib/content";
-import { learningApi, pick, type Course, type CourseModule } from "@/lib/learning";
+import { learningApi, pick, quizOf, type Certificate, type Course, type CourseModule } from "@/lib/learning";
+import { QuizEditor } from "@/components/QuizEditor";
 import { useAuth } from "@/lib/auth";
 import { RequireAuth } from "@/components/auth";
 import { Button, EmptyState, Section, btn } from "@/components/ui";
@@ -23,6 +25,17 @@ export function courseBlockers(c: Partial<Course>, fr: boolean): string[] {
   return out;
 }
 
+/** Friendlier wording for the quiz and certificate rules enforced by the database. */
+const certErr = (e: unknown, fr: boolean) => {
+  const m = e instanceof Error ? e.message : String(e);
+  if (/every module needs a quiz/.test(m)) return fr ? "Impossible d'activer les certificats : chaque module doit avoir un quiz avec sa bonne réponse." : "Cannot enable certificates: every module needs a quiz with its answer key.";
+  if (/Only administrators can enable certificates/.test(m)) return fr ? "Seul·e un·e administrateur·rice peut activer les certificats." : "Only an administrator can enable certificates.";
+  if (/violates foreign key|certificates_course_id_fkey/.test(m)) return fr ? "Cette formation a délivré des certificats : elle ne peut pas être supprimée. Archivez-la plutôt." : "This course has issued certificates: it cannot be deleted. Archive it instead.";
+  return errMsg(e, fr);
+};
+/** Modules still without a quiz (certificates need one per module). */
+const missingQuizzes = (c: Course) => c.course_modules.filter((m) => !quizOf(m)?.quiz_questions.length).length;
+
 export default function AdminCourses() {
   const { lang } = useLocale();
   if (!CONTENT_AVAILABLE) return <ServerOnly title={lang === "fr" ? "Gestion des formations" : "Course management"} />;
@@ -37,7 +50,8 @@ function Inner() {
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const say = (m: string) => { setFlash(m); setTimeout(() => setFlash(null), 6000); };
-  const guard = async (fn: () => Promise<void>, okText: string) => { try { await fn(); say(okText); res.reload(); } catch (e) { say(errMsg(e, fr)); } };
+  const guard = async (fn: () => Promise<void>, okText: string) => { try { await fn(); say(okText); res.reload(); } catch (e) { say(certErr(e, fr)); } };
+  const [certsOf, setCertsOf] = useState<Course | null>(null);
   const rows = res.data ?? [];
   const current = editing && editing !== "new" ? rows.find((c) => c.id === editing) : undefined;
 
@@ -68,7 +82,8 @@ function Inner() {
                   return (
                     <tr key={c.id} className="border-b hairline align-top last:border-0">
                       <th scope="row" className="p-3 text-left font-medium"><span lang={title.lang}>{title.text}</span>
-                        <span className="block text-caption font-normal text-ink-secondary">{labelOf(COURSE_LEVEL, c.level, lang)} · {c.course_modules.length} module(s){c.status === "published" ? ` · ${c.enrolment_open ? (fr ? "inscriptions ouvertes" : "enrolment open") : (fr ? "inscriptions fermées" : "enrolment closed")}` : ""}</span></th>
+                        <span className="block text-caption font-normal text-ink-secondary">{labelOf(COURSE_LEVEL, c.level, lang)} · {c.course_modules.length} module(s){c.status === "published" ? ` · ${c.enrolment_open ? (fr ? "inscriptions ouvertes" : "enrolment open") : (fr ? "inscriptions fermées" : "enrolment closed")}` : ""}</span>
+                        <span className="block text-caption font-normal text-ink-secondary">{c.certificate_enabled ? (fr ? "Certificat activé" : "Certificate enabled") : missingQuizzes(c) ? (fr ? `Certificat : ${missingQuizzes(c)} module(s) sans quiz` : `Certificate: ${missingQuizzes(c)} module(s) without a quiz`) : (fr ? "Certificat possible, non activé" : "Certificate possible, not enabled")}</span></th>
                       <td className="p-3"><StatusBadge s={c.status} /></td>
                       <td className="p-3 text-caption">{missing.length ? <span className="text-status-error">✕ {fr ? "Manque : " : "Missing: "}{missing.join(", ")}</span> : <span className="text-forest">✓ {fr ? "Prête à publier" : "Ready to publish"}</span>}</td>
                       <td className="p-3"><div className="flex flex-wrap justify-end gap-1.5">
@@ -80,6 +95,13 @@ function Inner() {
                             {c.enrolment_open ? (fr ? "Fermer les inscriptions" : "Close enrolment") : (fr ? "Ouvrir les inscriptions" : "Open enrolment")}
                           </button>
                         )}
+                        {auth.isAdmin && (
+                          <button type="button" className={btn("secondary", "sm")} aria-pressed={c.certificate_enabled}
+                            onClick={() => guard(() => learningApi.setCertificateEnabled(c.id, !c.certificate_enabled), c.certificate_enabled ? (fr ? "Certificats désactivés pour cette formation." : "Certificates disabled for this course.") : (fr ? "Certificats activés pour cette formation." : "Certificates enabled for this course."))}>
+                            <Award aria-hidden className="size-3.5" />{c.certificate_enabled ? (fr ? "Désactiver le certificat" : "Disable certificate") : (fr ? "Activer le certificat" : "Enable certificate")}
+                          </button>
+                        )}
+                        {auth.isAdmin && <button type="button" className={btn("ghost", "sm")} onClick={() => setCertsOf(c)}>{fr ? "Certificats délivrés" : "Issued certificates"}</button>}
                         {auth.isAdmin && <button type="button" className={btn("ghost", "sm")} onClick={() => confirm(fr ? "Supprimer définitivement cette formation, ses modules et les inscriptions ?" : "Permanently delete this course, its modules and enrolments?") && guard(() => learningApi.deleteCourse(c.id), fr ? "Formation supprimée." : "Course deleted.")}><Trash2 aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Supprimer" : "Delete"}</span></button>}
                       </div></td>
                     </tr>
@@ -90,6 +112,7 @@ function Inner() {
           </div>
         )}
       </Section>
+      {certsOf && <CertificatesDrawer course={certsOf} onClose={() => setCertsOf(null)} />}
       {editing && (editing === "new" || current) && <CourseEditor key={editing} initial={current} onClose={() => setEditing(null)}
         onSaved={(id, text) => { say(text); res.reload(); setEditing(id); }} />}
     </>
@@ -166,6 +189,7 @@ function Modules({ course, onChanged }: { course: Course; onChanged: (text: stri
   const fr = lang === "fr";
   const mods = course.course_modules;
   const [edit, setEdit] = useState<Partial<CourseModule> | null>(null);
+  const [quizFor, setQuizFor] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>, text: string) => { setErr(null); try { await fn(); setEdit(null); onChanged(text); } catch (e) { setErr(errMsg(e, fr)); } };
   // Swap two modules' positions (re-numbering from the list order if they were equal).
@@ -190,12 +214,16 @@ function Modules({ course, onChanged }: { course: Course; onChanged: (text: stri
               <span className="flex-1" lang={tt.lang}>{tt.text}{(!m.title_fr || !m.title_en) && <span className="ml-2 text-caption text-status-warning">{fr ? "(une seule langue)" : "(one language only)"}</span>}</span>
               <button type="button" className={btn("ghost", "sm")} disabled={i === 0} onClick={() => swap(i, i - 1)}><ArrowUp aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Monter" : "Move up"}</span></button>
               <button type="button" className={btn("ghost", "sm")} disabled={i === mods.length - 1} onClick={() => swap(i, i + 1)}><ArrowDown aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "Descendre" : "Move down"}</span></button>
-              <button type="button" className={btn("ghost", "sm")} onClick={() => setEdit(m)}><Pencil aria-hidden className="size-3.5" /><span className="sr-only">{fr ? `Modifier le module ${i + 1}` : `Edit module ${i + 1}`}</span></button>
+              <button type="button" className={btn("ghost", "sm")} aria-expanded={quizFor === m.id} onClick={() => { setEdit(null); setQuizFor(quizFor === m.id ? null : m.id); }}>
+                <ListChecks aria-hidden className="size-3.5" />{quizOf(m)?.quiz_questions.length ? `Quiz (${quizOf(m)!.quiz_questions.length})` : (fr ? "Ajouter un quiz" : "Add a quiz")}<span className="sr-only">{fr ? ` du module ${i + 1}` : ` for module ${i + 1}`}</span>
+              </button>
+              <button type="button" className={btn("ghost", "sm")} onClick={() => { setQuizFor(null); setEdit(m); }}><Pencil aria-hidden className="size-3.5" /><span className="sr-only">{fr ? `Modifier le module ${i + 1}` : `Edit module ${i + 1}`}</span></button>
               <button type="button" className={btn("ghost", "sm")} onClick={() => confirm(fr ? "Supprimer ce module ?" : "Delete this module?") && run(() => learningApi.deleteModule(m.id), fr ? "Module supprimé." : "Module deleted.")}><Trash2 aria-hidden className="size-3.5" /><span className="sr-only">{fr ? `Supprimer le module ${i + 1}` : `Delete module ${i + 1}`}</span></button>
             </li>
           );
         })}
       </ol>
+      {quizFor && <QuizEditor key={quizFor} moduleId={quizFor} onCancel={() => setQuizFor(null)} onSaved={(text) => { setQuizFor(null); onChanged(text); }} />}
       {course.status === "published" && <p className="text-caption text-status-warning">{fr ? "Formation publiée : toute modification de module par un·e éditeur·rice la renvoie en validation." : "Published course: any module change by an editor sends it back to validation."}</p>}
       {edit ? (
         <div className="space-y-3 rounded-md border border-canopy/40 bg-ivory p-4">
@@ -220,5 +248,41 @@ function Modules({ course, onChanged }: { course: Course; onChanged: (text: stri
         <Button variant="secondary" size="sm" onClick={() => setEdit({ course_id: course.id, position: nextPos, title_fr: "", title_en: "", body_fr: "", body_en: "" })}><Plus aria-hidden className="size-3.5" />{fr ? "Ajouter un module" : "Add a module"}</Button>
       )}
     </div>
+  );
+}
+
+/** Certificates issued for a course, with revocation (administrators only, reason required). */
+function CertificatesDrawer({ course, onClose }: { course: Course; onClose: () => void }) {
+  const { lang, to } = useLocale();
+  const fr = lang === "fr";
+  const res = useAsync(() => learningApi.courseCertificates(course.id), [course.id]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const revoke = async (c: Certificate) => {
+    const reason = prompt(fr ? `Motif de la révocation du certificat ${c.code} (obligatoire) :` : `Reason for revoking certificate ${c.code} (required):`);
+    if (!reason?.trim()) return;
+    try { await learningApi.revokeCertificate(c.id, reason.trim()); setMsg(fr ? `Certificat ${c.code} révoqué.` : `Certificate ${c.code} revoked.`); res.reload(); }
+    catch (e) { setMsg(errMsg(e, fr)); }
+  };
+  const rows = res.data ?? [];
+  return (
+    <Drawer title={(fr ? "Certificats délivrés : " : "Issued certificates: ") + pick(course, lang).text} onClose={onClose}
+      footer={<Button variant="secondary" onClick={onClose}>{fr ? "Fermer" : "Close"}</Button>}>
+      <div role="status" aria-live="polite" className="min-h-[1.25rem] text-small font-medium text-forest">{msg}</div>
+      {res.status === "loading" && <ListSkeleton />}
+      {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
+      {res.status === "ready" && rows.length === 0 && <p className="text-small text-ink-secondary">{fr ? "Aucun certificat délivré pour cette formation." : "No certificate issued for this course."}</p>}
+      {rows.length > 0 && (
+        <ul className="divide-y divide-line-subtle rounded-lg border hairline">
+          {rows.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-small">
+              <span><span className="font-medium">{c.holder_name}</span>
+                <span className="block text-caption text-ink-secondary"><Link className="link font-mono" to={`${to("certificates")}/${c.code}`}>{c.code}</Link> · {new Date(c.issued_at).toLocaleDateString(fr ? "fr-FR" : "en-GB")}
+                  {c.revoked_at && <> · <span className="font-semibold text-status-error">{fr ? "révoqué" : "revoked"}</span>{c.revoked_reason ? ` (${c.revoked_reason})` : ""}</>}</span></span>
+              {!c.revoked_at && <Button variant="ghost" size="sm" onClick={() => revoke(c)}>{fr ? "Révoquer" : "Revoke"}<span className="sr-only">{` ${c.code}`}</span></Button>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Drawer>
   );
 }

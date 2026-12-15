@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOu
 import { innovationApi, type Opportunity } from "@/lib/innovation";
 import { DeadlineBadge } from "./Innovation";
 import { LANG_NAME, THEMES, labelOf } from "@/content/library";
-import { learningApi, pick, type Enrolment } from "@/lib/learning";
+import { learningApi, pick, type Certificate, type Enrolment } from "@/lib/learning";
 import { contentApi } from "@/lib/content";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAuth, type Profile } from "@/lib/auth";
@@ -67,6 +67,7 @@ function WorkspaceInner() {
               </ul>
             </div>
             <MyCourses />
+            <MyCertificates />
             <MySaved />
             <div>
               <h2 className="mb-4 text-h3">{fr ? "Mes modules" : "My modules"}</h2>
@@ -234,6 +235,36 @@ function MyCourses() {
                 </li>
               );
             })}
+          </ul>}
+    </div>
+  );
+}
+
+function MyCertificates() {
+  const { to, lang } = useLocale();
+  const fr = lang === "fr";
+  const auth = useAuth();
+  const uid = auth.session?.user.id;
+  const [rows, setRows] = useState<Certificate[] | "error" | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    learningApi.myCertificates(uid).then(setRows, () => setRows("error"));
+  }, [uid]);
+  if (rows === null || (Array.isArray(rows) && rows.length === 0)) return null;
+  return (
+    <div>
+      <h2 className="mb-4 text-h3">{fr ? "Mes certificats" : "My certificates"}</h2>
+      {rows === "error" ? <p role="alert" className="text-small text-status-error">{fr ? "Impossible de charger vos certificats." : "Could not load your certificates."}</p>
+        : <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">
+            {rows.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-small">
+                <Link to={`${to("certificates")}/${c.code}`} className="font-medium hover:text-canopy">{fr ? c.course_title_fr || c.course_title_en : c.course_title_en || c.course_title_fr}</Link>
+                <span className="text-caption text-ink-secondary">
+                  <span className="font-mono">{c.code}</span>{" · "}
+                  {c.revoked_at ? <span className="font-semibold text-status-error">{fr ? "révoqué" : "revoked"}</span> : new Date(c.issued_at).toLocaleDateString(fr ? "fr-FR" : "en-GB")}
+                </span>
+              </li>
+            ))}
           </ul>}
     </div>
   );
