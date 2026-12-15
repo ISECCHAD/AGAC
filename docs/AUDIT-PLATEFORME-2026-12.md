@@ -182,3 +182,78 @@ Chaque étape fait l'objet d'une PR séparée, testée et publiée après accord
 | 7 | Mise à jour de `ARCHITECTURE.md` et du guide de déploiement. |
 
 L'étape 4 du brief (migration du contenu) est sans objet : tout le contenu existant est déjà sur la plateforme et sera conservé tel quel.
+
+---
+
+## Étape 3 : réalisé (branche `etape-3-accueil-navigation`)
+
+Les adresses n'ont pas changé : aucun lien existant n'est cassé.
+
+### 3.1 Vitesse d'affichage
+
+Conditions de mesure, avec `npm run perf` :
+- mobile Pixel 5 ;
+- 1,6 Mb/s et 150 ms de latence ;
+- processeur ralenti 4 fois ;
+- compression gzip, comme sur GitHub Pages.
+
+| Page | LCP avant | LCP après | FCP avant | FCP après |
+|---|---|---|---|---|
+| Accueil FR | 3,7 s | **2,4 s** | 1,6 s | 0,9 s |
+| Intelligence climatique EN | 4,1 s | **2,5 s** | 1,2 s | 0,9 s |
+| AGAC 2025 | 3,7 s | **1,3 s** | 1,2 s | 0,9 s |
+| Partenaires | 3,6 s | **1,2 s** | 1,2 s | 0,8 s |
+| À propos EN | 4,1 s | **2,1 s** | 1,2 s | 0,8 s |
+
+Ces chiffres sont mesurés avec compression, comme sur GitHub Pages. Ceux de l'étape 1 avaient été mesurés sans compression : ils ne sont pas directement comparables.
+
+Ce qui a changé :
+1. **Pré-rendu complet.** Chaque page publique de l'aperçu est rendue au build par React (`src/entry-server.tsx`), puis reprise par le navigateur (`hydrateRoot` dans `src/main.tsx`).
+   - Le texte et l'image d'ouverture s'affichent avant le JavaScript.
+   - Les valeurs propres au navigateur (mouvement réduit, défilement) passent par `useSyncExternalStore`, pour que la reprise se fasse sans écart.
+   - `npm run test:hydration` vérifie les 58 pages, avec et sans animations.
+2. **Images.** Une variante 1200 px a été ajoutée pour les photos de 1600 px.
+   - Sur téléphone, les photos de fond utilisent la version 800 px, car elles sont recouvertes d'un voile épais.
+   - `npm run test:unit` vérifie que chaque fichier existe.
+3. **Police.** Source Serif 4 est désormais chargée sans axe optique : 51 Ko au lieu de 122 Ko.
+
+La production (avec Supabase) garde pour l'instant le pré-rendu du seul `<head>`. Un pré-rendu complet y figerait des contenus publiés au moment du build.
+
+### 3.2 Navigation : cinq espaces sous AGAC Intelligence
+
+| Ordre | Espace | FR (menu) | EN (menu) | Adresse inchangée |
+|---|---|---|---|---|
+| 1 | Knowledge Hub | Pôle de connaissances | Knowledge Hub | `/fr/data-lab` |
+| 2 | Climate Intelligence | Intelligence climatique | Climate Intelligence | `/fr/intelligence-climatique` |
+| 3 | Pan-African Youth Network | Réseau des jeunes (nom complet : Réseau panafricain des jeunes) | Youth Network (Pan-African Youth Network) | `/fr/connect` |
+| 4 | AGAC Academy | AGAC Academy | AGAC Academy | `/fr/formation` |
+| 5 | Innovation Lab | Innovation Lab | Innovation Lab | `/fr/innovation-opportunites` |
+
+- « AGAC Intelligence » désigne la plateforme elle-même : logo, accueil et pages institutionnelles.
+- Les noms se modifient à deux endroits : `src/content/ui.ts` (menu) et `src/content/pillars.ts` (noms complets).
+- Le texte « AGAC Intelligence » à côté du logo était illisible sur l'ouverture sombre de l'accueil. Il est corrigé.
+
+### 3.3 Accueil : section « Sur la plateforme »
+
+La section a trois colonnes :
+- Programmes (AGAC Academy) ;
+- Savoirs et recherche (Pôle de connaissances) ;
+- Innovation des jeunes (Innovation Lab).
+
+Règles d'affichage :
+- Uniquement des contenus publiés, du plus récent au plus ancien, trois au maximum par colonne. Les opportunités dont la date limite est passée sont écartées.
+- Les données ne sont chargées qu'à l'approche de la section, pour garder le premier écran léger.
+- **Sans backend** (aperçu GitHub Pages), la section l'indique clairement et n'affiche jamais de faux exemples.
+- **Sans contenu publié**, chaque colonne l'indique.
+
+### 3.4 Tests
+
+| Suite | Résultat |
+|---|---|
+| e2e local | 48 réussis |
+| e2e Supabase simulé | 223 réussis, dont 6 nouveaux pour l'accueil |
+| Accessibilité (3 modes) | toutes les pages conformes |
+| CSP | 21/21 |
+| Unitaires | 31/31 |
+| Hydratation | 117/117 |
+| Déploiement GitHub Pages | 13/13 |

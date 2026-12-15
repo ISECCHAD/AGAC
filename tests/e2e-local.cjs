@@ -4,6 +4,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const U = (process.env.E2E_URL || 'http://localhost:4173');
   await p.goto(U + '/'); await p.waitForURL('**/fr'); ok(p.url().endsWith('/fr'), 'root redirects to /fr (' + p.url() + ')');
+  await p.locator('#highlights-title').waitFor();
+  { const hl = p.locator('section[aria-labelledby="highlights-title"]');
+    ok(await hl.getByText("Les contenus publiés s'afficheront ici dès la mise en service de la plateforme.").count() === 3 && !(await hl.locator('li a').count()),
+      'home highlights: no backend, honest message, no placeholder items'); }
+  { const labels = await p.locator('header nav[aria-label] a').allInnerTexts();
+    ok(labels.join('|') === 'Pôle de connaissances|Intelligence climatique|Réseau des jeunes|AGAC Academy|Innovation Lab', 'main navigation shows the five spaces in order (' + labels.join(', ') + ')'); }
   await p.goto(U + '/fr/intelligence-climatique');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/climate-intelligence');
   ok(await p.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 }).then(() => true, () => false), 'lang switch keeps page + sets <html lang=en>');

@@ -59,7 +59,7 @@ export default function Assistant() {
   return (
     <>
       <Seo title={title} description={lead} />
-      <PageHeader eyebrow={fr ? "Data Lab · IA avec citations" : "Data Lab · AI with citations"} title={title} lead={lead}>
+      <PageHeader eyebrow={fr ? "Pôle de connaissances · IA avec citations" : "Knowledge Hub · AI with citations"} title={title} lead={lead}>
         <div className="flex flex-wrap gap-2 pt-2"><StatusPill status="preview" /><Tag>Phase 6</Tag></div>
       </PageHeader>
       <Section className="!pt-10">

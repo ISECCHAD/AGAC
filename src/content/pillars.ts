@@ -21,10 +21,28 @@ export type Pillar = {
 
 const c = (fr: string, en: string, status: FeatureStatus): Capability => ({ label: { fr, en }, status });
 
+/** The five spaces of the AGAC Intelligence platform, in the order of the product brief. */
 export const PILLARS: Pillar[] = [
   {
-    id: "intelligence", route: "intelligence", index: "01", tone: "water",
-    name: { fr: "AGAC Intelligence", en: "AGAC Intelligence" },
+    id: "datalab", route: "datalab", index: "01", tone: "canopy",
+    name: { fr: "Pôle de connaissances", en: "Knowledge Hub" },
+    tagline: { fr: "Recherche, connaissances et politiques publiques", en: "Research, knowledge & policy intelligence" },
+    summary: {
+      fr: "Bibliothèque de recherche, notes de politique et analyses de gouvernance climatique, chaque document étant sourcé et daté.",
+      en: "A research library, policy briefs and climate governance analysis, with every document sourced and dated.",
+    },
+    status: "preview", phase: "Phase 4 → V2",
+    users: { fr: "Chercheurs, analystes, décideurs", en: "Researchers, analysts, decision-makers" },
+    capabilities: [
+      c("Bibliothèque de publications avec métadonnées vérifiées", "Publications library with verified metadata", "live"),
+      c("Recherche et filtres (type, thème, géographie, langue)", "Search and filters (type, theme, geography, language)", "live"),
+      c("Collections thématiques et références croisées", "Thematic collections and cross-references", "planned"),
+      c("Assistant documentaire IA, avec citations (membres connectés)", "AI document assistant with citations (signed-in members)", "preview"),
+    ],
+  },
+  {
+    id: "intelligence", route: "intelligence", index: "02", tone: "water",
+    name: { fr: "Intelligence climatique", en: "Climate Intelligence" },
     tagline: { fr: "Intelligence climatique et territoriale", en: "Climate & territorial intelligence" },
     summary: {
       fr: "Comprendre les réalités climatiques, les pressions environnementales et les dynamiques territoriales, en commençant par le Tchad.",
@@ -42,8 +60,25 @@ export const PILLARS: Pillar[] = [
     ],
   },
   {
-    id: "formation", route: "formation", index: "02", tone: "vegetation",
-    name: { fr: "AGAC Formation", en: "AGAC Learning" },
+    id: "connect", route: "connect", index: "03", tone: "forest",
+    name: { fr: "Réseau panafricain des jeunes", en: "Pan-African Youth Network" },
+    tagline: { fr: "Réseau panafricain de leadership climatique", en: "Pan-African climate leadership network" },
+    summary: {
+      fr: "Profils professionnels, annuaire d'experts, alumni et communautés thématiques, avec une maîtrise complète de la confidentialité.",
+      en: "Professional profiles, an expert directory, alumni and thematic communities, with full control over privacy.",
+    },
+    status: "preview", phase: "Phase 5 → V2",
+    users: { fr: "Jeunes leaders, experts, alumni, mentors", en: "Young leaders, experts, alumni, mentors" },
+    capabilities: [
+      c("Profils et annuaire avec consentement (badge expert vérifié par l'équipe)", "Consent-based profiles and directory (expert badge verified by the team)", "live"),
+      c("Communautés thématiques modérées (adhésion, discussions, signalements)", "Moderated thematic communities (membership, discussions, reports)", "live"),
+      c("Réseau des alumni AGAC", "AGAC alumni network", "planned"),
+      c("Mentorat et messagerie avec consentement", "Mentorship and consent-based messaging", "planned"),
+    ],
+  },
+  {
+    id: "formation", route: "formation", index: "04", tone: "vegetation",
+    name: { fr: "AGAC Academy", en: "AGAC Academy" },
     tagline: { fr: "Éducation climatique et renforcement des capacités", en: "Climate education & capacity development" },
     summary: {
       fr: "Parcours d'apprentissage, cohortes et ressources conçus pour le mobile et les connexions à faible débit.",
@@ -61,43 +96,9 @@ export const PILLARS: Pillar[] = [
     ],
   },
   {
-    id: "datalab", route: "datalab", index: "03", tone: "canopy",
-    name: { fr: "AGAC Data Lab", en: "AGAC Data Lab" },
-    tagline: { fr: "Recherche, connaissances et politiques publiques", en: "Research, knowledge & policy intelligence" },
-    summary: {
-      fr: "Bibliothèque de recherche, notes de politique et analyses de gouvernance climatique, chaque document étant sourcé et daté.",
-      en: "A research library, policy briefs and climate governance analysis, with every document sourced and dated.",
-    },
-    status: "preview", phase: "Phase 4 → V2",
-    users: { fr: "Chercheurs, analystes, décideurs", en: "Researchers, analysts, decision-makers" },
-    capabilities: [
-      c("Bibliothèque de publications avec métadonnées vérifiées", "Publications library with verified metadata", "live"),
-      c("Recherche et filtres (type, thème, géographie, langue)", "Search and filters (type, theme, geography, language)", "live"),
-      c("Collections thématiques et références croisées", "Thematic collections and cross-references", "planned"),
-      c("Assistant documentaire IA, avec citations (membres connectés)", "AI document assistant with citations (signed-in members)", "preview"),
-    ],
-  },
-  {
-    id: "connect", route: "connect", index: "04", tone: "forest",
-    name: { fr: "AGAC Connect", en: "AGAC Connect" },
-    tagline: { fr: "Réseau panafricain de leadership climatique", en: "Pan-African climate leadership network" },
-    summary: {
-      fr: "Profils professionnels, annuaire d'experts, alumni et communautés thématiques, avec une maîtrise complète de la confidentialité.",
-      en: "Professional profiles, an expert directory, alumni and thematic communities, with full control over privacy.",
-    },
-    status: "preview", phase: "Phase 5 → V2",
-    users: { fr: "Jeunes leaders, experts, alumni, mentors", en: "Young leaders, experts, alumni, mentors" },
-    capabilities: [
-      c("Profils et annuaire avec consentement (badge expert vérifié par l'équipe)", "Consent-based profiles and directory (expert badge verified by the team)", "live"),
-      c("Communautés thématiques modérées (adhésion, discussions, signalements)", "Moderated thematic communities (membership, discussions, reports)", "live"),
-      c("Réseau des alumni AGAC", "AGAC alumni network", "planned"),
-      c("Mentorat et messagerie avec consentement", "Mentorship and consent-based messaging", "planned"),
-    ],
-  },
-  {
     id: "innovation", route: "innovation", index: "05", tone: "climate",
-    name: { fr: "Innovation & Opportunités", en: "Innovation & Opportunities" },
-    tagline: { fr: "Découverte d'opportunités et mise en relation", en: "Opportunity discovery & connection" },
+    name: { fr: "Innovation Lab", en: "Innovation Lab" },
+    tagline: { fr: "Projets, entrepreneuriat vert et opportunités", en: "Projects, green entrepreneurship & opportunities" },
     summary: {
       fr: "Appels à projets, bourses, programmes et assistance technique. Un espace pour repérer les opportunités et se mettre en relation. Ce n'est pas un fonds.",
       en: "Calls for projects, scholarships, programmes and technical assistance. A place to find opportunities and make connections. It is not a fund.",

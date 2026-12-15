@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Handshake, Newspaper, Database, ScrollText } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
+import { PlatformHighlights } from "@/components/PlatformHighlights";
 import { UI } from "@/content/ui";
 import { CHAIN, PILLARS } from "@/content/pillars";
 import { COVERAGE_STAGES, INDICATORS, CLASS_LABEL, THEME_LABEL } from "@/content/indicators";
@@ -206,6 +207,14 @@ export default function Home() {
             <div><ButtonLink to={to("intelligence")} variant="secondary" className="mt-2">{t(H.openCatalogue)}<ArrowRight aria-hidden className="size-4" /></ButtonLink></div>
           </Stagger>
         </div>
+      </Section>
+
+      {/* 5 — ON THE PLATFORM: programmes, knowledge and youth innovation, published records only */}
+      <Section tone="sand" labelledBy="highlights-title">
+        <SectionHeader id="highlights-title" eyebrow={lang === "fr" ? "Sur la plateforme" : "On the platform"}
+          title={lang === "fr" ? "Programmes, savoirs et innovation" : "Programmes, knowledge and innovation"}
+          lead={lang === "fr" ? "Uniquement des contenus publiés après validation éditoriale, du plus récent au plus ancien." : "Only content published after editorial review, newest first."} />
+        <PlatformHighlights />
       </Section>
 
       {/* 8 — AGAC 2025 ARCHIVE */}
