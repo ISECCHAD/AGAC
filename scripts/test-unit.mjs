@@ -23,5 +23,6 @@ for (const src of ["src/content/photos.ts", "src/content/backdrops.ts"]) {
   }
 }
 
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

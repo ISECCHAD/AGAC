@@ -16,7 +16,9 @@ export type PhotoRecord = {
   alt: Localized;
   caption: Localized;
   place: Localized;
-  date: string; // acquisition date, ISO (YYYY-MM-DD or YYYY-MM)
+  /** Acquisition date, ISO (YYYY-MM-DD or YYYY-MM); omitted when the source does not give it. */
+  date?: string;
+  /** Empty only for photographs ISEC CHAD asked to show without a credit line. */
   credit: string;
   licence: Localized;
   /** Public page the image comes from; omitted for ISEC CHAD's own photographs. */
@@ -181,5 +183,47 @@ export const ISEC_PHOTOS = {
     },
     caption: { fr: "Action de terrain des volontaires d'ISEC CHAD.", en: "A field action by ISEC CHAD volunteers." },
     place: CHAD, date: "2026-12-15", credit: "ISEC CHAD", licence: ISEC_OWN, licenceCheckedOn: "2026-12-15",
+  },
+} satisfies Record<string, PhotoRecord>;
+
+/**
+ * Photographs by third parties, used with the permission ISEC CHAD stated it holds
+ * (15 December 2026). Shown without a credit line, at ISEC CHAD's request (15 December 2026).
+ */
+const WITH_PERMISSION: Localized = {
+  fr: "Reproduite avec autorisation. Tous droits réservés.",
+  en: "Reproduced with permission. All rights reserved.",
+};
+
+export const THIRD_PARTY_PHOTOS = {
+  ennedi: {
+    id: "ennediRocks", file: "/photos/ennedi-rochers-gres", large: 1200, width: 1290, height: 860,
+    alt: {
+      fr: "Formations de grès sculptées par l'érosion, en colonnes et en blocs ocre, sur un plateau désertique sous un ciel clair.",
+      en: "Sandstone formations shaped by erosion into ochre columns and blocks on a desert plateau under a clear sky.",
+    },
+    caption: { fr: "Formations de grès du massif de l'Ennedi.", en: "Sandstone formations of the Ennedi massif." },
+    place: { fr: "Ennedi, Tchad", en: "Ennedi, Chad" },
+    credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-15",
+  },
+  lakeChadAerial: {
+    id: "lakeChadAerial", file: "/photos/lac-tchad-vue-aerienne", width: 2000, height: 1300,
+    alt: {
+      fr: "Vue aérienne d'îles couvertes de végétation verte, séparées par des chenaux d'eau qui reflètent le ciel.",
+      en: "Aerial view of islands covered in green vegetation, separated by water channels reflecting the sky.",
+    },
+    caption: { fr: "Îles et chenaux du lac Tchad, vus d'avion.", en: "Islands and channels of Lake Chad, seen from the air." },
+    place: { fr: "Lac Tchad", en: "Lake Chad" },
+    credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-15",
+  },
+  savanna: {
+    id: "savannaAcacias", file: "/photos/savane-acacias-coucher-soleil", large: 1200, width: 1358, height: 860,
+    alt: {
+      fr: "Deux acacias à cime plate se détachent sur un ciel de coucher de soleil, au-dessus d'une savane sèche.",
+      en: "Two flat-topped acacias stand against a sunset sky above dry savanna.",
+    },
+    caption: { fr: "Acacias dans la savane africaine.", en: "Acacias in the African savanna." },
+    place: { fr: "Savane africaine", en: "African savanna" },
+    credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-15",
   },
 } satisfies Record<string, PhotoRecord>;
