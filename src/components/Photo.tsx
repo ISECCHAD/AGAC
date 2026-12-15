@@ -13,7 +13,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
 }) {
   const { t, lang } = useLocale();
   const loc = lang === "fr" ? "fr-FR" : "en-GB";
-  const date = photo.date.length === 10
+  const date = !photo.date ? null : photo.date.length === 10
     ? new Date(photo.date + "T12:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" })
     : photo.date.length === 7
       ? new Date(photo.date + "-15T12:00:00Z").toLocaleDateString(loc, { month: "long", year: "numeric" })
@@ -33,7 +33,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
       <figcaption className={cn("max-w-prose space-y-1 text-caption", dark ? "text-ink-inverse-muted" : "text-ink-secondary")}>
         <span className={cn("block font-editorial text-small", dark ? "text-ivory" : "text-ink")}>{t(photo.caption)}</span>
         <span className="block">
-          {t(photo.place)} · {date} · {photo.credit} · {t(photo.licence)}
+          {t(photo.place)}{date && <> · {date}</>} · {photo.credit} · {t(photo.licence)}
           {photo.source && <>{" "}<a href={photo.source} className="link" rel="noopener noreferrer" target="_blank">
             Source<span className="sr-only">{lang === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
           </a></>}

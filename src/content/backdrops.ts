@@ -1,4 +1,4 @@
-import { AGAC_2025_PHOTOS, ISEC_PHOTOS, PHOTOS, type PhotoRecord } from "@/content/photos";
+import { AGAC_2025_PHOTOS, ISEC_PHOTOS, PHOTOS, THIRD_PARTY_PHOTOS, type PhotoRecord } from "@/content/photos";
 
 /**
  * Cinematic backgrounds, "Le Sahel. Notre avenir."
@@ -20,7 +20,7 @@ export type VideoSources = {
   licenceCheckedOn: string;
 };
 
-export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action";
+export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action" | "ennedi" | "lakeAerial" | "savanna";
 
 export type Scene = {
   id: SceneId;
@@ -48,14 +48,19 @@ export const SCENES: Record<SceneId, Scene> = {
   gathering: { id: "gathering", poster: ISEC_PHOTOS.arcades, focus: "50% 40%", video: null },
   team: { id: "team", poster: ISEC_PHOTOS.greenShirts, focus: "55% 45%", video: null },
   action: { id: "action", poster: ISEC_PHOTOS.action, focus: "50% 45%", video: null },
+  // Third-party photographs, used with permission (credits in src/content/photos.ts)
+  ennedi: { id: "ennedi", poster: THIRD_PARTY_PHOTOS.ennedi, focus: "50% 55%", video: null },
+  lakeAerial: { id: "lakeAerial", poster: THIRD_PARTY_PHOTOS.lakeChadAerial, focus: "50% 50%", video: null },
+  savanna: { id: "savanna", poster: THIRD_PARTY_PHOTOS.savanna, focus: "40% 45%", video: null },
 };
 
 /**
  * Home hero: the scenes shown one after another, with a slow crossfade. Each plays its licensed
  * video when one exists, otherwise its photograph. The first one is the poster seen on arrival,
  * in the static HTML and whenever motion is reduced or data saving is on. It alternates ISEC CHAD's
- * own photographs of its activities with NASA views of Chad's lakes. Footage wanted for this
+ * own photographs of its activities with landscapes: the Ennedi, Lake Chad, the savanna, and a
+ * NASA view of Lake Chad. Footage wanted for this
  * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
  * climate innovation) is listed in docs/VIDEO-ASSETS.md.
  */
-export const HERO_SEQUENCE: SceneId[] = ["circles", "sahel", "gathering", "action", "futures", "team"];
+export const HERO_SEQUENCE: SceneId[] = ["circles", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team", "sahel"];
