@@ -48,7 +48,7 @@ export default function CommunityPage() {
     finally { setBusy(false); }
   };
 
-  const back = <ButtonLink to={to("connect")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />AGAC Connect</ButtonLink>;
+  const back = <ButtonLink to={to("connect")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{lang === "fr" ? "Réseau des jeunes" : "Youth Network"}</ButtonLink>;
   if (res.status === "loading") return <PageLoading />;
   if (res.status === "error") return <Section><LoadError error={res.error} onRetry={res.reload} /></Section>;
   if (!c) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={fr ? "Communauté introuvable" : "Community not found"}>{fr ? "Cette communauté n'existe pas ou n'est pas ouverte." : "This community does not exist or is not open."}</EmptyState></div></Section>;

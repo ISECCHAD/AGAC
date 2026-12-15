@@ -7,20 +7,21 @@
  *   in index.css, so a reader who asked for less motion never sees them.
  * - Anything that moves on its own for more than 5 s has a pause control (WCAG 2.2.2).
  */
-import { Children, cloneElement, createElement, isValidElement, useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { Children, cloneElement, createElement, isValidElement, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+// Browser-only values go through useSyncExternalStore with a fixed server value: a page
+// pre-rendered at build time (scripts/prerender.mjs --body) hydrates without a mismatch,
+// then React updates to the visitor's real value.
+const REDUCE = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (cb: () => void) => {
+  const m = window.matchMedia(REDUCE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 export function usePrefersReducedMotion() {
-  const query = "(prefers-reduced-motion: reduce)";
-  const [reduce, setReduce] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setReduce(m.matches);
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
-  return reduce;
+  return useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
 }
 
 /** True once the element has entered the viewport (never goes back to false). */
@@ -201,13 +202,10 @@ export function useParallax<T extends HTMLElement>(factor = 0.08) {
 }
 
 /** True after the page has scrolled past `px` (adaptive header). */
+const subscribeScroll = (cb: () => void) => {
+  window.addEventListener("scroll", cb, { passive: true });
+  return () => window.removeEventListener("scroll", cb);
+};
 export function useScrolled(px = 8) {
-  const [s, setS] = useState(() => typeof window !== "undefined" && window.scrollY > px);
-  useEffect(() => {
-    const on = () => setS(window.scrollY > px);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, [px]);
-  return s;
+  return useSyncExternalStore(subscribeScroll, () => window.scrollY > px, () => false);
 }

@@ -379,7 +379,7 @@ async function mock(page, log) {
   ok(await wait(page.getByRole('heading', { name: /Bonjour, Léa Learner/ })), 'workspace greets user by profile name');
   ok(!(await page.getByText('Gestion des partenaires').count()), 'learner has no admin shortcut');
   await page.getByLabel('Pays (code ISO, facultatif)').fill('td');
-  await page.getByLabel('Apparaître dans l\'annuaire des membres d\'AGAC Connect.').check();
+  await page.getByLabel('Apparaître dans l\'annuaire des membres du Réseau panafricain des jeunes.').check();
   await page.getByLabel('Titre professionnel (facultatif)').fill('Analyste climat');
   await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).click();
   ok((await page.getByRole('button', { name: 'Gouvernance climatique', exact: true }).getAttribute('aria-pressed')) === 'true', 'expertise chip toggles (aria-pressed)');
@@ -457,6 +457,17 @@ async function mock(page, log) {
   ok(await wait(page.getByText('Article disponible en anglais uniquement')), 'untranslated article flagged honestly');
   await page.goto(U + '/fr/actualites/brouillon-secret');
   ok(await wait(page.getByText('Article introuvable')), 'draft article URL → not found');
+
+  // ── Home: published highlights (programmes, knowledge, youth innovation)
+  await page.goto(U + '/fr');
+  const hl = page.locator('section[aria-labelledby="highlights-title"]');
+  await hl.scrollIntoViewIfNeeded();
+  ok(await wait(hl.getByRole('link', { name: 'Gouvernance climatique' })), 'home highlights list a published course');
+  ok(await wait(hl.getByRole('link', { name: 'Rapport Lac Tchad' })), 'home highlights list a published document');
+  ok(await wait(hl.getByRole('link', { name: 'Bourse hydrologie' })), 'home highlights list an open opportunity');
+  ok(!(await hl.getByText('Adaptation avancée').count()) && !(await hl.getByText('Document incomplet').count()) && !(await hl.getByText('Appel en revue').count()), 'home highlights skip unpublished content');
+  ok(!(await hl.getByText('Prix clos').count()), 'home highlights skip closed opportunities');
+  await axeOk('home highlights');
 
   // ── Phase 4: Data Lab library (public)
   await page.goto(U + '/fr/data-lab');

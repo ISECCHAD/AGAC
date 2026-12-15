@@ -38,8 +38,8 @@ function VerifyForm({ initial = "" }: { initial?: string }) {
   };
   return (
     <>
-      <Seo title={fr ? "Vérifier un certificat" : "Verify a certificate"} description={fr ? "Vérifiez l'authenticité d'un certificat AGAC Formation à partir de son code." : "Check that an AGAC Formation certificate is genuine using its code."} />
-      <PageHeader eyebrow="AGAC Formation" title={fr ? "Vérifier un certificat" : "Verify a certificate"}
+      <Seo title={fr ? "Vérifier un certificat" : "Verify a certificate"} description={fr ? "Vérifiez l'authenticité d'un certificat AGAC Academy à partir de son code." : "Check that an AGAC Academy certificate is genuine using its code."} />
+      <PageHeader eyebrow="AGAC Academy" title={fr ? "Vérifier un certificat" : "Verify a certificate"}
         lead={fr ? "Saisissez le code imprimé sur le certificat. La vérification indique le nom du titulaire, la formation, la date et si le certificat est toujours valide." : "Enter the code printed on the certificate. The check shows the holder's name, the course, the date and whether the certificate is still valid."} />
       <Section>
         <form onSubmit={submit} noValidate className="max-w-md space-y-3">
@@ -102,7 +102,7 @@ function CertificateView({ code }: { code: string }) {
           <article aria-labelledby="cert-heading" className="print-area relative overflow-hidden rounded-xl border-2 border-forest/30 bg-surface-elevated px-6 py-10 text-center shadow-sm sm:px-14 sm:py-14">
             <div aria-hidden className="pointer-events-none absolute inset-3 rounded-lg border border-forest/15" />
             <img src={asset("/brand/agac-logo-500.webp")} alt="AGAC, Académie de Gouvernance et d'Activisme Climatique" width={240} height={87} className="mx-auto h-auto w-44 rounded-md" />
-            <p className="mt-8 text-meta font-semibold uppercase tracking-[0.2em] text-forest">AGAC Formation</p>
+            <p className="mt-8 text-meta font-semibold uppercase tracking-[0.2em] text-forest">AGAC Academy</p>
             <h1 id="cert-heading" className="mt-2 font-display text-h2">{fr ? "Certificat de réussite" : "Certificate of completion"}</h1>
             <p className="mt-8 text-small text-ink-secondary">{fr ? "décerné à" : "awarded to"}</p>
             <p className="font-editorial mt-2 text-[clamp(1.75rem,1.2rem+2vw,2.75rem)] leading-tight text-ink">{c.holder_name}</p>

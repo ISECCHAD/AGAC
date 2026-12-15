@@ -37,7 +37,7 @@ function WorkspaceInner() {
     { href: to("adminOpportunities"), icon: Lightbulb, label: fr ? "Opportunités (CMS)" : "Opportunities (CMS)", show: auth.isStaff },
     { href: to("assistant"), icon: Sparkles, label: fr ? "Assistant documentaire" : "Document assistant", show: true },
     { href: to("adminCommunities"), icon: MessagesSquare, label: fr ? "Communautés (CMS)" : "Communities (CMS)", show: auth.isStaff },
-    { href: to("connect"), icon: MessagesSquare, label: "AGAC Connect", show: !auth.isStaff },
+    { href: to("connect"), icon: MessagesSquare, label: fr ? "Réseau des jeunes" : "Youth Network", show: !auth.isStaff },
     { href: to("adminUsers"), icon: Users, label: fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
   ].filter((s) => s.show);
 
@@ -154,7 +154,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </fieldset>
       <fieldset className="space-y-3">
         <legend className="text-small font-medium">{fr ? "Consentements" : "Consent"}</legend>
-        <label className="flex items-start gap-3 text-small"><input type="checkbox" name="consent_directory" defaultChecked={profile.consent_directory} className="mt-1 accent-canopy" /><span>{fr ? "Apparaître dans l'annuaire des membres d'AGAC Connect." : "Appear in the AGAC Connect member directory."}</span></label>
+        <label className="flex items-start gap-3 text-small"><input type="checkbox" name="consent_directory" defaultChecked={profile.consent_directory} className="mt-1 accent-canopy" /><span>{fr ? "Apparaître dans l'annuaire des membres du Réseau panafricain des jeunes." : "Appear in the Pan-African Youth Network member directory."}</span></label>
         <label className="flex items-start gap-3 text-small"><input type="checkbox" name="consent_messaging" defaultChecked={profile.consent_messaging} className="mt-1 accent-canopy" /><span>{fr ? "Recevoir des messages d'autres membres (lorsque la messagerie ouvrira)." : "Receive messages from other members (when messaging opens)."}</span></label>
         <p className="text-caption text-ink-secondary">{fr ? "Votre profil n'apparaît dans l'annuaire que si vous cochez la première case ET choisissez « Membres » ou « Public »." : "Your profile appears in the directory only if you tick the first box AND choose “Members” or “Public”."}</p>
       </fieldset>
