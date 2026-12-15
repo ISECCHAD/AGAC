@@ -281,3 +281,62 @@ Résultats : responsive 310/310, e2e 48, e2e connecté 292, a11y toutes pages, C
 Le renommage proposé à l'étape 2 (Pôle de connaissances, Réseau panafricain des jeunes, AGAC Academy, Innovation Lab) est donc abandonné. Les adresses n'avaient jamais changé.
 
 Vérification : aucune route, page, section d'accueil ni fonction n'avait été retirée par les étapes 1 à 5. Les ajouts restent en place : quiz et certificats (signalés « Opérationnel » dans AGAC Formation), section « Sur la plateforme » de l'accueil, pré-rendu, images allégées, cibles tactiles et affichage mobile.
+
+## Étape 6 : audits finaux
+
+Audits menés sur `main` après le retour aux noms d'origine des espaces.
+
+### Performance
+
+Mesure `npm run perf` sur l'aperçu GitHub Pages, dans les conditions d'un téléphone lent : Pixel 5, 1,6 Mb/s, 150 ms de latence, processeur ralenti 4 fois, compression gzip.
+
+| Page | FCP | LCP | CLS |
+|---|---|---|---|
+| Accueil FR | 1,5 s | 1,7 s | 0,000 |
+| Accueil EN | 0,9 s | 2,3 s | 0,001 |
+| Climate Intelligence | 0,9 s | 2,5 s | 0,013 |
+| AGAC 2025 | 0,9 s | 1,3 s | 0,018 |
+| Partenaires | 0,8 s | 1,1 s | 0,000 |
+| About | 0,7 s | 2,1 s | 0,018 |
+| Formation | 0,7 s | 1,8 s | 0,000 |
+
+Toutes les pages mesurées respectent le budget : LCP de 2,5 s au plus et CLS de 0,1 au plus. Au démarrage, une page charge 112 Ko de JavaScript et 13 Ko de CSS une fois compressés. Les autres écrans sont chargés à la demande, en 50 fichiers. Supabase ne se charge qu'au premier appel.
+
+### Accessibilité
+
+- `test:a11y` : axe (WCAG 2.2 AA) sur 97 pages publiques, sans violation.
+- `test:e2e:supabase` : axe et contrôle d'affichage à 375 px sur les écrans connectés (espace membre, formations, quiz, certificats, CMS).
+- `test:responsive` : 310 contrôles de débordement et de cibles tactiles.
+
+### Liens et changement de langue
+
+Nouveau contrôle `npm run test:links`, 4 722 vérifications.
+
+- **Build de production :** les 58 pages ont la bonne langue, une URL canonique, des liens hreflang fr, en et x-default réciproques, et le sitemap ne liste que des pages existantes.
+- **Aperçu, dans un navigateur :** à partir des deux accueils, 66 pages atteintes en suivant les liens. Aucun lien interne cassé, aucune image manquante, aucune ancre absente, aucune erreur de script. Chaque bouton FR/EN mène à la même page dans l'autre langue, et le retour ramène à la page de départ.
+- **Liens externes :** les 17 sites externes liés utilisent tous https et s'ouvrent de façon sûre. Ils sont listés par le contrôle, mais pas visités, car le réseau de test ne les autorise pas.
+
+Défaut trouvé et corrigé : l'espace membre en anglais (`/en/workspace`), affiché tant que les comptes ne sont pas ouverts, gardait la langue française dans `<html lang>` et n'avait pas de titre d'onglet. La langue du document est maintenant fixée pour toutes les pages par le fournisseur de langue, et la page a son titre.
+
+### Déploiement
+
+- **En-têtes de sécurité :** ils sont identiques dans `public/_headers` et `vercel.json`. Le contrôle des liens le vérifie désormais.
+- **Pages pré-rendues :** `vercel.json` sert chaque page depuis son propre fichier grâce à `cleanUrls`.
+- **Dossier `photos/` :** il était réécrit vers la page d'accueil sur Vercel. Une photo manquante y aurait été servie comme une page HTML. Il est maintenant exclu de la réécriture, comme `assets/`, `brand/` et `partners/`.
+- **Aperçu GitHub Pages :** 13 contrôles passent, dont l'accès direct aux pages profondes et la page 404.
+- **Point ouvert, non corrigé :** sur Netlify et Cloudflare Pages, `_redirects` renvoie la page d'accueil, avec le statut 200, pour un fichier manquant sous `/assets/`. C'est sans effet pour les visiteurs. À traiter au choix de l'hébergeur définitif.
+
+### Résultats
+
+| Suite | Résultat |
+|---|---|
+| e2e | 48 |
+| e2e connecté | 292 |
+| a11y | 97 pages |
+| CSP | 21 |
+| unitaires | 31 |
+| assistant | 27 |
+| hydratation | 117 |
+| responsive | 310 |
+| liens et langues | 4 722 |
+| base de données | 247 |

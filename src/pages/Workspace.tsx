@@ -24,7 +24,7 @@ function WorkspaceInner() {
   const fr = lang === "fr";
   const auth = useAuth();
   if (!auth.available) {
-    return <Section><EmptyState titleAs="h1" className="mx-auto max-w-lg" title={fr ? "Espace indisponible" : "Workspace unavailable"}>{fr ? "Les comptes ne sont pas encore ouverts." : "Accounts are not open yet."}</EmptyState></Section>;
+    return <Section><Seo title={fr ? "Mon espace" : "My workspace"} noindex /><EmptyState titleAs="h1" className="mx-auto max-w-lg" title={fr ? "Espace indisponible" : "Workspace unavailable"}>{fr ? "Les comptes ne sont pas encore ouverts." : "Accounts are not open yet."}</EmptyState></Section>;
   }
   const p = auth.profile;
   const shortcuts = [
