@@ -273,3 +273,11 @@ Corrections :
 Le test e2e connecté (`test:e2e:supabase`) vérifie aussi, à chaque contrôle d'accessibilité, l'absence de défilement horizontal à 375 px.
 
 Résultats : responsive 310/310, e2e 48, e2e connecté 292, a11y toutes pages, CSP 21, unitaires 31, assistant 27, hydratation 117, base de données 247.
+
+## Retour aux noms d'origine des espaces (décembre 2026)
+
+À la demande de l'équipe, les cinq espaces reprennent leurs noms, leur ordre et leurs descriptions d'origine : AGAC Intelligence (01), AGAC Formation (02), AGAC Data Lab (03), AGAC Connect (04), Innovation & Opportunités (05). Le menu affiche de nouveau « Intelligence climatique, AGAC Formation, Data Lab, AGAC Connect, Innovation & Opportunités ».
+
+Le renommage proposé à l'étape 2 (Pôle de connaissances, Réseau panafricain des jeunes, AGAC Academy, Innovation Lab) est donc abandonné. Les adresses n'avaient jamais changé.
+
+Vérification : aucune route, page, section d'accueil ni fonction n'avait été retirée par les étapes 1 à 5. Les ajouts restent en place : quiz et certificats (signalés « Opérationnel » dans AGAC Formation), section « Sur la plateforme » de l'accueil, pré-rendu, images allégées, cibles tactiles et affichage mobile.

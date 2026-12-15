@@ -11,7 +11,7 @@ import { Logo } from "./Logo";
 import { useAuth } from "@/lib/auth";
 import { useScrolled } from "@/components/motion";
 
-const PLATFORM_KEYS = ["datalab", "intelligence", "connect", "formation", "innovation"] as const;
+const PLATFORM_KEYS = ["intelligence", "formation", "datalab", "connect", "innovation"] as const;
 const INSTITUTION_KEYS = ["about", "partners", "news", "contact"] as const;
 
 export function Header() {
