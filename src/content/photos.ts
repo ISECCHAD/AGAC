@@ -140,3 +140,46 @@ export const AGAC_2025_PHOTOS = {
     place: FORUM, date: "2025-10", credit: "Araiyat Views", licence: ARAIYAT, licenceCheckedOn: "2026-12-13",
   },
 } satisfies Record<string, PhotoRecord>;
+
+/** ISEC CHAD's own photographs of its activities, supplied by ISEC CHAD on 2026-12-15 for the site. */
+const ISEC_OWN: Localized = { fr: "© ISEC CHAD. Tous droits réservés.", en: "© ISEC CHAD. All rights reserved." };
+const CHAD: Localized = { fr: "Tchad", en: "Chad" };
+
+export const ISEC_PHOTOS = {
+  circles: {
+    id: "isecCircles", file: "/photos/isec-cercles-vue-du-ciel", large: 1200, width: 2000, height: 1125,
+    alt: {
+      fr: "Vue du ciel : des jeunes en t-shirts bleus, verts et blancs forment trois cercles concentriques en se tenant la main sur un terrain sec et caillouteux.",
+      en: "Aerial view: young people in blue, green and white t-shirts form three concentric circles, holding hands on dry, stony ground.",
+    },
+    caption: { fr: "Jeunes réunis en cercles, vus du ciel.", en: "Young people gathered in circles, seen from above." },
+    place: CHAD, date: "2026-12-15", credit: "ISEC CHAD", licence: ISEC_OWN, licenceCheckedOn: "2026-12-15",
+  },
+  arcades: {
+    id: "isecArcades", file: "/photos/isec-jeunes-arcades", width: 2000, height: 1333,
+    alt: {
+      fr: "Un grand groupe de jeunes, badges au cou, lève les bras et fait le signe de la victoire devant un bâtiment à arcades.",
+      en: "A large group of young people wearing badges raise their arms and make victory signs in front of an arcaded building.",
+    },
+    caption: { fr: "Photo de groupe des participantes et participants.", en: "Group photo of the participants." },
+    place: CHAD, date: "2026-12-15", credit: "ISEC CHAD", licence: ISEC_OWN, licenceCheckedOn: "2026-12-15",
+  },
+  greenShirts: {
+    id: "isecGreenShirts", file: "/photos/isec-jeunes-t-shirts-verts", width: 2000, height: 1333,
+    alt: {
+      fr: "Une trentaine de jeunes en t-shirts verts, badges au cou, posent devant un bâtiment et font le signe de la victoire.",
+      en: "About thirty young people in green t-shirts with badges pose in front of a building, making victory signs.",
+    },
+    caption: { fr: "Une équipe de participantes et participants.", en: "A team of participants." },
+    place: CHAD, date: "2026-12-15", credit: "ISEC CHAD", licence: ISEC_OWN, licenceCheckedOn: "2026-12-15",
+  },
+  action: {
+    id: "isecAction", file: "/photos/isec-action-terrain", width: 2000, height: 1500,
+    alt: {
+      fr: "Des volontaires en gilets jaunes ISEC, pelles à la main, se rassemblent sous de grands arbres pour une action de terrain.",
+      en: "Volunteers in yellow ISEC vests, holding shovels, gather under large trees for a field action.",
+    },
+    caption: { fr: "Action de terrain des volontaires d'ISEC CHAD.", en: "A field action by ISEC CHAD volunteers." },
+    place: CHAD, date: "2026-12-15", credit: "ISEC CHAD", licence: ISEC_OWN, licenceCheckedOn: "2026-12-15",
+  },
+} satisfies Record<string, PhotoRecord>;
