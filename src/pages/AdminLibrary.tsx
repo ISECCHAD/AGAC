@@ -56,7 +56,7 @@ function Inner() {
         {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
         {res.status === "ready" && rows.length === 0 && <EmptyState title={fr ? "Aucun document" : "No documents yet"}>{fr ? "Ajoutez le premier document avec ses métadonnées complètes." : "Add the first document with complete metadata."}</EmptyState>}
         {res.status === "ready" && rows.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border hairline bg-surface-elevated">
+          <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
             <table className="w-full min-w-[760px] text-left text-small">
               <caption className="sr-only">{fr ? "Documents" : "Documents"}</caption>
               <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">

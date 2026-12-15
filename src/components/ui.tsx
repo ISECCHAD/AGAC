@@ -13,7 +13,7 @@ import { TopoField } from "@/components/viz/Topo";
 type Variant = "primary" | "secondary" | "ghost" | "inverse" | "inverse-outline";
 type Size = "sm" | "md" | "lg";
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium rounded-md transition-[background-color,border-color,color,box-shadow] duration-150 ease-out disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 font-medium rounded-md transition-[background-color,border-color,color,box-shadow] duration-150 ease-out disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap max-w-full text-center max-sm:whitespace-normal";
 const variants: Record<Variant, string> = {
   primary: "bg-canopy text-ivory hover:bg-forest shadow-sm",
   secondary: "bg-surface-elevated text-canopy border border-line-strong hover:border-canopy hover:bg-white",
@@ -21,7 +21,8 @@ const variants: Record<Variant, string> = {
   inverse: "bg-lime text-canopy hover:bg-white",
   "inverse-outline": "text-ivory border border-ivory/40 hover:border-lime hover:text-lime",
 };
-const sizes: Record<Size, string> = { sm: "h-8 px-3 text-small", md: "h-10 px-4 text-small", lg: "h-12 px-5 text-body" };
+// Minimum heights, not fixed ones: on a narrow phone a long label wraps instead of overflowing.
+const sizes: Record<Size, string> = { sm: "min-h-8 px-3 py-1 text-small", md: "min-h-10 px-4 py-1.5 text-small", lg: "min-h-12 px-5 py-2 text-body" };
 export const btn = (v: Variant = "primary", s: Size = "md", extra?: string) => cn(base, variants[v], sizes[s], extra);
 
 export const Button = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button"> & { variant?: Variant; size?: Size }>(

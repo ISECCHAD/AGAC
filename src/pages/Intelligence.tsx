@@ -152,7 +152,7 @@ export default function Intelligence() {
                     <DefinitionRow term={t(C.period)}>{t(ind.period)}</DefinitionRow>
                     <DefinitionRow term={t(C.resolution)}>{t(ind.resolution)}</DefinitionRow>
                     <DefinitionRow term={t(C.source)}>
-                      <a href={ind.source.url} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 font-medium">
+                      <a href={ind.source.url} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-6 items-center gap-1 font-medium">
                         {ind.source.name}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
                       </a>
                       <span className="block text-ink-secondary">{ind.source.publisher}</span>

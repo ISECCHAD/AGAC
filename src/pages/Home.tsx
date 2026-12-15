@@ -149,7 +149,7 @@ export default function Home() {
             <p className="eyebrow">{t(H.missionEyebrow)}</p>
             <h2 id="mission-title" className="text-h2">{t(H.missionTitle)}</h2>
             <p className="text-body-lg text-ink-secondary">{t(H.missionLead)}</p>
-            <Link to={to("about")} className="link inline-flex items-center gap-1 text-small font-medium">{t(UI.discoverAgac)}<ArrowRight aria-hidden className="size-4" /></Link>
+            <Link to={to("about")} className="link inline-flex min-h-6 items-center gap-1 text-small font-medium">{t(UI.discoverAgac)}<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
           <Stagger as="ol" aria-label={lang === "fr" ? "Chaîne de valeur AGAC" : "AGAC value chain"} className="relative grid content-start gap-0 border-l-2 border-line-subtle pl-6">
             {CHAIN.map((c, i) => (
