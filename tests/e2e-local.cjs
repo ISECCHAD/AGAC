@@ -121,6 +121,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     const active = () => p.evaluate(() => [...document.querySelectorAll('#hero-title')].map((h) => h.closest('section').querySelector('.opacity-100 img')?.getAttribute('src'))[0]);
     const first = await active();
     ok(await p.waitForFunction((f) => document.querySelector('#hero-title').closest('section').querySelector('.opacity-100 img')?.getAttribute('src') !== f, first, { timeout: 16000 }).then(() => true, () => false), 'background sequence moves to the next scene');
+    ok(await p.waitForFunction(() => { const v = document.querySelector('#hero-title').closest('section').querySelector('.opacity-100 video'); return v && !v.paused && v.currentTime > 0.5; }, null, { timeout: 12000 }).then(() => true, () => false), 'NASA footage plays in its scene');
     await pause.click(); ok(await pause.getAttribute('aria-pressed') === 'true', 'pause button toggles aria-pressed');
     const still = await active(); await p.waitForTimeout(9000); ok(still === await active(), 'sequence stops while paused');
     await p.mouse.wheel(0, 800); ok(await p.waitForFunction(() => !/bg-transparent/.test(document.querySelector('header').className), null, { timeout: 3000 }).then(() => true, () => false), 'header turns solid after scrolling');

@@ -51,6 +51,25 @@ export const PHOTOS = {
     source: "https://science.nasa.gov/earth/earth-observatory/lake-chads-water-wetlands-and-dunes-154407/",
     licenceCheckedOn: "2026-12-13",
   },
+  saharaNileIss2021: {
+    id: "saharaNileIss2021",
+    file: "/photos/sahara-nil-iss",
+    width: 1920, height: 1080,
+    alt: {
+      fr: "Vue depuis la Station spatiale internationale : le désert du Sahara aux tons ocre, traversé par le Nil, sous la courbe de l'horizon.",
+      en: "View from the International Space Station: the ochre Sahara desert, crossed by the Nile, under the curve of the horizon.", ar: "منظر من محطة الفضاء الدولية: الصحراء الكبرى بألوانها المغرة يعبرها نهر النيل، تحت انحناءة الأفق.",
+    },
+    caption: {
+      fr: "Le Sahara et le Nil vus depuis la Station spatiale internationale.",
+      en: "The Sahara and the Nile seen from the International Space Station.", ar: "الصحراء الكبرى ونهر النيل كما يُريان من محطة الفضاء الدولية.",
+    },
+    place: { fr: "Sahara, de la Libye à l'Égypte", en: "Sahara, from Libya to Egypt", ar: "الصحراء الكبرى، من ليبيا إلى مصر" },
+    date: "2021",
+    credit: "NASA, Earth from Space in 4K, Expedition 65 Edition (jsc2022m000172)",
+    licence: { fr: "Domaine public (NASA).", en: "Public domain (NASA).", ar: "ملكية عامة (ناسا)." },
+    source: "https://images.nasa.gov/details/jsc2022m000172_Earth_in_4K_Expedition_65_Edition",
+    licenceCheckedOn: "2026-12-15",
+  },
   lakeChadLandsat2017: {
     id: "lakeChadLandsat2017",
     file: "/photos/lac-tchad-landsat-2017",

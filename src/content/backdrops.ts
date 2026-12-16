@@ -20,7 +20,7 @@ export type VideoSources = {
   licenceCheckedOn: string;
 };
 
-export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action" | "ennedi" | "lakeAerial" | "savanna";
+export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action" | "ennedi" | "lakeAerial" | "savanna" | "orbit";
 
 export type Scene = {
   id: SceneId;
@@ -52,6 +52,14 @@ export const SCENES: Record<SceneId, Scene> = {
   ennedi: { id: "ennedi", poster: THIRD_PARTY_PHOTOS.ennedi, focus: "50% 55%", video: null },
   lakeAerial: { id: "lakeAerial", poster: THIRD_PARTY_PHOTOS.lakeChadAerial, focus: "50% 50%", video: null },
   savanna: { id: "savanna", poster: THIRD_PARTY_PHOTOS.savanna, focus: "40% 45%", video: null },
+  // NASA footage from the ISS (2021): Libyan coast, the Sahara, the Nile and Lake Nasser. Public domain.
+  orbit: {
+    id: "orbit", poster: PHOTOS.saharaNileIss2021, focus: "50% 60%",
+    video: {
+      mp4: "/video/sahara-iss-1920.mp4", webm: "/video/sahara-iss-1920.webm", mobileMp4: "/video/sahara-iss-960.mp4",
+      credit: "NASA", licence: "Public domain (NASA)", licenceCheckedOn: "2026-12-15",
+    },
+  },
 };
 
 /**
@@ -63,4 +71,4 @@ export const SCENES: Record<SceneId, Scene> = {
  * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
  * climate innovation) is listed in docs/VIDEO-ASSETS.md.
  */
-export const HERO_SEQUENCE: SceneId[] = ["circles", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team", "sahel"];
+export const HERO_SEQUENCE: SceneId[] = ["circles", "orbit", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team", "sahel"];
