@@ -5,6 +5,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { PlatformHighlights } from "@/components/PlatformHighlights";
 import { UI } from "@/content/ui";
 import { CHAIN, PILLARS } from "@/content/pillars";
+import { ArchitectureLoop } from "@/components/ArchitectureLoop";
 import { COVERAGE_STAGES, INDICATORS, CLASS_LABEL, THEME_LABEL } from "@/content/indicators";
 import { ARCHIVE_FIGURES, ARCHIVE_OUTPUTS } from "@/content/archive2025";
 import { ButtonLink, EmptyState, Section, SectionHeader, StatusPill, Tag, btn } from "@/components/ui";
@@ -149,6 +150,9 @@ export default function Home() {
       <Section tone="dark" className="!py-12 md:!py-16">
         <Photo photo={PHOTOS.lakeChadIss2025} dark sizes="(min-width: 1280px) 1200px, 100vw" />
       </Section>
+
+      {/* 2c — INTEGRATED ARCHITECTURE: five components in a closed loop */}
+      <ArchitectureLoop />
 
       {/* 3 — FIVE SPACES: sticky storytelling (the left column stays while each space scrolls past) */}
       <SpacesStory />

@@ -95,3 +95,8 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 | `npm run test:responsive` | 31 preview pages at 320, 375, 768, 1024 and 1440 px: no overflow, touch targets. |
 | `npm run test:links` | Links, anchors, images, page languages, hreflang, sitemap, headers, FR ↔ EN switch on 66 pages. |
 | `npm audit` | 0 known vulnerabilities, including development tools. |
+
+## Climate Fund & Innovation Marketplace (space 5)
+
+- [ ] Before opening the AGAC Climate Fund: adopt and publish its rules, eligibility criteria, selection committee, application process and documented sources of financing. Until then the site shows it as "in preparation", with no application or donation form and no amount.
+- [ ] Redeploy the assistant edge function (`supabase functions deploy assistant`) so its answers mention that the fund is in preparation.

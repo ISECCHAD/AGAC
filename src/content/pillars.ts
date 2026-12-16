@@ -3,8 +3,9 @@ import type { RouteKey } from "@/i18n/routes";
 import type { FeatureStatus } from "./ui";
 
 export type Capability = { label: L; status: FeatureStatus };
+export type PillarId = "intelligence" | "formation" | "datalab" | "connect" | "innovation";
 export type Pillar = {
-  id: "intelligence" | "formation" | "datalab" | "connect" | "innovation";
+  id: PillarId;
   route: RouteKey;
   index: string;
   name: L;
@@ -97,19 +98,22 @@ export const PILLARS: Pillar[] = [
   },
   {
     id: "innovation", route: "innovation", index: "05", tone: "climate",
-    name: { fr: "Innovation & Opportunités", en: "Innovation & Opportunities", ar: "الابتكار والفرص" },
-    tagline: { fr: "Découverte d'opportunités et mise en relation", en: "Opportunity discovery & connection", ar: "اكتشاف الفرص والتواصل" },
+    name: { fr: "AGAC Climate Fund & Innovation Marketplace", en: "AGAC Climate Fund & Innovation Marketplace", ar: "AGAC Climate Fund & Innovation Marketplace" },
+    tagline: { fr: "Mécanisme de financement", en: "Financing mechanism", ar: "آلية التمويل" },
     summary: {
-      fr: "Appels à projets, bourses, programmes et assistance technique. Un espace pour repérer les opportunités et se mettre en relation. Ce n'est pas un fonds.",
-      en: "Calls for projects, scholarships, programmes and technical assistance. A place to find opportunities and make connections. It is not a fund.", ar: "دعوات لتقديم المشاريع ومنح دراسية وبرامج ومساعدة تقنية. مكان لاكتشاف الفرص وبناء العلاقات. وليس صندوقًا تمويليًا.",
+      fr: "Un dispositif décentralisé de soutien aux solutions climatiques portées par les jeunes, qui associe micro-subventions, financement catalytique et une place de marché de l'innovation. Il permet aux solutions nées sur le terrain de passer de l'idée à la mise en œuvre, puis à l'échelle.",
+      en: "A decentralised support system for youth-led climate solutions, combining micro-grants, catalytic financing and an innovation marketplace. It ensures that locally generated solutions can move from ideation to implementation and scale.",
+      ar: "منظومة دعم لا مركزية للحلول المناخية التي يقودها الشباب، تجمع بين المنح الصغيرة والتمويل التحفيزي وسوقٍ للابتكار. وهي تتيح للحلول النابعة من الميدان أن تنتقل من الفكرة إلى التنفيذ ثم إلى التوسّع.",
     },
     status: "preview", phase: { fr: "Phase 6 → V2", en: "Phase 6 → V2", ar: "المرحلة 6 ← V2" },
-    users: { fr: "Innovateurs, porteurs de projets, institutions", en: "Innovators, project leads, institutions", ar: "المبتكرون وحاملو المشاريع والمؤسسات" },
+    users: { fr: "Jeunes innovateurs, porteurs de projets, institutions", en: "Young innovators, project leads, institutions", ar: "المبتكرون الشباب وحاملو المشاريع والمؤسسات" },
     capabilities: [
-      c("Annuaire d'opportunités vérifiées (page officielle contrôlée)", "Directory of verified opportunities (official page checked)", "دليل فرص مُتحقَّق منها (مع فحص الصفحة الرسمية)", "live"),
-      c("Appels à projets, prix et bourses, avec dates limites et favoris", "Calls, awards and scholarships, with deadlines and saved items", "دعوات وجوائز ومنح دراسية، مع آجال ومفضّلات", "live"),
-      c("Vitrine de projets", "Project showcase", "واجهة عرض المشاريع", "planned"),
-      c("Mise en relation institutionnelle", "Institutional matchmaking", "ربط مؤسسي", "planned"),
+      c("Marketplace : annuaire d'opportunités vérifiées (page officielle contrôlée)", "Marketplace: directory of verified opportunities (official page checked)", "السوق: دليل فرص مُتحقَّق منها (مع فحص الصفحة الرسمية)", "live"),
+      c("Marketplace : appels à projets, prix et bourses, avec dates limites et favoris", "Marketplace: calls, awards and scholarships, with deadlines and saved items", "السوق: دعوات وجوائز ومنح دراسية، مع آجال ومفضّلات", "live"),
+      c("Marketplace : vitrine des solutions climatiques portées par les jeunes", "Marketplace: showcase of youth-led climate solutions", "السوق: واجهة لعرض الحلول المناخية التي يقودها الشباب", "planned"),
+      c("Climate Fund : micro-subventions pour tester des solutions locales", "Climate Fund: micro-grants to test local solutions", "صندوق المناخ: منح صغيرة لاختبار الحلول المحلية", "planned"),
+      c("Climate Fund : financement catalytique pour la mise en œuvre et le passage à l'échelle", "Climate Fund: catalytic financing for implementation and scale", "صندوق المناخ: تمويل تحفيزي للتنفيذ والتوسّع", "planned"),
+      c("Mise en relation avec les institutions et partenaires de développement", "Matchmaking with institutions and development partners", "الربط مع المؤسسات وشركاء التنمية", "planned"),
     ],
   },
 ];
@@ -123,3 +127,75 @@ export const CHAIN: L[] = [
   { fr: "Solutions", en: "Solutions", ar: "الحلول" },
   { fr: "Impact", en: "Impact", ar: "الأثر" },
 ];
+
+/**
+ * The integrated architecture: five components forming a closed loop, from evidence to impact.
+ * Each component names the spaces of the platform that carry it today.
+ */
+export type Component = { n: string; name: L; body: L; spaces: PillarId[] };
+
+export const ARCHITECTURE = {
+  title: { fr: "Une architecture intégrée, de la donnée à l'impact", en: "An integrated architecture, from evidence to impact", ar: "بنية متكاملة، من الأدلة إلى الأثر" },
+  lead: {
+    fr: "L'AGAC n'innove pas en ajoutant des activités. Elle reconfigure l'architecture de gouvernance de l'action climatique portée par les jeunes : un système en boucle fermée où chaque composante renforce la suivante.",
+    en: "AGAC is innovative not because it adds new activities, but because it reconfigures the governance architecture of youth-led climate action: a closed-loop system in which each component strengthens the next.",
+    ar: "لا تبتكر AGAC بإضافة أنشطة جديدة، بل بإعادة تشكيل بنية الحوكمة في العمل المناخي الذي يقوده الشباب: منظومة حلقية مغلقة يعزّز فيها كل مكوّن المكوّنَ الذي يليه.",
+  },
+  closing: {
+    fr: "Cette architecture répond à la fragmentation structurelle qui limite aujourd'hui l'efficacité de l'engagement climatique des jeunes en Afrique.",
+    en: "This integrated architecture addresses the structural fragmentation that currently limits the effectiveness of youth climate engagement across Africa.",
+    ar: "تعالج هذه البنية المتكاملة التشتّت البنيوي الذي يحدّ اليوم من فعالية الانخراط المناخي للشباب في أفريقيا.",
+  },
+  loopBack: {
+    fr: "Les solutions financées produisent de nouvelles données, et la boucle recommence.",
+    en: "Funded solutions generate new evidence, and the loop starts again.",
+    ar: "تُنتج الحلول المموَّلة أدلة جديدة، فتبدأ الحلقة من جديد.",
+  },
+  components: [
+    {
+      n: "1", spaces: ["intelligence", "datalab"],
+      name: { fr: "Systèmes de données", en: "Data systems", ar: "أنظمة البيانات" },
+      body: {
+        fr: "Produire et structurer des données climatiques locales pour éclairer la conception des politiques et la prise de décision.",
+        en: "Generate and structure localised climate evidence to inform policy design and decision-making.",
+        ar: "إنتاج أدلة مناخية محلية وهيكلتها لتوجيه تصميم السياسات وصنع القرار.",
+      },
+    },
+    {
+      n: "2", spaces: ["formation"],
+      name: { fr: "Renforcement des capacités", en: "Capacity building", ar: "بناء القدرات" },
+      body: {
+        fr: "Transformer les connaissances en compétences de leadership et en préparation institutionnelle chez les jeunes acteurs.",
+        en: "Translate knowledge into leadership skills and institutional readiness among young actors.",
+        ar: "تحويل المعرفة إلى مهارات قيادية وجاهزية مؤسسية لدى الفاعلين الشباب.",
+      },
+    },
+    {
+      n: "3", spaces: ["connect"],
+      name: { fr: "Infrastructures de réseau", en: "Network infrastructure", ar: "البنى الشبكية" },
+      body: {
+        fr: "Coordonner les acteurs et favoriser la collaboration entre jeunes, institutions et partenaires de développement.",
+        en: "Enable coordination across stakeholders and foster collaboration between youth, institutions and development partners.",
+        ar: "تمكين التنسيق بين الأطراف وتعزيز التعاون بين الشباب والمؤسسات وشركاء التنمية.",
+      },
+    },
+    {
+      n: "4", spaces: ["innovation"],
+      name: { fr: "Écosystèmes d'innovation", en: "Innovation ecosystems", ar: "منظومات الابتكار" },
+      body: {
+        fr: "Soutenir l'émergence et l'expérimentation de solutions climatiques adaptées à chaque contexte.",
+        en: "Support the emergence and testing of context-specific climate solutions.",
+        ar: "دعم نشوء حلول مناخية ملائمة لكل سياق واختبارها.",
+      },
+    },
+    {
+      n: "5", spaces: ["innovation"],
+      name: { fr: "Mécanismes de financement", en: "Financing mechanisms", ar: "آليات التمويل" },
+      body: {
+        fr: "Permettre aux solutions viables de passer de l'idée à la mise en œuvre, puis à l'échelle, de façon durable.",
+        en: "Ensure that viable solutions can move from ideation to implementation and scale sustainably.",
+        ar: "ضمان انتقال الحلول القابلة للتطبيق من الفكرة إلى التنفيذ ثم إلى التوسّع بشكل مستدام.",
+      },
+    },
+  ] satisfies Component[],
+};

@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { ButtonLink, DefinitionRow, EmptyState, Section, Tag, btn } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { Seo } from "@/components/layout/Seo";
-import { DeadlineBadge, NoFundNotice, SaveButton, fmtDate } from "./Innovation";
+import { DeadlineBadge, FundStatusNotice, SaveButton, fmtDate } from "./Innovation";
 import { LoadError } from "./News";
 import { PageLoading } from "./PageLoading";
 
@@ -54,7 +54,7 @@ export default function OpportunityPage() {
               <h2 className="mb-3 mt-10 text-h2">{ar ? "شروط الأهلية" : fr ? "Conditions d'éligibilité" : "Eligibility"}</h2>
               <RichText source={elig} lang={eligLang} className="max-w-prose space-y-3 text-body" />
             </>)}
-            <div className="mt-10 max-w-prose"><NoFundNotice /></div>
+            <div className="mt-10 max-w-prose"><FundStatusNotice /></div>
           </div>
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label={ar ? "الترشّح والتفاصيل" : fr ? "Candidature et informations" : "Application and details"}>
             <div className="space-y-4 rounded-lg border hairline bg-surface-elevated p-5">
