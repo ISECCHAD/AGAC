@@ -11,6 +11,8 @@ import { CONTENT_AVAILABLE, useAsync } from "@/lib/content";
 import { connectApi, type DirectoryEntry } from "@/lib/connect";
 import { useAuth } from "@/lib/auth";
 import { EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
+import { GOV_AI } from "@/content/governanceAI";
+import { Boxes, BrainCircuit, Landmark } from "lucide-react";
 import { Seo } from "@/components/layout/Seo";
 import { ListSkeleton, LoadError } from "./News";
 
@@ -23,6 +25,8 @@ export const regionName = (code: string | null, lang: Locale) => {
   if (!code) return null;
   try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code; } catch { return code; }
 };
+
+const GOV_ICON = { policy: BrainCircuit, twin: Boxes, identity: BadgeCheck, diplomacy: Landmark };
 
 export default function Connect() {
   const { t, to, lang } = useLocale();
@@ -104,7 +108,35 @@ export default function Connect() {
             </ul>}
       </Section>
 
-      <Section>
+      <Section id="ia-gouvernance" labelledBy="gov-ai-title">
+        <div className="max-w-measure space-y-3">
+          <p className="eyebrow">{t(GOV_AI.eyebrow)}</p>
+          <h2 id="gov-ai-title" className="text-h2">{t(GOV_AI.title)}</h2>
+          <p className="text-body-lg text-ink-secondary">{t(GOV_AI.lead)}</p>
+        </div>
+        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          {GOV_AI.items.map((g) => {
+            const Icon = GOV_ICON[g.icon];
+            return (
+              <li key={g.id} id={g.id} className="flex flex-col gap-3 rounded-lg border hairline bg-surface-elevated p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <span aria-hidden className="grid size-10 place-items-center rounded-md bg-sand text-forest"><Icon className="size-5" /></span>
+                  <StatusPill status={g.status} />
+                </div>
+                <div>
+                  <p className="text-meta font-semibold uppercase text-ink-secondary">{t(g.kind)}</p>
+                  <h3 className="mt-1 text-h3" lang={lang === "en" ? undefined : "en"}>{t(g.name)}</h3>
+                </div>
+                <p className="text-small text-ink-secondary">{t(g.body)}</p>
+                {"note" in g && g.note && <p className="mt-auto border-t hairline pt-3 text-caption text-ink-secondary">{t(g.note)} <Link to={to("certificates")} className="link">{ar ? "التحقق من شهادة" : fr ? "Vérifier un certificat" : "Verify a certificate"}</Link></p>}
+              </li>
+            );
+          })}
+        </ul>
+        <Notice tone="info" className="mt-6 max-w-3xl" title={ar ? "قيد الإعداد" : fr ? "En préparation" : "In preparation"}>{t(GOV_AI.status)}</Notice>
+      </Section>
+
+      <Section tone="white" className="border-t hairline">
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <h2 className="mb-4 text-h3">{ar ? "إمكانات الوحدة" : fr ? "Capacités du module" : "Module capabilities"}</h2>
