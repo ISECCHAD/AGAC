@@ -104,23 +104,27 @@
   .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
 }
 
-/* Home hero: three headline units, each on its own line on wide screens. Sized per language so
-   the longest French line still fits; on phones a unit may wrap, balanced, never into the next. */
+/* Home hero headline. */
 @layer components {
-  .hero-lines { font-family: theme("fontFamily.display"); font-weight: 650; line-height: 1.06; letter-spacing: -0.03em; }
-  .hero-lines > span { text-wrap: balance; }
-  .hero-lines > span + span { margin-top: 0.18em; }
-  .hero-lines-en { font-size: clamp(2rem, 0.9rem + 4.3vw, 5.25rem); }
-  .hero-lines-fr { font-size: clamp(1.75rem, 0.85rem + 3.05vw, 3.9rem); }
+  /* Hero statement: each line stays on one line at every width. Below the desktop size the type scales
+     with the viewport so the longest line fits the container (k = longest line width / font size, plus a
+     margin). The animated phrase underneath is tied to the same size, so it never outgrows the title. */
+  .hero-type { --pad: 2.5rem; }
+  @media (min-width: 768px) { .hero-type { --pad: 4rem; } }
+  .hero-type-en { --hero-fs: min(clamp(1.75rem, 1rem + 2.6vw, 3.5rem), calc((100vw - var(--pad)) / 15.5)); }
+  .hero-type-fr { --hero-fs: min(clamp(1.625rem, 0.95rem + 2.1vw, 3rem), calc((100vw - var(--pad)) / 20.3)); }
+  .hero-type-ar { --hero-fs: min(clamp(1.625rem, 0.95rem + 2.2vw, 3rem), calc((100vw - var(--pad)) / 8.9)); }
+  .hero-lines { font-family: theme("fontFamily.display"); font-size: var(--hero-fs); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; }
+  .hero-lines > span { white-space: nowrap; }
+  .hero-lines > span + span { margin-top: 0.12em; }
+  .hero-sub { font-size: min(1.125rem, calc(var(--hero-fs) * 0.8)); line-height: 1.3; letter-spacing: -0.01em; }
+  @media (min-width: 768px) { .hero-sub { font-size: min(1.75rem, calc(var(--hero-fs) * 0.55)); } }
 }
 
 /* Arabic (right to left). Letter-spacing breaks the joins between Arabic letters, and Arabic
    needs more room above and below the line than the tight Latin display settings give it. */
 :lang(ar), :lang(ar) * { letter-spacing: 0 !important; }
 :lang(ar) :is(h1, h2, h3, .text-hero, .text-display, .text-h1, .text-h2, .text-h3, .hero-lines) { line-height: 1.4; }
-@layer components {
-  .hero-lines-ar { font-size: clamp(1.75rem, 0.9rem + 3.1vw, 4rem); }
-}
 /* Logos scroll the same way in every language; the photo fade follows the text side. */
 .marquee { direction: ltr; }
 [dir="rtl"] .backdrop-light-mask { mask-image: linear-gradient(to left, transparent, #000 35%); -webkit-mask-image: linear-gradient(to left, transparent, #000 35%); }

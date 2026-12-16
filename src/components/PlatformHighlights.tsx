@@ -71,7 +71,7 @@ function List({ state, empty }: { state: ColumnState; empty: string }) {
   const ar = lang === "ar";
   if (state.status === "loading") return <div role="status" aria-label={ar ? "جارٍ التحميل" : fr ? "Chargement" : "Loading"}><Placeholder /></div>;
   if (state.status === "unavailable")
-    return <p className="text-small text-ink-secondary">{ar ? "ستظهر المحتويات المنشورة هنا فور تشغيل المنصة." : fr ? "Les contenus publiés s'afficheront ici dès la mise en service de la plateforme." : "Published content will appear here once the platform is live."}</p>;
+    return <p className="text-small text-ink-secondary">{ar ? "ستظهر المحتويات المنشورة هنا فور تشغيل البنية التحتية." : fr ? "Les contenus publiés s'afficheront ici dès la mise en service de l'infrastructure." : "Published content will appear here once the infrastructure is live."}</p>;
   if (state.status === "error")
     return <p className="text-small text-ink-secondary">{ar ? "تعذّر تحميل هذا المحتوى. افتح الفضاء للمحاولة مجددًا." : fr ? "Ce contenu n'a pas pu être chargé. Ouvrez l'espace pour réessayer." : "This content could not be loaded. Open the space to try again."}</p>;
   if (!state.items?.length) return <p className="text-small text-ink-secondary">{empty}</p>;

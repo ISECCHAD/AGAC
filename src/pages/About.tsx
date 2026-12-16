@@ -54,7 +54,7 @@ export default function About() {
             <ButtonLink to={to("archive")} variant="inverse" className="mt-2">{lang === "ar" ? "عرض الأرشيف" : lang === "fr" ? "Voir l'archive" : "View the archive"}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
           </div>
           <div className="space-y-3 rounded-lg border hairline bg-surface-elevated p-8">
-            <p className="eyebrow">{lang === "ar" ? "المنصة" : lang === "fr" ? "Plateforme" : "Platform"}</p>
+            <p className="eyebrow">{lang === "ar" ? "البنية التحتية" : lang === "fr" ? "Infrastructure" : "Infrastructure"}</p>
             <h3 className="text-h2">AGAC Intelligence</h3>
             <p className="text-ink-secondary">{PILLARS.map((p) => t(p.name)).join(" · ")}</p>
             <ButtonLink to={to("explore")} variant="secondary" className="mt-2">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>

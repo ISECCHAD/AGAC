@@ -63,7 +63,7 @@ export default function Connect() {
             : <Link to={to("signin")} className="link text-small">{ar ? "سجّل الدخول لرؤية الملفات المخصّصة للأعضاء" : fr ? "Connectez-vous pour voir les profils réservés aux membres" : "Sign in to see members-only profiles"}</Link>)}
         </div>
         {!CONTENT_AVAILABLE ? (
-          <EmptyState icon={Users} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>{ar ? "سيظهر الدليل حين يعمل خادم المنصة. لا تُعرض أي ملفات وهمية." : fr ? "L'annuaire s'affichera lorsque le serveur de la plateforme sera en service. Aucun profil fictif n'est présenté." : "The directory will appear once the platform server is live. No placeholder profiles are shown."}</EmptyState>
+          <EmptyState icon={Users} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>{ar ? "سيظهر الدليل حين يعمل خادم البنية التحتية. لا تُعرض أي ملفات وهمية." : fr ? "L'annuaire s'affichera lorsque le serveur de l'infrastructure sera en service. Aucun profil fictif n'est présenté." : "The directory will appear once the infrastructure server is live. No placeholder profiles are shown."}</EmptyState>
         ) : (
           <>
             <div className="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">

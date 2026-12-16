@@ -39,13 +39,13 @@ export default function DataLab() {
         <Link to={to("assistant")} className="group mb-10 flex items-start gap-4 rounded-lg border border-canopy/30 bg-surface-elevated p-5 hover:shadow-lg">
           <Sparkles aria-hidden className="mt-0.5 size-6 shrink-0 text-moss-ink" />
           <span><span className="block text-h3">{ar ? "مساعد الوثائق من AGAC" : fr ? "Assistant documentaire AGAC" : "AGAC document assistant"} <span className="ms-1 align-middle text-caption font-normal text-ink-secondary">({ar ? "معاينة" : fr ? "aperçu" : "preview"})</span></span>
-            <span className="mt-1 block text-small text-ink-secondary">{ar ? "اطرح سؤالًا: تُستمد الإجابة من المحتوى المنشور على المنصة فقط، مع مصادر مرقَّمة." : fr ? "Posez une question : réponse fondée uniquement sur les contenus publiés de la plateforme, avec sources numérotées." : "Ask a question: answered only from the platform's published content, with numbered sources."}</span></span>
+            <span className="mt-1 block text-small text-ink-secondary">{ar ? "اطرح سؤالًا: تُستمد الإجابة من المحتوى المنشور على البنية التحتية فقط، مع مصادر مرقَّمة." : fr ? "Posez une question : réponse fondée uniquement sur les contenus publiés de l'infrastructure, avec sources numérotées." : "Ask a question: answered only from the infrastructure's published content, with numbered sources."}</span></span>
           <ArrowRight aria-hidden className="ms-auto mt-1 size-5 shrink-0 text-ink-secondary group-hover:text-canopy" />
         </Link>
         <h2 className="mb-6 text-h2">{ar ? "المكتبة البحثية" : fr ? "Bibliothèque de recherche" : "Research library"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={BookOpenText} title={ar ? "المكتبة غير متصلة" : fr ? "Bibliothèque non connectée" : "Library not connected"}>
-            {ar ? "ستظهر المكتبة حين يعمل خادم المنصة. لا تُعرض أي وثائق وهمية." : fr ? "La bibliothèque s'affichera lorsque le serveur de la plateforme sera en service. Aucun document fictif n'est présenté." : "The library will appear once the platform server is live. No placeholder documents are shown."}
+            {ar ? "ستظهر المكتبة حين يعمل خادم البنية التحتية. لا تُعرض أي وثائق وهمية." : fr ? "La bibliothèque s'affichera lorsque le serveur de l'infrastructure sera en service. Aucun document fictif n'est présenté." : "The library will appear once the infrastructure server is live. No placeholder documents are shown."}
           </EmptyState>
         ) : (
           <>

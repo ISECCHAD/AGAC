@@ -21,7 +21,7 @@ export const UI = {
   close: { fr: "Fermer", en: "Close", ar: "إغلاق" },
   signIn: { fr: "Se connecter", en: "Sign in", ar: "تسجيل الدخول" },
   signUp: { fr: "Créer un compte", en: "Create an account", ar: "إنشاء حساب" },
-  explore: { fr: "Explorer la plateforme", en: "Explore the platform", ar: "استكشف المنصة" },
+  explore: { fr: "Explorer l'infrastructure", en: "Explore the infrastructure", ar: "استكشف البنية التحتية" },
   discoverAgac: { fr: "Découvrir l'AGAC", en: "Discover AGAC", ar: "اكتشف AGAC" },
   search: { fr: "Rechercher", en: "Search", ar: "بحث" },
   searchPlaceholder: { fr: "Formations, documents, partenaires, pages…", en: "Courses, documents, partners, pages…", ar: "دورات، وثائق، شركاء، صفحات…" },
@@ -46,7 +46,7 @@ export const UI = {
     en: "A Pan-African Climate Intelligence & Governance Infrastructure.", ar: "بنية أفريقية للذكاء والحوكمة المناخية.",
   },
   institution: { fr: "Académie de Gouvernance et d'Activisme Climatique", en: "Academy of Climate Governance and Activism", ar: "أكاديمية الحوكمة والنضال المناخي" },
-  footerPlatform: { fr: "Plateforme", en: "Platform", ar: "المنصة" },
+  footerPlatform: { fr: "Infrastructure", en: "Infrastructure", ar: "البنية التحتية" },
   footerInstitution: { fr: "Institution", en: "Institution", ar: "المؤسسة" },
   footerResources: { fr: "Ressources", en: "Resources", ar: "الموارد" },
   footerTransparency: {

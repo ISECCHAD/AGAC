@@ -29,9 +29,9 @@ const H = {
   },
   programmes: { fr: "Découvrir les programmes", en: "Discover the programmes", ar: "اكتشف البرامج" },
   scroll: { fr: "Défiler", en: "Scroll", ar: "مرّر" },
-  spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform", ar: "خمسة فضاءات، منصة واحدة" },
+  spacesEyebrow: { fr: "Cinq espaces, une infrastructure", en: "Five spaces, one infrastructure", ar: "خمسة فضاءات، بنية تحتية واحدة" },
   spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act.", ar: "حساب واحد للتعلّم والتحليل والعمل." },
-  spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation.", ar: "يشمل البحث المنصة كلها. نعرض لكل فضاء ما يعمل بالفعل وما لا يزال قيد الإعداد." },
+  spacesLead: { fr: "La recherche couvre toute l'infrastructure. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole infrastructure. For each space, we show what already works and what is still in preparation.", ar: "يشمل البحث البنية التحتية كلها. نعرض لكل فضاء ما يعمل بالفعل وما لا يزال قيد الإعداد." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space", ar: "ادخل الفضاء" },
   heroEyebrow: { fr: "Une infrastructure panafricaine d'intelligence et de gouvernance climatiques", en: "A Pan-African Climate Intelligence and Governance Infrastructure", ar: "بنية تحتية أفريقية للذكاء والحوكمة المناخيين" },
   // Phrases that scroll under the headline, as in the previous hero; the supporting statement comes first.
@@ -40,17 +40,17 @@ const H = {
     en: ["From Collective Intelligence to Climate Action.", "Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders."], ar: ["من الذكاء الجماعي إلى العمل المناخي.", "تعلّم. افهم. غيّر.", "من المعرفة إلى العمل المناخي.", "تمكين الجيل القادم من القادة المناخيين في أفريقيا."],
   },
   heroLead: {
-    fr: "Une plateforme panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
-    en: "A Pan-African platform connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.", ar: "منصة أفريقية تربط المعرفة والناس والمؤسسات والابتكار للنهوض بالحوكمة المناخية وتسريع التحول المستدام.",
+    fr: "Une infrastructure panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
+    en: "A Pan-African infrastructure connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.", ar: "بنية تحتية أفريقية تربط المعرفة والناس والمؤسسات والابتكار للنهوض بالحوكمة المناخية وتسريع التحول المستدام.",
   },
   mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted.", ar: "خريطة أفريقيا. تشاد، الإقليم المرجعي، مُبرَزة." },
   coverage: { fr: "Couverture géographique", en: "Geographic coverage", ar: "النطاق الجغرافي" },
   stage: { active: { fr: "Territoire de référence", en: "Reference territory", ar: "الإقليم المرجعي" }, next: { fr: "Prochaine étape", en: "Next stage", ar: "المرحلة التالية" }, later: { fr: "Ambition", en: "Ambition", ar: "الطموح" } },
   missionEyebrow: { fr: "Mission institutionnelle", en: "Institutional mission", ar: "الرسالة المؤسسية" },
-  missionTitle: { fr: "De la donnée à l'action, sur une seule plateforme.", en: "From evidence to action, on a single platform.", ar: "من الأدلة إلى العمل، على منصة واحدة." },
+  missionTitle: { fr: "De la donnée à l'action, sur une seule infrastructure.", en: "From evidence to action, on a single infrastructure.", ar: "من الأدلة إلى العمل، على بنية تحتية واحدة." },
   missionLead: {
-    fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence réunit sur une même plateforme les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
-    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one platform.", ar: "تدرّب AGAC جيلًا جديدًا من القادة المناخيين الأفارقة. وتجمع AGAC Intelligence الأدلة المناخية وإنتاج المعرفة وتنمية القدرات والعمل الجماعي في منصة واحدة.",
+    fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence réunit sur une même infrastructure les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
+    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one infrastructure.", ar: "تدرّب AGAC جيلًا جديدًا من القادة المناخيين الأفارقة. وتجمع AGAC Intelligence الأدلة المناخية وإنتاج المعرفة وتنمية القدرات والعمل الجماعي في بنية تحتية واحدة.",
   },
   intelEyebrow: { fr: "Aperçu de l'intelligence climatique", en: "Climate Intelligence preview", ar: "لمحة عن الذكاء المناخي" },
   intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations.", ar: "يحمل كل مؤشر مصدره ومنهجيته وحدوده." },
@@ -101,15 +101,15 @@ export default function Home() {
       <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex min-h-[calc(100svh-2.25rem)] flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse">
         <HeroMedia />
         <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
-          <div className="space-y-6 md:space-y-7">
+          <div className={cn("hero-type space-y-6 md:space-y-7", lang === "ar" ? "hero-type-ar" : lang === "fr" ? "hero-type-fr" : "hero-type-en")}>
             <p className="text-meta font-semibold uppercase tracking-[0.18em] text-leaf fade-in">{t(H.heroEyebrow)}</p>
-            <h1 id="hero-title" className={cn("hero-lines text-ivory", lang === "ar" ? "hero-lines-ar" : lang === "fr" ? "hero-lines-fr" : "hero-lines-en")}>
+            <h1 id="hero-title" className="hero-lines text-ivory">
               {t(H.heroTitle).split("\n").map((line, i) => (
                 <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
               ))}
             </h1>
             <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
-              <Typewriter phrases={H.heroPhrases[lang]} className="font-display text-h3 font-semibold text-lime md:text-h2"
+              <Typewriter phrases={H.heroPhrases[lang]} className="hero-sub font-display font-semibold text-lime"
                 labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
             </div>
             <p className="font-editorial max-w-[40rem] text-body text-ink-inverse-muted md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
@@ -209,9 +209,9 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* 5 — ON THE PLATFORM: programmes, knowledge and youth innovation, published records only */}
+      {/* 5 — ON THE INFRASTRUCTURE: programmes, knowledge and youth innovation, published records only */}
       <Section tone="sand" labelledBy="highlights-title">
-        <SectionHeader id="highlights-title" eyebrow={lang === "ar" ? "على المنصة" : lang === "fr" ? "Sur la plateforme" : "On the platform"}
+        <SectionHeader id="highlights-title" eyebrow={lang === "ar" ? "على البنية التحتية" : lang === "fr" ? "Sur l'infrastructure" : "On the infrastructure"}
           title={lang === "ar" ? "البرامج والمعرفة والابتكار" : lang === "fr" ? "Programmes, savoirs et innovation" : "Programmes, knowledge and innovation"}
           lead={lang === "ar" ? "المحتوى المنشور بعد المراجعة التحريرية فقط، الأحدث أولًا." : lang === "fr" ? "Uniquement des contenus publiés après validation éditoriale, du plus récent au plus ancien." : "Only content published after editorial review, newest first."} />
         <PlatformHighlights />
