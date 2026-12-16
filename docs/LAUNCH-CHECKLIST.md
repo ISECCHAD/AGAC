@@ -30,7 +30,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 ## 2. Supabase (Tech)
 
 - [x] Create the production project and apply `supabase/migrations/` in order, `0001` to `0010` (`SUPABASE-SETUP.md` §2). Migration `0010_quizzes_certificates.sql` applied by ISEC CHAD on 15 December 2026.
-- [ ] Apply `0011_arabic.sql` (Arabic language, non-destructive) **before** deploying the frontend that includes Arabic: that frontend reads the `_ar` columns. Then fill Arabic texts in the admin forms where wanted; empty fields fall back to French.
+- [x] Apply `0011_arabic.sql` (Arabic language, non-destructive), applied by ISEC CHAD on 16 December 2026, **before** deploying the frontend that includes Arabic: that frontend reads the `_ar` columns. Then fill Arabic texts in the admin forms where wanted; empty fields fall back to French.
 - [ ] Test quizzes and certificates on the live site: an admin adds a quiz to every module of a course, a test learner passes them, requests the certificate, and the code is checked at `/fr/certificats/<code>` while signed out.
 - [ ] Authentication:
   - Site URL and redirect URLs set to the production domain;
@@ -99,7 +99,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 ## AGAC Innovations, Opportunities and Market Place (space 5)
 
 - [ ] Before opening micro-grants and catalytic financing: adopt and publish its rules, eligibility criteria, selection committee, application process and documented sources of financing. Until then the site shows them as "in preparation", with no application or donation form and no amount.
-- [ ] Redeploy the assistant edge function (`supabase functions deploy assistant`) so its answers mention that financing is in preparation.
+- [x] Redeploy the assistant edge function (`supabase functions deploy assistant`) so its answers mention that financing is in preparation. Done by ISEC CHAD on 16 December 2026.
 
 ## AGAC Connect: AI for public governance (in preparation)
 
