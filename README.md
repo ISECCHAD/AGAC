@@ -1,7 +1,7 @@
 # AGAC Intelligence
 
-Plateforme panafricaine d'intelligence climatique d'ISEC CHAD, née de l'Académie de Gouvernance et d'Activisme Climatique (AGAC).
-Pan-African Climate Intelligence Platform by ISEC CHAD.
+Infrastructure panafricaine d'intelligence et de gouvernance climatiques d'ISEC CHAD, née de l'Académie de Gouvernance et d'Activisme Climatique (AGAC).
+A Pan-African Climate Intelligence and Governance Infrastructure by ISEC CHAD.
 
 Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **AGAC Innovations, Opportunities and Market Place** (mécanisme de financement ; micro-subventions et financement catalytique en préparation, l'annuaire d'opportunités est en ligne). AGAC Connect comprend une sous-partie « L'intelligence artificielle au service de la gouvernance publique » (AGAC AI Policy Engine, Digital Twin for Climate and Youth in Africa, Digital Identity Framework, AGAC Diplomatic Corps), toutes en préparation. Ensemble, ils forment une architecture en boucle fermée : données, renforcement des capacités, réseau, innovation, financement. Le site est en français par défaut (`/fr`), en anglais (`/en`) et en arabe (`/ar`, de droite à gauche).
 

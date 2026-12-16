@@ -33,7 +33,7 @@ const H = {
   spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act.", ar: "حساب واحد للتعلّم والتحليل والعمل." },
   spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation.", ar: "يشمل البحث المنصة كلها. نعرض لكل فضاء ما يعمل بالفعل وما لا يزال قيد الإعداد." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space", ar: "ادخل الفضاء" },
-  heroEyebrow: { fr: "Plateforme panafricaine d'intelligence climatique", en: "Pan-African Climate Intelligence Platform", ar: "منصة أفريقية للذكاء المناخي" },
+  heroEyebrow: { fr: "Une infrastructure panafricaine d'intelligence et de gouvernance climatiques", en: "A Pan-African Climate Intelligence and Governance Infrastructure", ar: "بنية تحتية أفريقية للذكاء والحوكمة المناخيين" },
   // Phrases that scroll under the headline, as in the previous hero; the supporting statement comes first.
   heroPhrases: {
     fr: ["De l'intelligence collective à l'action climatique.", "Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains."],
