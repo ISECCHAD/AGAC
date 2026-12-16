@@ -111,7 +111,7 @@ git push origin <sha de la version voulue>:gh-pages --force-with-lease
 
 Suivez `SUPABASE-SETUP.md`. En résumé :
 
-1. Créer le projet et appliquer **toutes** les migrations de `supabase/migrations/`, dans l'ordre, de `0001` à `0010`. Elles sont non destructives.
+1. Créer le projet et appliquer **toutes** les migrations de `supabase/migrations/`, dans l'ordre, de `0001` à `0011`. Elles sont non destructives.
 2. Régler l'authentification (URL du site, confirmation de l'adresse, mots de passe de 10 caractères, SMTP personnalisé).
 3. Créer le premier administrateur, puis un second.
 4. Si l'assistant est activé : clé Anthropic en **secret de fonction**, jamais dans le site, puis `supabase functions deploy assistant` avec la vérification JWT active.

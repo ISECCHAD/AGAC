@@ -27,7 +27,8 @@ Or paste `supabase/migrations/0001_foundation.sql`, then `0002_seed_partners_202
 `0007_partner_logos_authorised.sql`, `0008_partners_identified_flag.sql` and `0009_partner_notes_cardinals_yali.sql`
 (partner logo permissions and notes, as instructed by ISEC CHAD in December 2026), then
 `0010_quizzes_certificates.sql` (module quizzes graded on the server, certificates issued on verified completion,
-public verification by code) into **SQL Editor** and run each one, in that order.
+public verification by code), then
+`0011_arabic.sql` (optional Arabic columns `_ar`, Arabic accepted as article and profile language) into **SQL Editor** and run each one, in that order.
 All migrations are non-destructive.
 
 ## 3. Storage for uploaded logos

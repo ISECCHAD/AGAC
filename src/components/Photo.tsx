@@ -1,3 +1,4 @@
+import { intlLocale } from "@/i18n/locale";
 import { useLocale } from "@/i18n/LocaleContext";
 import { asset, photoSrcSet } from "@/lib/base";
 import { cn } from "@/lib/cn";
@@ -12,7 +13,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
   photo: PhotoRecord; className?: string; sizes?: string; priority?: boolean; dark?: boolean;
 }) {
   const { t, lang } = useLocale();
-  const loc = lang === "fr" ? "fr-FR" : "en-GB";
+  const loc = intlLocale(lang);
   const date = !photo.date ? null : photo.date.length === 10
     ? new Date(photo.date + "T12:00:00Z").toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" })
     : photo.date.length === 7
@@ -35,7 +36,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
         <span className="block">
           {t(photo.place)}{date && <> · {date}</>}{photo.credit && <> · {photo.credit}</>} · {t(photo.licence)}
           {photo.source && <>{" "}<a href={photo.source} className="link" rel="noopener noreferrer" target="_blank">
-            Source<span className="sr-only">{lang === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
+            {lang === "ar" ? "المصدر" : "Source"}<span className="sr-only">{lang === "ar" ? " (تُفتح في علامة تبويب جديدة)" : lang === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
           </a></>}
         </span>
       </figcaption>

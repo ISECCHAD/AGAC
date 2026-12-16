@@ -12,46 +12,46 @@ import { Seo } from "@/components/layout/Seo";
 import { cn } from "@/lib/cn";
 
 const C = {
-  title: { fr: "Intelligence climatique et territoriale", en: "Climate & territorial intelligence" },
+  title: { fr: "Intelligence climatique et territoriale", en: "Climate & territorial intelligence", ar: "الذكاء المناخي والإقليمي" },
   lead: {
     fr: "Catalogue des indicateurs climatiques pour le Tchad, territoire de référence. Chaque indicateur documente sa définition, son unité, sa couverture, sa source, sa méthode, ses limites et sa nature (observation, réanalyse, projection ou prévision).",
-    en: "Catalogue of climate indicators for Chad, the reference territory. Each indicator documents its definition, unit, coverage, source, method, limitations and nature (observation, reanalysis, projection or forecast).",
+    en: "Catalogue of climate indicators for Chad, the reference territory. Each indicator documents its definition, unit, coverage, source, method, limitations and nature (observation, reanalysis, projection or forecast).", ar: "فهرس المؤشرات المناخية لتشاد، الإقليم المرجعي. يوثّق كل مؤشر تعريفه ووحدته ونطاقه ومصدره ومنهجيته وحدوده وطبيعته (رصد، إعادة تحليل، إسقاط أو توقّع).",
   },
-  integrity: { fr: "Indicateurs territoriaux : pas encore de valeurs", en: "Territorial indicators: no values yet" },
+  integrity: { fr: "Indicateurs territoriaux : pas encore de valeurs", en: "Territorial indicators: no values yet", ar: "المؤشرات الإقليمية: لا قيم بعد" },
   integrityBody: {
     fr: "Les indicateurs ci-dessous (précipitations, température, végétation…) ne sont pas encore connectés : leurs sources sont identifiées, et leurs valeurs n'apparaîtront qu'après mise en place et validation des chaînes d'ingestion. Seul le tableau de bord des émissions ci-dessus affiche des données réelles.",
-    en: "The indicators below (rainfall, temperature, vegetation…) are not connected yet: their sources are identified, and values will only appear once ingestion pipelines are built and validated. Only the emissions dashboard above shows real data.",
+    en: "The indicators below (rainfall, temperature, vegetation…) are not connected yet: their sources are identified, and values will only appear once ingestion pipelines are built and validated. Only the emissions dashboard above shows real data.", ar: "المؤشرات أدناه (الأمطار، الحرارة، الغطاء النباتي…) غير متصلة بعد: مصادرها محدَّدة، ولن تظهر القيم إلا بعد بناء مسارات الاستيعاب والمصادقة عليها. وحدها لوحة الانبعاثات أعلاه تعرض بيانات حقيقية.",
   },
-  dashTitle: { fr: "Émissions et responsabilité climatique en Afrique", en: "Emissions and climate responsibility in Africa" },
+  dashTitle: { fr: "Émissions et responsabilité climatique en Afrique", en: "Emissions and climate responsibility in Africa", ar: "الانبعاثات والمسؤولية المناخية في أفريقيا" },
   dashLead: {
     fr: "Données réelles et sourcées pour 54 pays africains depuis 1990 : émissions par habitant, émissions totales et contribution historique au réchauffement. Le Tchad est sélectionné par défaut.",
-    en: "Real, sourced data for 54 African countries since 1990: per-person emissions, total emissions and historical contribution to warming. Chad is selected by default.",
+    en: "Real, sourced data for 54 African countries since 1990: per-person emissions, total emissions and historical contribution to warming. Chad is selected by default.", ar: "بيانات حقيقية وموثَّقة المصدر لـ 54 بلدًا أفريقيًا منذ 1990: الانبعاثات للفرد، والانبعاثات الإجمالية، والمساهمة التاريخية في الاحترار. تشاد مختارة افتراضيًا.",
   },
-  catalogueTitle: { fr: "Catalogue des indicateurs territoriaux", en: "Territorial indicator catalogue" },
-  filters: { fr: "Filtrer les indicateurs", en: "Filter indicators" },
-  theme: { fr: "Thème", en: "Theme" },
-  nature: { fr: "Nature", en: "Nature" },
-  all: { fr: "Tous", en: "All" },
-  results: { fr: "indicateur(s)", en: "indicator(s)" },
-  none: { fr: "Aucun indicateur ne correspond à ces filtres.", en: "No indicator matches these filters." },
-  definition: { fr: "Définition", en: "Definition" },
-  unit: { fr: "Unité", en: "Unit" },
-  coverage: { fr: "Couverture", en: "Coverage" },
-  period: { fr: "Période", en: "Period" },
-  resolution: { fr: "Résolution", en: "Resolution" },
-  source: { fr: "Source", en: "Source" },
-  updated: { fr: "Mise à jour", en: "Last update" },
-  method: { fr: "Méthodologie", en: "Methodology" },
-  limits: { fr: "Limites", en: "Limitations" },
-  classification: { fr: "Classification", en: "Classification" },
-  notConnected: { fr: "Non connecté, aucune donnée intégrée", en: "Not connected, no data loaded" },
-  capabilities: { fr: "Capacités du module", en: "Module capabilities" },
-  roadmap: { fr: "Extension géographique progressive", en: "Progressive geographic expansion" },
+  catalogueTitle: { fr: "Catalogue des indicateurs territoriaux", en: "Territorial indicator catalogue", ar: "فهرس المؤشرات الإقليمية" },
+  filters: { fr: "Filtrer les indicateurs", en: "Filter indicators", ar: "تصفية المؤشرات" },
+  theme: { fr: "Thème", en: "Theme", ar: "الموضوع" },
+  nature: { fr: "Nature", en: "Nature", ar: "الطبيعة" },
+  all: { fr: "Tous", en: "All", ar: "الكل" },
+  results: { fr: "indicateur(s)", en: "indicator(s)", ar: "مؤشر (مؤشرات)" },
+  none: { fr: "Aucun indicateur ne correspond à ces filtres.", en: "No indicator matches these filters.", ar: "لا يوجد مؤشر مطابق لهذه المرشّحات." },
+  definition: { fr: "Définition", en: "Definition", ar: "التعريف" },
+  unit: { fr: "Unité", en: "Unit", ar: "الوحدة" },
+  coverage: { fr: "Couverture", en: "Coverage", ar: "النطاق" },
+  period: { fr: "Période", en: "Period", ar: "الفترة" },
+  resolution: { fr: "Résolution", en: "Resolution", ar: "الدقة المكانية" },
+  source: { fr: "Source", en: "Source", ar: "المصدر" },
+  updated: { fr: "Mise à jour", en: "Last update", ar: "آخر تحديث" },
+  method: { fr: "Méthodologie", en: "Methodology", ar: "المنهجية" },
+  limits: { fr: "Limites", en: "Limitations", ar: "الحدود" },
+  classification: { fr: "Classification", en: "Classification", ar: "التصنيف" },
+  notConnected: { fr: "Non connecté, aucune donnée intégrée", en: "Not connected, no data loaded", ar: "غير متصل، لم تُحمَّل أي بيانات" },
+  capabilities: { fr: "Capacités du module", en: "Module capabilities", ar: "إمكانات الوحدة" },
+  roadmap: { fr: "Extension géographique progressive", en: "Progressive geographic expansion", ar: "توسّع جغرافي تدريجي" },
   roadmapNote: {
     fr: "La couverture continentale n'est pas opérationnelle. Chaque extension sera annoncée lorsque les données correspondantes seront validées.",
-    en: "Continental coverage is not operational. Each expansion will be announced when the corresponding data is validated.",
+    en: "Continental coverage is not operational. Each expansion will be announced when the corresponding data is validated.", ar: "التغطية القارية غير عاملة. سيُعلن عن كل توسّع حين يُصادق على البيانات المقابلة.",
   },
-  stage: { active: { fr: "En cours", en: "Active" }, next: { fr: "Prochaine étape", en: "Next" }, later: { fr: "Ultérieur", en: "Later" } },
+  stage: { active: { fr: "En cours", en: "Active", ar: "نشِط" }, next: { fr: "Prochaine étape", en: "Next", ar: "التالي" }, later: { fr: "Ultérieur", en: "Later", ar: "لاحقًا" } },
 };
 
 export default function Intelligence() {
@@ -68,7 +68,7 @@ export default function Intelligence() {
     <>
       <Seo title={t(C.title)} description={t(C.lead)} />
       <PageHeader scene="challenges" eyebrow={<>01 · AGAC Intelligence</>} title={t(C.title)} lead={t(C.lead)}>
-        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={pillar.status} /><Tag>{pillar.phase}</Tag></div>
+        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={pillar.status} /><Tag>{t(pillar.phase)}</Tag></div>
       </PageHeader>
 
       <Section className="!pt-10" aria-labelledby="dash-title">
@@ -82,8 +82,8 @@ export default function Intelligence() {
 
       <Section className="border-t hairline" labelledBy="space-title">
         <div className="mb-8 max-w-3xl space-y-2">
-          <h2 id="space-title" className="text-h2">{lang === "fr" ? "Le territoire vu depuis l'espace" : "The territory seen from space"}</h2>
-          <p className="text-ink-secondary">{lang === "fr"
+          <h2 id="space-title" className="text-h2">{lang === "ar" ? "الإقليم كما يُرى من الفضاء" : lang === "fr" ? "Le territoire vu depuis l'espace" : "The territory seen from space"}</h2>
+          <p className="text-ink-secondary">{lang === "ar" ? "صور من NASA منشورة مع مصدرها. تُظهر ما يمكن أن يكشفه رصد الأرض في تشاد؛ أما المؤشرات الإقليمية الخاصة بـ AGAC Intelligence فلا تزال مُخطَّطة." : lang === "fr"
             ? "Images de la NASA, publiées avec leur source. Elles illustrent ce que l'observation de la Terre permet de lire au Tchad ; les indicateurs territoriaux propres à AGAC Intelligence sont encore prévus."
             : "NASA images, published with their source. They show what Earth observation can reveal in Chad; AGAC Intelligence's own territorial indicators are still planned."}</p>
         </div>
@@ -119,7 +119,7 @@ export default function Intelligence() {
               </div>
             </fieldset>
             <div className="rounded-lg border hairline bg-surface-elevated p-4">
-              <AfricaMap emphasis="chad" variant="light" label={lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"} className="mx-auto max-w-[12rem]" />
+              <AfricaMap emphasis="chad" variant="light" label={lang === "ar" ? "تشاد، الإقليم المرجعي" : lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"} className="mx-auto max-w-[12rem]" />
             </div>
           </aside>
 
@@ -141,7 +141,7 @@ export default function Intelligence() {
                     </div>
                     <div className="flex items-center gap-4 text-caption">
                       <span className="font-mono text-ink-secondary">{ind.unit}</span>
-                      <span className="flex items-center gap-1 text-status-warning"><PlugZap aria-hidden className="size-3.5" />{lang === "fr" ? "Non connecté" : "Not connected"}</span>
+                      <span className="flex items-center gap-1 text-status-warning"><PlugZap aria-hidden className="size-3.5" />{lang === "ar" ? "غير متصل" : lang === "fr" ? "Non connecté" : "Not connected"}</span>
                       <span aria-hidden className="text-h3 text-ink-secondary transition-transform group-open:rotate-45">+</span>
                     </div>
                   </summary>
@@ -153,7 +153,7 @@ export default function Intelligence() {
                     <DefinitionRow term={t(C.resolution)}>{t(ind.resolution)}</DefinitionRow>
                     <DefinitionRow term={t(C.source)}>
                       <a href={ind.source.url} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-6 items-center gap-1 font-medium">
-                        {ind.source.name}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
+                        {ind.source.name}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "ar" ? "(علامة تبويب جديدة)" : lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
                       </a>
                       <span className="block text-ink-secondary">{ind.source.publisher}</span>
                     </DefinitionRow>

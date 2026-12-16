@@ -6,14 +6,14 @@ export type DirectoryEntry = {
   id: string; display_name: string; headline: string | null; organisation: string | null; country_code: string | null;
   bio: string | null; expertise: string[]; languages: string[]; verified_expert: boolean; public_roles: string[];
 };
-export type CommunityOverview = { id: string; slug: string; name_fr: string; name_en: string; description_fr: string | null; description_en: string | null; theme: string | null; member_count: number };
+export type CommunityOverview = { id: string; slug: string; name_fr: string; name_en: string; name_ar?: string | null; description_fr: string | null; description_en: string | null; description_ar?: string | null; theme: string | null; member_count: number };
 export type Community = Omit<CommunityOverview, "member_count"> & { status: EditorialStatus; updated_at: string };
 export type Post = { id: string; community_id: string; author_id: string; author_name: string | null; body: string; created_at: string; edited_at: string | null; hidden: boolean; hidden_reason: string | null };
 export type Member = { community_id: string; user_id: string; role: "member" | "moderator"; joined_at: string };
 export type Report = { id: string; post_id: string; reason: string; created_at: string; resolved_at: string | null };
 
 const must = <T,>(r: { data: T; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data; };
-const COMMUNITY_COLS = "id, slug, name_fr, name_en, description_fr, description_en, theme, status, updated_at";
+const COMMUNITY_COLS = "id, slug, name_fr, name_en, name_ar, description_fr, description_en, description_ar, theme, status, updated_at";
 
 export const connectApi = {
   async directory() {

@@ -57,15 +57,16 @@ const MOTION_TOKENS = [
 export default function DesignSystem() {
   const { t, lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const statuses: FeatureStatus[] = ["live", "preview", "inDevelopment", "planned", "unavailable"];
   return (
     <>
       <Seo title={t(UI.designSystem)} noindex />
-      <PageHeader eyebrow="Nature Meets Intelligence" title={t(UI.designSystem)}
-        lead={fr ? "Les jetons, la typographie et les composants partagés par tous les modules d'AGAC Intelligence. Proportions de départ : ~65 % surfaces claires, ~25 % couleurs naturelles profondes, ~10 % accents." : "The tokens, typography and components shared by every AGAC Intelligence module. Starting proportions: ~65% light surfaces, ~25% deep natural colours, ~10% accents."} />
+      <PageHeader eyebrow={lang === "ar" ? "حين تلتقي الطبيعة بالذكاء" : "Nature Meets Intelligence"} title={t(UI.designSystem)}
+        lead={ar ? "الرموز والخطوط والمكوّنات المشتركة بين جميع وحدات AGAC Intelligence. النسب الأساسية: نحو 65% أسطح فاتحة، ونحو 25% ألوان طبيعية داكنة، ونحو 10% ألوان إبراز." : fr ? "Les jetons, la typographie et les composants partagés par tous les modules d'AGAC Intelligence. Proportions de départ : ~65 % surfaces claires, ~25 % couleurs naturelles profondes, ~10 % accents." : "The tokens, typography and components shared by every AGAC Intelligence module. Starting proportions: ~65% light surfaces, ~25% deep natural colours, ~10% accents."} />
 
       <Section className="!pt-10">
-        <h2 className="mb-6 text-h2">{fr ? "Couleurs" : "Colour"}</h2>
+        <h2 className="mb-6 text-h2">{ar ? "الألوان" : fr ? "Couleurs" : "Colour"}</h2>
         <div className="space-y-8">
           {SWATCHES.map((g) => (
             <div key={g.group}>
@@ -88,13 +89,13 @@ export default function DesignSystem() {
             </div>
           ))}
         </div>
-        <Notice tone="warning" className="mt-6" title={fr ? "Contraste vérifié" : "Contrast verified"}>
-          {fr ? "Moss Green et Water Teal échouent au seuil de 4,5:1 sur Ivory pour le texte courant. Utilisez Moss Ink / Teal Ink pour le texte, et réservez les teintes d'origine aux grands titres, aplats et marques de données." : "Moss Green and Water Teal fail 4.5:1 on Ivory for body text. Use Moss Ink / Teal Ink for text, and reserve the original hues for large type, fills and data marks."}
+        <Notice tone="warning" className="mt-6" title={ar ? "التباين مُتحقَّق منه" : fr ? "Contraste vérifié" : "Contrast verified"}>
+          {ar ? "لا يحقق Moss Green وWater Teal نسبة 4.5:1 على Ivory للنص العادي. استخدم Moss Ink / Teal Ink للنص، واحتفظ بالدرجات الأصلية للنصوص الكبيرة والتعبئة وعلامات البيانات." : fr ? "Moss Green et Water Teal échouent au seuil de 4,5:1 sur Ivory pour le texte courant. Utilisez Moss Ink / Teal Ink pour le texte, et réservez les teintes d'origine aux grands titres, aplats et marques de données." : "Moss Green and Water Teal fail 4.5:1 on Ivory for body text. Use Moss Ink / Teal Ink for text, and reserve the original hues for large type, fills and data marks."}
         </Notice>
       </Section>
 
       <Section tone="white" className="border-y hairline">
-        <h2 className="mb-6 text-h2">{fr ? "Typographie" : "Typography"}</h2>
+        <h2 className="mb-6 text-h2">{ar ? "الخطوط" : fr ? "Typographie" : "Typography"}</h2>
         <ul className="divide-y divide-line-subtle">
           {TYPE.map(([k, cls, sample]) => (
             <li key={k} className="grid items-baseline gap-2 py-4 md:grid-cols-[8rem_1fr]">
@@ -106,75 +107,75 @@ export default function DesignSystem() {
       </Section>
 
       <Section>
-        <h2 className="mb-6 text-h2">{fr ? "Composants" : "Components"}</h2>
+        <h2 className="mb-6 text-h2">{ar ? "المكوّنات" : fr ? "Composants" : "Components"}</h2>
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="space-y-4">
-            <h3 className="text-h3">{fr ? "Boutons" : "Buttons"}</h3>
+            <h3 className="text-h3">{ar ? "الأزرار" : fr ? "Boutons" : "Buttons"}</h3>
             <div className="flex flex-wrap gap-3"><Button>Primary</Button><Button variant="secondary">Secondary</Button><Button variant="ghost">Ghost</Button><Button disabled>Disabled</Button></div>
             <div className="on-dark flex flex-wrap gap-3 rounded-lg bg-canopy p-4"><Button variant="inverse">Inverse</Button><Button variant="inverse-outline">Inverse outline</Button></div>
           </div>
           <div className="space-y-4">
-            <h3 className="text-h3">{fr ? "Statuts de fonctionnalité" : "Feature status"}</h3>
+            <h3 className="text-h3">{ar ? "حالة الميزات" : fr ? "Statuts de fonctionnalité" : "Feature status"}</h3>
             <div className="flex flex-wrap gap-2">{statuses.map((s) => <StatusPill key={s} status={s} />)}</div>
-            <p className="text-caption text-ink-secondary">{fr ? "Icône + texte : le statut n'est jamais communiqué par la couleur seule." : "Icon + text: status is never conveyed by colour alone."}</p>
+            <p className="text-caption text-ink-secondary">{ar ? "أيقونة + نص: لا تُنقل الحالة باللون وحده أبدًا." : fr ? "Icône + texte : le statut n'est jamais communiqué par la couleur seule." : "Icon + text: status is never conveyed by colour alone."}</p>
             <div className="flex flex-wrap gap-2"><Tag tone="water">Water</Tag><Tag tone="vegetation">Vegetation</Tag><Tag tone="climate">Climate</Tag><Tag>Neutral</Tag></div>
           </div>
           <div className="space-y-3">
             <h3 className="text-h3">Notices</h3>
-            <Notice tone="info" title="Info">{fr ? "Information contextuelle." : "Contextual information."}</Notice>
-            <Notice tone="warning" title="Warning">{fr ? "Donnée non connectée." : "Data not connected."}</Notice>
-            <Notice tone="integrity" title="Integrity">{fr ? "Note de transparence." : "Transparency note."}</Notice>
-            <Notice tone="locked" title="Access">{fr ? "Accès restreint." : "Access restricted."}</Notice>
+            <Notice tone="info" title="Info">{ar ? "معلومة سياقية." : fr ? "Information contextuelle." : "Contextual information."}</Notice>
+            <Notice tone="warning" title="Warning">{ar ? "البيانات غير متصلة." : fr ? "Donnée non connectée." : "Data not connected."}</Notice>
+            <Notice tone="integrity" title="Integrity">{ar ? "ملاحظة شفافية." : fr ? "Note de transparence." : "Transparency note."}</Notice>
+            <Notice tone="locked" title="Access">{ar ? "وصول محدود." : fr ? "Accès restreint." : "Access restricted."}</Notice>
           </div>
           <div className="space-y-3">
-            <h3 className="text-h3">{fr ? "États vides" : "Empty states"}</h3>
-            <EmptyState icon={Info} title={fr ? "Aucun élément" : "Nothing here yet"}>{fr ? "Explique pourquoi et quoi faire ensuite." : "Explains why, and what to do next."}</EmptyState>
+            <h3 className="text-h3">{ar ? "الحالات الفارغة" : fr ? "États vides" : "Empty states"}</h3>
+            <EmptyState icon={Info} title={ar ? "لا شيء هنا بعد" : fr ? "Aucun élément" : "Nothing here yet"}>{ar ? "يشرح السبب وما يجب فعله بعد ذلك." : fr ? "Explique pourquoi et quoi faire ensuite." : "Explains why, and what to do next."}</EmptyState>
             <div role="status" className="space-y-2 rounded-lg border hairline p-4"><div className="h-4 w-1/2 animate-pulse rounded bg-sand" /><div className="h-3 w-3/4 animate-pulse rounded bg-sand/70" /><span className="sr-only">Loading</span></div>
           </div>
           <div className="space-y-3">
-            <h3 className="text-h3">{fr ? "Formulaires" : "Forms"}</h3>
+            <h3 className="text-h3">{ar ? "النماذج" : fr ? "Formulaires" : "Forms"}</h3>
             <label className="block text-small font-medium">Label<input className="mt-1.5 block w-full rounded-md border border-line-strong bg-surface-elevated px-3 py-2.5" placeholder="Placeholder" /></label>
-            <label className="block text-small font-medium">{fr ? "Champ en erreur" : "Field with error"}<input aria-invalid className="mt-1.5 block w-full rounded-md border border-status-error bg-surface-elevated px-3 py-2.5" defaultValue="x" /><span className="mt-1 block text-caption text-status-error">{fr ? "Message d'erreur clair et actionnable." : "Clear, actionable error message."}</span></label>
+            <label className="block text-small font-medium">{ar ? "حقل به خطأ" : fr ? "Champ en erreur" : "Field with error"}<input aria-invalid className="mt-1.5 block w-full rounded-md border border-status-error bg-surface-elevated px-3 py-2.5" defaultValue="x" /><span className="mt-1 block text-caption text-status-error">{ar ? "رسالة خطأ واضحة وقابلة للتنفيذ." : fr ? "Message d'erreur clair et actionnable." : "Clear, actionable error message."}</span></label>
           </div>
           <div className="space-y-3">
-            <h3 className="text-h3">{fr ? "Glyphes de piliers" : "Pillar glyphs"}</h3>
+            <h3 className="text-h3">{ar ? "رموز الركائز" : fr ? "Glyphes de piliers" : "Pillar glyphs"}</h3>
             <div className="flex gap-4">{(["water", "vegetation", "canopy", "forest", "climate"] as const).map((tone, i) => <PillarGlyph key={tone} tone={tone} index={i + 1} />)}</div>
-            <p className="text-caption text-ink-secondary">{fr ? "Contours topographiques générés. Motif décoratif, masqué aux lecteurs d'écran." : "Generated topographic contours. Decorative, hidden from screen readers."}</p>
+            <p className="text-caption text-ink-secondary">{ar ? "خطوط كنتورية طبوغرافية مولَّدة. زخرفية، مخفية عن قارئات الشاشة." : fr ? "Contours topographiques générés. Motif décoratif, masqué aux lecteurs d'écran." : "Generated topographic contours. Decorative, hidden from screen readers."}</p>
           </div>
         </div>
       </Section>
       <Section tone="white" className="border-t hairline">
-        <h2 className="mb-2 text-h2">{fr ? "Mouvement" : "Motion"}</h2>
-        <p className="mb-8 max-w-prose font-editorial text-body-lg text-ink-secondary">{fr
+        <h2 className="mb-2 text-h2">{ar ? "الحركة" : fr ? "Mouvement" : "Motion"}</h2>
+        <p className="mb-8 max-w-prose font-editorial text-body-lg text-ink-secondary">{ar ? "الحركة توجّه القراءة ولا تؤخرها أبدًا. CSS وIntersectionObserver فقط، وتمرير أصلي. مع خيار «تقليل الحركة»، يُعرض كل شيء دفعة واحدة ويصبح النص المتتابع نصًا ثابتًا." : fr
           ? "Le mouvement guide la lecture ; il ne la retarde jamais. CSS et IntersectionObserver uniquement, défilement natif. Avec « réduire les animations », tout est affiché immédiatement et la machine à écrire devient un texte fixe."
           : "Motion guides reading; it never delays it. CSS and IntersectionObserver only, native scrolling. With “reduce motion”, everything is shown at once and the typewriter becomes static text."}</p>
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h3 className="mb-3 text-h3">{fr ? "Jetons" : "Tokens"}</h3>
+            <h3 className="mb-3 text-h3">{ar ? "الرموز" : fr ? "Jetons" : "Tokens"}</h3>
             <table className="w-full text-small">
-              <thead><tr className="text-left text-caption text-ink-secondary"><th scope="col" className="py-2 font-medium">Token</th><th scope="col" className="py-2 font-medium">{fr ? "Valeur" : "Value"}</th><th scope="col" className="py-2 font-medium">{fr ? "Usage" : "Use"}</th></tr></thead>
+              <thead><tr className="text-start text-caption text-ink-secondary"><th scope="col" className="py-2 font-medium">Token</th><th scope="col" className="py-2 font-medium">{ar ? "القيمة" : fr ? "Valeur" : "Value"}</th><th scope="col" className="py-2 font-medium">{ar ? "الاستخدام" : fr ? "Usage" : "Use"}</th></tr></thead>
               <tbody className="divide-y divide-line-subtle">{MOTION_TOKENS.map(([k, v, u]) => <tr key={k}><td className="py-2 font-mono text-caption">{k}</td><td className="py-2 font-mono text-caption">{v}</td><td className="py-2">{u}</td></tr>)}</tbody>
             </table>
           </div>
           <div className="space-y-3">
-            <h3 className="text-h3">{fr ? "Règles" : "Rules"}</h3>
-            <ul className="list-disc space-y-1.5 pl-5 text-small">
-              <li>{fr ? "Les états « avant » n'existent que sous prefers-reduced-motion: no-preference." : "“Before” states exist only under prefers-reduced-motion: no-preference."}</li>
-              <li>{fr ? "Toute animation de plus de 5 s a un bouton pause (WCAG 2.2.2)." : "Anything that moves for more than 5 s has a pause button (WCAG 2.2.2)."}</li>
-              <li>{fr ? "Compteurs : uniquement sur des chiffres réels et sourcés ; la valeur finale reste dans le DOM." : "Counters: real, sourced figures only; the final value stays in the DOM."}</li>
-              <li>{fr ? "Pas de parallaxe sur le texte ; facteur ≤ 0,12 sur les motifs décoratifs." : "No parallax on text; factor ≤ 0.12 on decorative motifs."}</li>
-              <li>{fr ? "Aucune bibliothèque de défilement : le défilement reste natif." : "No scroll-hijacking library: scrolling stays native."}</li>
+            <h3 className="text-h3">{ar ? "القواعد" : fr ? "Règles" : "Rules"}</h3>
+            <ul className="list-disc space-y-1.5 ps-5 text-small">
+              <li>{ar ? "حالات «قبل» لا توجد إلا مع prefers-reduced-motion: no-preference." : fr ? "Les états « avant » n'existent que sous prefers-reduced-motion: no-preference." : "“Before” states exist only under prefers-reduced-motion: no-preference."}</li>
+              <li>{ar ? "كل ما يتحرك أكثر من 5 ثوانٍ له زر إيقاف مؤقت (WCAG 2.2.2)." : fr ? "Toute animation de plus de 5 s a un bouton pause (WCAG 2.2.2)." : "Anything that moves for more than 5 s has a pause button (WCAG 2.2.2)."}</li>
+              <li>{ar ? "العدّادات: أرقام حقيقية وموثَّقة المصدر فقط؛ تبقى القيمة النهائية في DOM." : fr ? "Compteurs : uniquement sur des chiffres réels et sourcés ; la valeur finale reste dans le DOM." : "Counters: real, sourced figures only; the final value stays in the DOM."}</li>
+              <li>{ar ? "لا تأثير اختلاف المنظر على النص؛ معامل ≤ 0.12 على الزخارف." : fr ? "Pas de parallaxe sur le texte ; facteur ≤ 0,12 sur les motifs décoratifs." : "No parallax on text; factor ≤ 0.12 on decorative motifs."}</li>
+              <li>{ar ? "لا مكتبة للاستيلاء على التمرير: يبقى التمرير أصليًا." : fr ? "Aucune bibliothèque de défilement : le défilement reste natif." : "No scroll-hijacking library: scrolling stays native."}</li>
             </ul>
           </div>
           <div className="space-y-3">
             <h3 className="text-h3">Typewriter</h3>
-            <div className="on-dark rounded-lg bg-canopy p-5"><Typewriter phrases={["Learn. Understand. Transform.", "Knowledge into Climate Action."]} className="font-display text-h3 font-semibold text-lime" labels={{ pause: fr ? "Mettre en pause l'exemple" : "Pause the example" }} /></div>
+            <div className="on-dark rounded-lg bg-canopy p-5"><Typewriter phrases={["Learn. Understand. Transform.", "Knowledge into Climate Action."]} className="font-display text-h3 font-semibold text-lime" labels={{ pause: ar ? "إيقاف المثال مؤقتًا" : fr ? "Mettre en pause l'exemple" : "Pause the example" }} /></div>
           </div>
           <div className="space-y-3">
             <h3 className="text-h3">SplitWords · Counter</h3>
-            <p className="font-display text-h2"><SplitWords text={fr ? "Mots révélés un à un" : "Words revealed one by one"} /></p>
+            <p className="font-display text-h2"><SplitWords text={ar ? "كلمات تظهر واحدة تلو الأخرى" : fr ? "Mots révélés un à un" : "Words revealed one by one"} /></p>
             <p className="font-display text-[2.5rem] font-semibold leading-none text-canopy"><Counter value={16} locale={lang} /></p>
-            <p className="text-caption text-ink-secondary">{fr ? "16 = modules thématiques dispensés en 2025 (chiffre réel)." : "16 = thematic modules delivered in 2025 (real figure)."}</p>
+            <p className="text-caption text-ink-secondary">{ar ? "16 = الوحدات الموضوعية المنجزة في 2025 (رقم حقيقي)." : fr ? "16 = modules thématiques dispensés en 2025 (chiffre réel)." : "16 = thematic modules delivered in 2025 (real figure)."}</p>
           </div>
           <div className="space-y-3">
             <h3 className="text-h3">Reveal · Stagger</h3>

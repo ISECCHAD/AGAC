@@ -1,3 +1,4 @@
+import { isLocale, type Locale } from "@/i18n/locale";
 import { Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, Languages } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -11,10 +12,14 @@ import { Seo } from "@/components/layout/Seo";
 import { LoadError } from "./News";
 import { PageLoading } from "./PageLoading";
 
+/** Link text, written in the language it leads to. */
+const READ_IN: Record<Locale, string> = { fr: "Lire en français", en: "Read in English", ar: "اقرأ بالعربية" };
+
 export default function Article() {
   const { slug = "" } = useParams();
   const { to, lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   // Look the slug up in every language: the FR/EN switch keeps the slug, so we may need to hop to the translation.
   const res = useAsync(async () => {
     const hits = await contentApi.articleBySlug(slug);
@@ -23,18 +28,18 @@ export default function Article() {
     if (!any) return { article: null, translations: [] as { locale: string; slug: string }[] };
     return { article: any, translations: await contentApi.translations(any.translation_group) };
   }, [slug, lang]);
-  const back = <ButtonLink to={to("news")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{fr ? "Toutes les actualités" : "All news"}</ButtonLink>;
+  const back = <ButtonLink to={to("news")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{ar ? "جميع الأخبار" : fr ? "Toutes les actualités" : "All news"}</ButtonLink>;
 
   if (res.status === "loading") return <PageLoading />;
   if (res.status === "error") return <Section><LoadError error={res.error} onRetry={res.reload} /></Section>;
   const a = res.data?.article;
-  if (!a) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={fr ? "Article introuvable" : "Article not found"}>{fr ? "Cet article n'existe pas ou n'est pas publié." : "This article does not exist or is not published."}</EmptyState></div></Section>;
+  if (!a) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={ar ? "المقال غير موجود" : fr ? "Article introuvable" : "Article not found"}>{ar ? "هذا المقال غير موجود أو غير منشور." : fr ? "Cet article n'existe pas ou n'est pas publié." : "This article does not exist or is not published."}</EmptyState></div></Section>;
 
   if (a.locale !== lang) {
     const tr = res.data!.translations.find((x) => x.locale === lang);
     if (tr) return <Navigate to={to("news", tr.slug)} replace />;
   }
-  const other = res.data!.translations.find((x) => x.locale !== a.locale);
+  const others = res.data!.translations.filter((x) => x.locale !== a.locale && isLocale(x.locale));
   return (
     <>
       <Seo title={a.title} description={a.summary ?? undefined} />
@@ -42,8 +47,8 @@ export default function Article() {
         <div className="mx-auto max-w-prose">
           <div className="mb-8">{back}</div>
           {a.locale !== lang && (
-            <Notice tone="info" className="mb-8" title={fr ? "Article disponible en anglais uniquement" : "Article available in French only"}>
-              {fr ? "Aucune traduction française n'a encore été publiée." : "No English translation has been published yet."}
+            <Notice tone="info" className="mb-8" title={ar ? "المقال غير متاح بالعربية" : fr ? "Article non disponible en français" : "Article not available in English"}>
+              {ar ? "يُعرض بلغة نشره." : fr ? "Il est affiché dans sa langue de publication." : "It is shown in the language it was published in."}
             </Notice>
           )}
           <article lang={a.locale}>
@@ -58,10 +63,10 @@ export default function Article() {
             <RichText source={a.body} />
             {a.tags.length > 0 && <div className="mt-10 flex flex-wrap gap-2">{a.tags.map((tg) => <Tag key={tg}>#{tg}</Tag>)}</div>}
           </article>
-          {other && a.locale === lang && (
-            <p className="mt-10 flex items-center gap-2 border-t hairline pt-6 text-small">
+          {others.length > 0 && a.locale === lang && (
+            <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t hairline pt-6 text-small">
               <Languages aria-hidden className="size-4 text-moss-ink" />
-              <a href={pathFor("news", other.locale as "fr" | "en", other.slug)} hrefLang={other.locale} lang={other.locale} className="link">{fr ? "Read in English" : "Lire en français"}</a>
+              {others.map((o) => <a key={o.locale} href={pathFor("news", o.locale as Locale, o.slug)} hrefLang={o.locale} lang={o.locale} className="link">{READ_IN[o.locale as Locale]}</a>)}
             </p>
           )}
         </div>

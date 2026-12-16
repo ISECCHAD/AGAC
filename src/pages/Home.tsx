@@ -24,66 +24,66 @@ import { PHOTOS } from "@/content/photos";
 const H = {
   heroTitle: {
     fr: "Relier les esprits africains.\nFaire progresser l'intelligence climatique.\nTransformer les avenirs.",
-    en: "Connecting African Minds.\nAdvancing Climate Intelligence.\nTransforming Futures.",
+    en: "Connecting African Minds.\nAdvancing Climate Intelligence.\nTransforming Futures.", ar: "ربط العقول الأفريقية.\nتعزيز الذكاء المناخي.\nتحويل المستقبل.",
   },
-  programmes: { fr: "Découvrir les programmes", en: "Discover the programmes" },
-  scroll: { fr: "Défiler", en: "Scroll" },
-  spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform" },
-  spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act." },
-  spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation." },
-  enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space" },
-  heroEyebrow: { fr: "Plateforme panafricaine d'intelligence climatique", en: "Pan-African Climate Intelligence Platform" },
+  programmes: { fr: "Découvrir les programmes", en: "Discover the programmes", ar: "اكتشف البرامج" },
+  scroll: { fr: "Défiler", en: "Scroll", ar: "مرّر" },
+  spacesEyebrow: { fr: "Cinq espaces, une plateforme", en: "Five spaces, one platform", ar: "خمسة فضاءات، منصة واحدة" },
+  spacesTitle: { fr: "Un seul compte pour apprendre, analyser et agir.", en: "One account to learn, analyse and act.", ar: "حساب واحد للتعلّم والتحليل والعمل." },
+  spacesLead: { fr: "La recherche couvre toute la plateforme. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole platform. For each space, we show what already works and what is still in preparation.", ar: "يشمل البحث المنصة كلها. نعرض لكل فضاء ما يعمل بالفعل وما لا يزال قيد الإعداد." },
+  enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space", ar: "ادخل الفضاء" },
+  heroEyebrow: { fr: "Plateforme panafricaine d'intelligence climatique", en: "Pan-African Climate Intelligence Platform", ar: "منصة أفريقية للذكاء المناخي" },
   // Phrases that scroll under the headline, as in the previous hero; the supporting statement comes first.
   heroPhrases: {
     fr: ["De l'intelligence collective à l'action climatique.", "Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains."],
-    en: ["From Collective Intelligence to Climate Action.", "Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders."],
+    en: ["From Collective Intelligence to Climate Action.", "Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders."], ar: ["من الذكاء الجماعي إلى العمل المناخي.", "تعلّم. افهم. غيّر.", "من المعرفة إلى العمل المناخي.", "تمكين الجيل القادم من القادة المناخيين في أفريقيا."],
   },
   heroLead: {
     fr: "Une plateforme panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
-    en: "A Pan-African platform connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.",
+    en: "A Pan-African platform connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.", ar: "منصة أفريقية تربط المعرفة والناس والمؤسسات والابتكار للنهوض بالحوكمة المناخية وتسريع التحول المستدام.",
   },
-  mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted." },
-  coverage: { fr: "Couverture géographique", en: "Geographic coverage" },
-  stage: { active: { fr: "Territoire de référence", en: "Reference territory" }, next: { fr: "Prochaine étape", en: "Next stage" }, later: { fr: "Ambition", en: "Ambition" } },
-  missionEyebrow: { fr: "Mission institutionnelle", en: "Institutional mission" },
-  missionTitle: { fr: "De la donnée à l'action, sur une seule plateforme.", en: "From evidence to action, on a single platform." },
+  mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted.", ar: "خريطة أفريقيا. تشاد، الإقليم المرجعي، مُبرَزة." },
+  coverage: { fr: "Couverture géographique", en: "Geographic coverage", ar: "النطاق الجغرافي" },
+  stage: { active: { fr: "Territoire de référence", en: "Reference territory", ar: "الإقليم المرجعي" }, next: { fr: "Prochaine étape", en: "Next stage", ar: "المرحلة التالية" }, later: { fr: "Ambition", en: "Ambition", ar: "الطموح" } },
+  missionEyebrow: { fr: "Mission institutionnelle", en: "Institutional mission", ar: "الرسالة المؤسسية" },
+  missionTitle: { fr: "De la donnée à l'action, sur une seule plateforme.", en: "From evidence to action, on a single platform.", ar: "من الأدلة إلى العمل، على منصة واحدة." },
   missionLead: {
     fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence réunit sur une même plateforme les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
-    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one platform.",
+    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one platform.", ar: "تدرّب AGAC جيلًا جديدًا من القادة المناخيين الأفارقة. وتجمع AGAC Intelligence الأدلة المناخية وإنتاج المعرفة وتنمية القدرات والعمل الجماعي في منصة واحدة.",
   },
-  intelEyebrow: { fr: "Aperçu de l'intelligence climatique", en: "Climate Intelligence preview" },
-  intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations." },
+  intelEyebrow: { fr: "Aperçu de l'intelligence climatique", en: "Climate Intelligence preview", ar: "لمحة عن الذكاء المناخي" },
+  intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations.", ar: "يحمل كل مؤشر مصدره ومنهجيته وحدوده." },
   intelLead: {
     fr: "Un premier tableau de bord sourcé est en ligne : émissions et contribution au réchauffement pour 54 pays africains (Our World in Data). Les indicateurs territoriaux du Tchad ci-dessous afficheront des valeurs lorsque leurs sources seront connectées et validées.",
-    en: "A first sourced dashboard is live: emissions and contribution to warming for 54 African countries (Our World in Data). The Chad territorial indicators below will show values once their sources are connected and validated.",
+    en: "A first sourced dashboard is live: emissions and contribution to warming for 54 African countries (Our World in Data). The Chad territorial indicators below will show values once their sources are connected and validated.", ar: "أول لوحة بيانات موثَّقة المصدر متاحة: الانبعاثات والمساهمة في الاحترار لـ 54 بلدًا أفريقيًا (Our World in Data). ستعرض مؤشرات تشاد الإقليمية أدناه قيمها حين تُربط مصادرها ويُصادق عليها.",
   },
-  notConnected: { fr: "Source identifiée, non connectée", en: "Source identified, not connected" },
-  openCatalogue: { fr: "Ouvrir le catalogue d'indicateurs", en: "Open the indicator catalogue" },
-  archiveEyebrow: { fr: "Archive institutionnelle", en: "Institutional archive" },
-  archiveTitle: { fr: "AGAC 2025, en chiffres.", en: "AGAC 2025, in figures." },
+  notConnected: { fr: "Source identifiée, non connectée", en: "Source identified, not connected", ar: "المصدر محدَّد، غير متصل" },
+  openCatalogue: { fr: "Ouvrir le catalogue d'indicateurs", en: "Open the indicator catalogue", ar: "فتح فهرس المؤشرات" },
+  archiveEyebrow: { fr: "Archive institutionnelle", en: "Institutional archive", ar: "الأرشيف المؤسسي" },
+  archiveTitle: { fr: "AGAC 2025, en chiffres.", en: "AGAC 2025, in figures.", ar: "AGAC 2025 بالأرقام." },
   archiveLead: {
     fr: "Chiffres de l'édition 2025, présentés comme des activités et une participation, et non comme un impact. Chaque chiffre affiche son état de validation.",
-    en: "Figures from the 2025 edition, presented as activities and participation, not as impact. Every figure shows its validation state.",
+    en: "Figures from the 2025 edition, presented as activities and participation, not as impact. Every figure shows its validation state.", ar: "أرقام دورة 2025، معروضة كأنشطة ومشاركة لا كأثر. يُظهر كل رقم حالة المصادقة عليه.",
   },
-  openArchive: { fr: "Consulter l'archive 2025", en: "Open the 2025 archive" },
-  partnersEyebrow: { fr: "Nos partenaires AGAC 2025", en: "Our AGAC 2025 partners" },
-  partnersTitle: { fr: "Une édition rendue possible par un engagement collectif.", en: "An edition made possible by collective commitment." },
-  partnersCta: { fr: "Découvrir tous les partenaires AGAC 2025", en: "Discover all AGAC 2025 partners" },
-  achievementsEyebrow: { fr: "Réalisations documentées", en: "Documented achievements" },
-  achievementsTitle: { fr: "Ce que l'édition 2025 a produit.", en: "What the 2025 edition produced." },
-  newsEyebrow: { fr: "Actualités & analyses", en: "News & insights" },
-  newsTitle: { fr: "Analyses, annonces et contributions d'experts.", en: "Analysis, announcements and expert contributions." },
-  newsEmpty: { fr: "Aucun article publié pour le moment", en: "No articles published yet" },
-  newsEmptyBody: { fr: "Les premières publications seront mises en ligne via le CMS éditorial. Nous ne publions pas de contenu fictif.", en: "The first publications will go live through the editorial CMS. We do not publish placeholder content." },
-  collabEyebrow: { fr: "Collaborer avec l'AGAC", en: "Collaborate with AGAC" },
-  collabTitle: { fr: "Construisons ensemble l'infrastructure climatique de l'Afrique.", en: "Let's build Africa's climate infrastructure together." },
-  contact: { fr: "Nous contacter", en: "Contact us" },
+  openArchive: { fr: "Consulter l'archive 2025", en: "Open the 2025 archive", ar: "فتح أرشيف 2025" },
+  partnersEyebrow: { fr: "Nos partenaires AGAC 2025", en: "Our AGAC 2025 partners", ar: "شركاؤنا في AGAC 2025" },
+  partnersTitle: { fr: "Une édition rendue possible par un engagement collectif.", en: "An edition made possible by collective commitment.", ar: "دورة أتاحها التزام جماعي." },
+  partnersCta: { fr: "Découvrir tous les partenaires AGAC 2025", en: "Discover all AGAC 2025 partners", ar: "اكتشف جميع شركاء AGAC 2025" },
+  achievementsEyebrow: { fr: "Réalisations documentées", en: "Documented achievements", ar: "إنجازات موثَّقة" },
+  achievementsTitle: { fr: "Ce que l'édition 2025 a produit.", en: "What the 2025 edition produced.", ar: "ما أنتجته دورة 2025." },
+  newsEyebrow: { fr: "Actualités & analyses", en: "News & insights", ar: "أخبار وتحليلات" },
+  newsTitle: { fr: "Analyses, annonces et contributions d'experts.", en: "Analysis, announcements and expert contributions.", ar: "تحليلات وإعلانات ومساهمات خبراء." },
+  newsEmpty: { fr: "Aucun article publié pour le moment", en: "No articles published yet", ar: "لم تُنشر أي مقالات بعد" },
+  newsEmptyBody: { fr: "Les premières publications seront mises en ligne via le CMS éditorial. Nous ne publions pas de contenu fictif.", en: "The first publications will go live through the editorial CMS. We do not publish placeholder content.", ar: "ستُنشر أولى المقالات عبر نظام إدارة المحتوى التحريري. لا ننشر محتوى وهميًا." },
+  collabEyebrow: { fr: "Collaborer avec l'AGAC", en: "Collaborate with AGAC", ar: "تعاون مع AGAC" },
+  collabTitle: { fr: "Construisons ensemble l'infrastructure climatique de l'Afrique.", en: "Let's build Africa's climate infrastructure together.", ar: "لنبنِ معًا البنية المناخية لأفريقيا." },
+  contact: { fr: "Nous contacter", en: "Contact us", ar: "اتصل بنا" },
 };
 
 const COLLAB = [
-  { icon: Handshake, title: { fr: "Partenariat institutionnel", en: "Institutional partnership" }, body: { fr: "Universités, organisations internationales et institutions publiques.", en: "Universities, international organisations and public institutions." } },
-  { icon: Database, title: { fr: "Données et recherche", en: "Data and research" }, body: { fr: "Partager des jeux de données validés ou co-produire des analyses.", en: "Share validated datasets or co-produce analysis." } },
-  { icon: BookOpen, title: { fr: "Expertise pédagogique", en: "Teaching expertise" }, body: { fr: "Intervenir dans les modules et parcours de l'édition 2026.", en: "Teach in the modules and pathways of the 2026 edition." } },
+  { icon: Handshake, title: { fr: "Partenariat institutionnel", en: "Institutional partnership", ar: "شراكة مؤسسية" }, body: { fr: "Universités, organisations internationales et institutions publiques.", en: "Universities, international organisations and public institutions.", ar: "الجامعات والمنظمات الدولية والمؤسسات العامة." } },
+  { icon: Database, title: { fr: "Données et recherche", en: "Data and research", ar: "البيانات والبحث" }, body: { fr: "Partager des jeux de données validés ou co-produire des analyses.", en: "Share validated datasets or co-produce analysis.", ar: "شارك مجموعات بيانات مُصادَقًا عليها أو شارك في إنتاج التحليلات." } },
+  { icon: BookOpen, title: { fr: "Expertise pédagogique", en: "Teaching expertise", ar: "الخبرة التعليمية" }, body: { fr: "Intervenir dans les modules et parcours de l'édition 2026.", en: "Teach in the modules and pathways of the 2026 edition.", ar: "درّس في وحدات دورة 2026 ومساراتها." } },
 ];
 
 export default function Home() {
@@ -102,14 +102,14 @@ export default function Home() {
         <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
           <div className="space-y-6 md:space-y-7">
             <p className="text-meta font-semibold uppercase tracking-[0.18em] text-leaf fade-in">{t(H.heroEyebrow)}</p>
-            <h1 id="hero-title" className={cn("hero-lines text-ivory", lang === "fr" ? "hero-lines-fr" : "hero-lines-en")}>
+            <h1 id="hero-title" className={cn("hero-lines text-ivory", lang === "ar" ? "hero-lines-ar" : lang === "fr" ? "hero-lines-fr" : "hero-lines-en")}>
               {t(H.heroTitle).split("\n").map((line, i) => (
                 <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
               ))}
             </h1>
             <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
               <Typewriter phrases={H.heroPhrases[lang]} className="font-display text-h3 font-semibold text-lime md:text-h2"
-                labels={{ pause: lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
+                labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
             </div>
             <p className="font-editorial max-w-[40rem] text-body text-ink-inverse-muted md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
             <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
@@ -133,10 +133,10 @@ export default function Home() {
             <p className="text-body-lg text-ink-secondary">{t(H.missionLead)}</p>
             <Link to={to("about")} className="link inline-flex min-h-6 items-center gap-1 text-small font-medium">{t(UI.discoverAgac)}<ArrowRight aria-hidden className="size-4" /></Link>
           </div>
-          <Stagger as="ol" aria-label={lang === "fr" ? "Chaîne de valeur AGAC" : "AGAC value chain"} className="relative grid content-start gap-0 border-l-2 border-line-subtle pl-6">
+          <Stagger as="ol" aria-label={lang === "ar" ? "سلسلة القيمة لدى AGAC" : lang === "fr" ? "Chaîne de valeur AGAC" : "AGAC value chain"} className="relative grid content-start gap-0 border-s-2 border-line-subtle ps-6">
             {CHAIN.map((c, i) => (
               <li key={i} className="relative flex items-baseline gap-4 py-2.5">
-                <span aria-hidden className={cn("absolute -left-[31px] top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-surface", i === CHAIN.length - 1 ? "bg-canopy" : "bg-leaf")} />
+                <span aria-hidden className={cn("absolute -start-[31px] top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-surface", i === CHAIN.length - 1 ? "bg-canopy" : "bg-leaf")} />
                 <span className="w-6 font-mono text-caption text-ink-secondary tabular">{String(i + 1).padStart(2, "0")}</span>
                 <span className={cn("font-display text-h3", i === CHAIN.length - 1 ? "text-canopy" : "text-ink")}>{t(c)}</span>
               </li>
@@ -165,8 +165,8 @@ export default function Home() {
             <div className="rounded-lg border hairline bg-surface-elevated p-4">
               <AfricaMap emphasis="sahel" variant="light" label={t(H.mapLabel)} className="mx-auto max-w-[19rem]" />
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-caption text-ink-secondary">
-                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-canopy" />{lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"}</li>
-                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-leaf [background-image:repeating-linear-gradient(45deg,rgb(var(--moss)/.6)_0_1.5px,transparent_1.5px_4px)]" />{lang === "fr" ? "Sahel, prochaine étape" : "Sahel, next stage"}</li>
+                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-canopy" />{lang === "ar" ? "تشاد، الإقليم المرجعي" : lang === "fr" ? "Tchad, territoire de référence" : "Chad, reference territory"}</li>
+                <li className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-leaf [background-image:repeating-linear-gradient(45deg,rgb(var(--moss)/.6)_0_1.5px,transparent_1.5px_4px)]" />{lang === "ar" ? "الساحل، المرحلة التالية" : lang === "fr" ? "Sahel, prochaine étape" : "Sahel, next stage"}</li>
               </ul>
               <div className="mt-4 border-t hairline pt-3">
                 <p className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{t(H.coverage)}</p>
@@ -190,12 +190,12 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Tag tone={ind.theme}>{t(THEME_LABEL[ind.theme])}</Tag>
                   <Tag>{t(CLASS_LABEL[ind.classification])}</Tag>
-                  <span className="ml-auto font-mono text-caption text-ink-secondary">{ind.unit}</span>
+                  <span className="ms-auto font-mono text-caption text-ink-secondary">{ind.unit}</span>
                 </div>
                 <h3 className="mt-3 text-h3 group-hover:text-canopy">{t(ind.name)}</h3>
                 <dl className="mt-2 grid gap-x-6 gap-y-1 text-caption sm:grid-cols-2">
-                  <div className="flex gap-1.5"><dt className="text-ink-secondary">{lang === "fr" ? "Source :" : "Source:"}</dt><dd className="font-medium">{ind.source.name}</dd></div>
-                  <div className="flex gap-1.5"><dt className="text-ink-secondary">{lang === "fr" ? "Période :" : "Period:"}</dt><dd className="font-medium">{t(ind.period)}</dd></div>
+                  <div className="flex gap-1.5"><dt className="text-ink-secondary">{lang === "ar" ? "المصدر:" : lang === "fr" ? "Source :" : "Source:"}</dt><dd className="font-medium">{ind.source.name}</dd></div>
+                  <div className="flex gap-1.5"><dt className="text-ink-secondary">{lang === "ar" ? "الفترة:" : lang === "fr" ? "Période :" : "Period:"}</dt><dd className="font-medium">{t(ind.period)}</dd></div>
                 </dl>
                 <p className="mt-3 flex items-center gap-1.5 text-caption text-status-warning"><span aria-hidden className="size-1.5 rounded-full border border-status-warning" />{t(H.notConnected)}</p>
               </Link>
@@ -207,9 +207,9 @@ export default function Home() {
 
       {/* 5 — ON THE PLATFORM: programmes, knowledge and youth innovation, published records only */}
       <Section tone="sand" labelledBy="highlights-title">
-        <SectionHeader id="highlights-title" eyebrow={lang === "fr" ? "Sur la plateforme" : "On the platform"}
-          title={lang === "fr" ? "Programmes, savoirs et innovation" : "Programmes, knowledge and innovation"}
-          lead={lang === "fr" ? "Uniquement des contenus publiés après validation éditoriale, du plus récent au plus ancien." : "Only content published after editorial review, newest first."} />
+        <SectionHeader id="highlights-title" eyebrow={lang === "ar" ? "على المنصة" : lang === "fr" ? "Sur la plateforme" : "On the platform"}
+          title={lang === "ar" ? "البرامج والمعرفة والابتكار" : lang === "fr" ? "Programmes, savoirs et innovation" : "Programmes, knowledge and innovation"}
+          lead={lang === "ar" ? "المحتوى المنشور بعد المراجعة التحريرية فقط، الأحدث أولًا." : lang === "fr" ? "Uniquement des contenus publiés après validation éditoriale, du plus récent au plus ancien." : "Only content published after editorial review, newest first."} />
         <PlatformHighlights />
       </Section>
 
@@ -232,7 +232,7 @@ export default function Home() {
         ) : partners.length ? (
           <Reveal variant="fade"><PartnerMarquee partners={partners} /></Reveal>
         ) : (
-          <EmptyState title={lang === "fr" ? "Aucun partenaire publié" : "No published partners"} />
+          <EmptyState title={lang === "ar" ? "لا يوجد شركاء منشورون" : lang === "fr" ? "Aucun partenaire publié" : "No published partners"} />
         )}
       </Section>
 
@@ -254,10 +254,10 @@ export default function Home() {
           <div className="flex flex-col justify-between gap-6 rounded-lg border hairline p-8">
             <div className="space-y-2">
               <p className="font-display text-[3.5rem] font-semibold leading-none tracking-[-0.03em] text-canopy"><Counter value={16} locale={lang} /></p>
-              <p className="text-small font-medium">{lang === "fr" ? "modules thématiques dispensés en 2025" : "thematic modules delivered in 2025"}</p>
+              <p className="text-small font-medium">{lang === "ar" ? "وحدة موضوعية أُنجزت في 2025" : lang === "fr" ? "modules thématiques dispensés en 2025" : "thematic modules delivered in 2025"}</p>
             </div>
             <p className="text-caption text-ink-secondary">
-              {lang === "fr"
+              {lang === "ar" ? "لن تُنشر النتائج الملاحَظة (التغيّرات المقيسة بعد الدورة) إلا مع منهجية قياسها." : lang === "fr"
                 ? "Les résultats observés (changements mesurés après l'édition) seront publiés uniquement avec leur méthode de mesure."
                 : "Observed outcomes (changes measured after the edition) will only be published together with their measurement method."}
             </p>
@@ -319,12 +319,12 @@ function SpacesStory() {
             <h2 id="spaces-title" className="text-h1">{t(H.spacesTitle)}</h2>
             <p className="font-editorial text-body-lg text-ink-secondary">{t(H.spacesLead)}</p>
           </Reveal>
-          <nav aria-label={lang === "fr" ? "Les cinq espaces" : "The five spaces"} className="hidden pt-4 lg:block">
-            <ol className="space-y-1 border-l-2 border-line-subtle">
+          <nav aria-label={lang === "ar" ? "الفضاءات الخمسة" : lang === "fr" ? "Les cinq espaces" : "The five spaces"} className="hidden pt-4 lg:block">
+            <ol className="space-y-1 border-s-2 border-line-subtle">
               {PILLARS.map((p) => (
                 <li key={p.id}>
                   <a href={`#space-${p.id}`} aria-current={active === p.id ? "true" : undefined}
-                    className={cn("-ml-0.5 flex items-baseline gap-3 border-l-2 py-1.5 pl-4 transition-colors duration-300",
+                    className={cn("-ms-0.5 flex items-baseline gap-3 border-s-2 py-1.5 ps-4 transition-colors duration-300",
                       active === p.id ? "border-canopy text-canopy" : "border-transparent text-ink-secondary hover:text-canopy")}>
                     <span className="font-mono text-caption tabular">{p.index}</span>
                     <span className={cn("font-display font-semibold transition-[font-size] duration-300", active === p.id ? "text-h3" : "text-small")}>{t(p.name)}</span>
@@ -356,7 +356,7 @@ function SpacesStory() {
                   ))}
                 </ul>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-small font-semibold text-canopy">
-                  {t(H.enterSpace)}<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+                  {t(H.enterSpace)}<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
                 </span>
               </Reveal>
             </li>

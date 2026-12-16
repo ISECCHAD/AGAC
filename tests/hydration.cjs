@@ -25,8 +25,8 @@ const pages = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f), rel = path.relative(ROOT, p);
-    if (fs.statSync(p).isDirectory()) { if (/^(fr|en)(\/|$)/.test(rel)) walk(p); }
-    else if (/^(fr|en)(\/.+)?\.html$/.test(rel) || /^(fr|en)\/index\.html$/.test(rel)) pages.push("/AGAC/" + rel.replace(/(\/index)?\.html$/, ""));
+    if (fs.statSync(p).isDirectory()) { if (/^(fr|en|ar)(\/|$)/.test(rel)) walk(p); }
+    else if (/^(fr|en|ar)(\/.+)?\.html$/.test(rel) || /^(fr|en|ar)\/index\.html$/.test(rel)) pages.push("/AGAC/" + rel.replace(/(\/index)?\.html$/, ""));
   }
 })(ROOT);
 
