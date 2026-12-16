@@ -44,7 +44,7 @@ Recommendations use only those shared tags plus consented profile interests.
 | certificates | `/certificats[/:code]` | `/certificates[/:code]` | Live (public verification by code) |
 | datalab | `/data-lab[/:slug]` | `/data-lab[/:slug]` | Live (research library) |
 | connect | `/connect[/:slug]` | `/connect[/:slug]` | Live (directory, moderated communities) |
-| innovation | `/fonds-climat-marketplace[/:slug]` | `/climate-fund-marketplace[/:slug]` | Marketplace live (verified opportunities, saved items); Climate Fund planned. Former slugs `innovation-opportunites` / `innovation-opportunities` redirect (app: `LEGACY_SLUGS`; hosts: `vercel.json`, `public/_redirects`, 301) |
+| innovation | `/innovations-opportunites-marketplace[/:slug]` | `/innovations-opportunities-marketplace[/:slug]` | Opportunities directory live (verified opportunities, saved items); micro-grants and catalytic financing planned. Former slugs `innovation-opportunites` / `innovation-opportunities` / `fonds-climat-marketplace` / `climate-fund-marketplace` redirect (app: `LEGACY_SLUGS`; hosts: `vercel.json`, `public/_redirects`, 301) |
 | assistant | `/assistant` | `/assistant` | Preview (AI answers from published content, with citations; needs the Edge Function) |
 | partners | `/partenaires[/:slug]` | `/partners[/:slug]` | Live |
 | archive | `/agac-2025` | `/agac-2025` | Live (figures "declared") |
@@ -58,7 +58,7 @@ Recommendations use only those shared tags plus consented profile interests.
 
 **Navigation model.** A utility bar holds institutional links, account and language;
 the main bar holds the five spaces in their original order (AGAC Intelligence,
-AGAC Formation, AGAC Data Lab, AGAC Connect, AGAC Climate Fund & Innovation Marketplace) and the
+AGAC Formation, AGAC Data Lab, AGAC Connect, AGAC Innovations, Opportunities and Market Place) and the
 primary action ("Explore the platform"). Below 1280 px everything moves to a drawer.
 
 ## 4. Data model (target — Supabase/PostgreSQL)
