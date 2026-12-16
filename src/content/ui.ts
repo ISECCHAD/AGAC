@@ -9,7 +9,7 @@ export const NAV: { key: RouteKey; label: L }[] = [
   { key: "formation", label: { fr: "AGAC Formation", en: "AGAC Learning", ar: "AGAC Learning" } },
   { key: "datalab", label: { fr: "Data Lab", en: "Data Lab", ar: "مختبر البيانات" } },
   { key: "connect", label: { fr: "AGAC Connect", en: "AGAC Connect", ar: "AGAC Connect" } },
-  { key: "innovation", label: { fr: "Climate Fund & Marketplace", en: "Climate Fund & Marketplace", ar: "صندوق المناخ والسوق" } },
+  { key: "innovation", label: { fr: "Innovations & Opportunités", en: "Innovations & Opportunities", ar: "الابتكارات والفرص" } },
   { key: "partners", label: { fr: "Partenaires", en: "Partners", ar: "الشركاء" } },
   { key: "news", label: { fr: "Actualités", en: "News & Insights", ar: "أخبار وتحليلات" } },
   { key: "contact", label: { fr: "Contact", en: "Contact", ar: "اتصل بنا" } },

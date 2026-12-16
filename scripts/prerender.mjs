@@ -42,7 +42,7 @@ if (rawSite && !SITE) console.warn(`prerender: VITE_SITE_URL "${rawSite}" ignore
 const PUBLIC = {
   home: ["", "", ""], about: ["a-propos", "about", "about"], intelligence: ["intelligence-climatique", "climate-intelligence", "climate-intelligence"],
   formation: ["formation", "learning", "learning"], datalab: ["data-lab", "data-lab", "data-lab"], connect: ["connect", "connect", "connect"],
-  innovation: ["fonds-climat-marketplace", "climate-fund-marketplace", "climate-fund-marketplace"], partners: ["partenaires", "partners", "partners"],
+  innovation: ["innovations-opportunites-marketplace", "innovations-opportunities-marketplace", "innovations-opportunities-marketplace"], partners: ["partenaires", "partners", "partners"],
   archive: ["agac-2025", "agac-2025", "agac-2025"], news: ["actualites", "news", "news"], contact: ["contact", "contact", "contact"],
   explore: ["explorer", "explore", "explore"], assistant: ["assistant", "assistant", "assistant"],
   privacy: ["confidentialite", "privacy", "privacy"],

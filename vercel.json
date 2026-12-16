@@ -1,9 +1,9 @@
 {
   "redirects": [
-    { "source": "/fr/innovation-opportunites/:path*", "destination": "/fr/fonds-climat-marketplace/:path*", "permanent": true },
-    { "source": "/fr/innovation-opportunites", "destination": "/fr/fonds-climat-marketplace", "permanent": true },
-    { "source": "/:lang(en|ar)/innovation-opportunities/:path*", "destination": "/:lang/climate-fund-marketplace/:path*", "permanent": true },
-    { "source": "/:lang(en|ar)/innovation-opportunities", "destination": "/:lang/climate-fund-marketplace", "permanent": true }
+    { "source": "/fr/:old(innovation-opportunites|fonds-climat-marketplace)/:path*", "destination": "/fr/innovations-opportunites-marketplace/:path*", "permanent": true },
+    { "source": "/fr/:old(innovation-opportunites|fonds-climat-marketplace)", "destination": "/fr/innovations-opportunites-marketplace", "permanent": true },
+    { "source": "/:lang(en|ar)/:old(innovation-opportunities|climate-fund-marketplace)/:path*", "destination": "/:lang/innovations-opportunities-marketplace/:path*", "permanent": true },
+    { "source": "/:lang(en|ar)/:old(innovation-opportunities|climate-fund-marketplace)", "destination": "/:lang/innovations-opportunities-marketplace", "permanent": true }
   ],
   "rewrites": [
     {

@@ -41,10 +41,10 @@ export function FundStatusNotice() {
   const fr = lang === "fr";
   const ar = lang === "ar";
   return (
-    <Notice tone="info" title={ar ? "الصندوق قيد الإعداد" : fr ? "Fonds en préparation" : "Fund in preparation"}>
-      {ar ? "المنح الصغيرة والتمويل التحفيزي في AGAC Climate Fund قيد الإعداد: لا تُقبل حاليًا أي ترشيحات أو تبرعات، ولم يُعلَن أي مبلغ. أما الفرص المعروضة هنا فتقدّمها منظمات أخرى: لا تختار AGAC المترشحين لها ولا تتقاضى أي رسوم. تحيل كل فرصة إلى الصفحة الرسمية للجهة المنظِّمة، وهي المرجع، ولا تُنشر إلا بعد أن يتحقق الفريق منها."
-        : fr ? "Les micro-subventions et le financement catalytique du AGAC Climate Fund sont en préparation : aucune candidature ni aucun don n'est reçu à ce jour, et aucun montant n'est annoncé. Les opportunités présentées ici sont offertes par d'autres organismes : l'AGAC ne sélectionne pas ces candidatures et ne perçoit aucun frais. Chaque fiche renvoie à la page officielle de l'organisme, qui fait foi ; elle n'est publiée qu'après vérification par l'équipe."
-        : "The AGAC Climate Fund's micro-grants and catalytic financing are in preparation: no applications or donations are accepted yet, and no amount has been announced. The opportunities shown here are offered by other organisations: AGAC does not select applicants for them and charges no fee. Each listing links to the organiser's official page, which is authoritative; it is published only after the team has checked it."}
+    <Notice tone="info" title={ar ? "التمويل قيد الإعداد" : fr ? "Financement en préparation" : "Financing in preparation"}>
+      {ar ? "المنح الصغيرة والتمويل التحفيزي لدى AGAC قيد الإعداد: لا تُقبل حاليًا أي ترشيحات أو تبرعات، ولم يُعلَن أي مبلغ. أما الفرص المعروضة هنا فتقدّمها منظمات أخرى: لا تختار AGAC المترشحين لها ولا تتقاضى أي رسوم. تحيل كل فرصة إلى الصفحة الرسمية للجهة المنظِّمة، وهي المرجع، ولا تُنشر إلا بعد أن يتحقق الفريق منها."
+        : fr ? "Les micro-subventions et le financement catalytique de l'AGAC sont en préparation : aucune candidature ni aucun don n'est reçu à ce jour, et aucun montant n'est annoncé. Les opportunités présentées ici sont offertes par d'autres organismes : l'AGAC ne sélectionne pas ces candidatures et ne perçoit aucun frais. Chaque fiche renvoie à la page officielle de l'organisme, qui fait foi ; elle n'est publiée qu'après vérification par l'équipe."
+        : "AGAC's micro-grants and catalytic financing are in preparation: no applications or donations are accepted yet, and no amount has been announced. The opportunities shown here are offered by other organisations: AGAC does not select applicants for them and charges no fee. Each listing links to the organiser's official page, which is authoritative; it is published only after the team has checked it."}
     </Notice>
   );
 }
@@ -94,18 +94,18 @@ export default function Innovation() {
         <div className="mb-10 grid gap-4 md:grid-cols-2">
           <article aria-labelledby="fund-title" className="flex flex-col gap-3 rounded-lg border hairline bg-surface-elevated p-6">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="eyebrow">{ar ? "آلية التمويل" : fr ? "Mécanisme de financement" : "Financing mechanism"}</p><StatusPill status="planned" /></div>
-            <h2 id="fund-title" className="text-h3">AGAC Climate Fund</h2>
-            <p className="text-small text-ink-secondary">{ar ? "منح صغيرة لاختبار الحلول المحلية، ثم تمويل تحفيزي لتنفيذها وتوسيعها. تُعلَن القواعد ومعايير الأهلية وطريقة الترشّح هنا عند فتح الصندوق." : fr ? "Des micro-subventions pour tester des solutions locales, puis un financement catalytique pour les mettre en œuvre et les étendre. Le règlement, les critères d'éligibilité et la procédure de candidature seront publiés ici à l'ouverture du fonds." : "Micro-grants to test local solutions, then catalytic financing to implement and scale them. Rules, eligibility criteria and the application process will be published here when the fund opens."}</p>
+            <h2 id="fund-title" className="text-h3">{ar ? "منح صغيرة وتمويل تحفيزي" : fr ? "Micro-subventions et financement catalytique" : "Micro-grants and catalytic financing"}</h2>
+            <p className="text-small text-ink-secondary">{ar ? "منح صغيرة لاختبار الحلول المحلية، ثم تمويل تحفيزي لتنفيذها وتوسيعها. تُعلَن القواعد ومعايير الأهلية وطريقة الترشّح هنا عند إطلاق التمويل." : fr ? "Des micro-subventions pour tester des solutions locales, puis un financement catalytique pour les mettre en œuvre et les étendre. Le règlement, les critères d'éligibilité et la procédure de candidature seront publiés ici au lancement du financement." : "Micro-grants to test local solutions, then catalytic financing to implement and scale them. Rules, eligibility criteria and the application process will be published here when financing opens."}</p>
           </article>
           <article aria-labelledby="market-title" className="flex flex-col gap-3 rounded-lg border hairline bg-surface-elevated p-6">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="eyebrow">{ar ? "منظومة الابتكار" : fr ? "Écosystème d'innovation" : "Innovation ecosystem"}</p><StatusPill status="preview" /></div>
-            <h2 id="market-title" className="text-h3">Innovation Marketplace</h2>
+            <h2 id="market-title" className="text-h3">{ar ? "الابتكارات والفرص والسوق" : fr ? "Innovations, opportunités et market place" : "Innovations, opportunities and market place"}</h2>
             <p className="text-small text-ink-secondary">{ar ? "يعمل اليوم دليل الفرص المُتحقَّق منها (دعوات، جوائز، منح دراسية، مساعدة تقنية). وستضاف لاحقًا واجهة لعرض الحلول المناخية التي يقودها الشباب." : fr ? "Aujourd'hui, l'annuaire des opportunités vérifiées est en ligne (appels, prix, bourses, assistance technique). Une vitrine des solutions climatiques portées par les jeunes viendra ensuite." : "Today, the directory of verified opportunities is live (calls, awards, scholarships, technical assistance). A showcase of youth-led climate solutions will follow."}</p>
             <a href="#opportunities-title" className="link mt-auto inline-flex min-h-6 items-center text-small font-medium">{ar ? "تصفّح الفرص" : fr ? "Parcourir les opportunités" : "Browse opportunities"}</a>
           </article>
         </div>
         <div className="mb-8 max-w-3xl"><FundStatusNotice /></div>
-        <h2 id="opportunities-title" className="mb-6 scroll-mt-24 text-h2">{ar ? "السوق: فرص مُتحقَّق منها" : fr ? "Marketplace : opportunités vérifiées" : "Marketplace: verified opportunities"}</h2>
+        <h2 id="opportunities-title" className="mb-6 scroll-mt-24 text-h2">{ar ? "فرص مُتحقَّق منها" : fr ? "Opportunités vérifiées" : "Verified opportunities"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={Lightbulb} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>
             {ar ? "ستظهر الفرص حين يعمل خادم المنصة. لا تُعرض أي فرص وهمية." : fr ? "Les opportunités s'afficheront lorsque le serveur de la plateforme sera en service. Aucune opportunité fictive n'est présentée." : "Opportunities will appear once the platform server is live. No placeholder opportunities are shown."}

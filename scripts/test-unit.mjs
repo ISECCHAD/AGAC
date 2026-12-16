@@ -33,7 +33,7 @@ ok(dirOf("ar") === "rtl" && dirOf("fr") === "ltr", "Arabic is right to left");
 ok(Object.values(ROUTES).every((r) => r.ar === r.en), "Arabic slugs are the English ones");
 ok(switchPath("/fr/a-propos", "ar") === "/ar/about" && switchPath("/ar/about", "fr") === "/fr/a-propos", "switch FR ↔ AR keeps the page");
 ok(switchPath("/ar/partners/pnud", "fr") === "/fr/partenaires/pnud", "switch keeps the sub-path");
-ok(switchPath("/fr/fonds-climat-marketplace/x", "en") === "/en/climate-fund-marketplace/x" && switchPath("/ar/climate-fund-marketplace", "fr") === "/fr/fonds-climat-marketplace", "space 5 slugs switch between languages");
+ok(switchPath("/fr/innovations-opportunites-marketplace/x", "en") === "/en/innovations-opportunities-marketplace/x" && switchPath("/ar/innovations-opportunities-marketplace", "fr") === "/fr/innovations-opportunites-marketplace", "space 5 slugs switch between languages");
 ok(pathFor("adminCourses", "ar") === "/ar/admin/courses", "admin routes exist in Arabic");
 const row = { title_fr: "Titre", title_en: "Title", title_ar: "عنوان", summary_fr: "Résumé", summary_en: "Summary", summary_ar: null, body_fr: "", body_en: "Body", body_ar: " " };
 ok(field(row, "title", "ar").text === "عنوان" && field(row, "title", "ar").lang === "ar", "Arabic field shown when present");

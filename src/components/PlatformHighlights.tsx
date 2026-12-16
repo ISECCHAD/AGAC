@@ -12,7 +12,7 @@ import { deadlineState, innovationApi } from "@/lib/innovation";
 import { useInView } from "@/components/motion";
 
 /**
- * Home: what is actually published in three spaces (AGAC Formation, Data Lab, Climate Fund & Innovation Marketplace).
+ * Home: what is actually published in three spaces (AGAC Formation, Data Lab, Innovations, Opportunities and Market Place).
  * Only published records, newest first, three per space. Nothing is loaded until the section
  * nears the screen, so the first screen stays light. Without a backend, or when a space has
  * nothing published yet, it says so: no placeholder items are ever shown.

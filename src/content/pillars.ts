@@ -98,7 +98,7 @@ export const PILLARS: Pillar[] = [
   },
   {
     id: "innovation", route: "innovation", index: "05", tone: "climate",
-    name: { fr: "AGAC Climate Fund & Innovation Marketplace", en: "AGAC Climate Fund & Innovation Marketplace", ar: "AGAC Climate Fund & Innovation Marketplace" },
+    name: { fr: "AGAC Innovations, Opportunities and Market Place", en: "AGAC Innovations, Opportunities and Market Place", ar: "AGAC Innovations, Opportunities and Market Place" },
     tagline: { fr: "Mécanisme de financement", en: "Financing mechanism", ar: "آلية التمويل" },
     summary: {
       fr: "Un dispositif décentralisé de soutien aux solutions climatiques portées par les jeunes, qui associe micro-subventions, financement catalytique et une place de marché de l'innovation. Il permet aux solutions nées sur le terrain de passer de l'idée à la mise en œuvre, puis à l'échelle.",
@@ -111,8 +111,8 @@ export const PILLARS: Pillar[] = [
       c("Marketplace : annuaire d'opportunités vérifiées (page officielle contrôlée)", "Marketplace: directory of verified opportunities (official page checked)", "السوق: دليل فرص مُتحقَّق منها (مع فحص الصفحة الرسمية)", "live"),
       c("Marketplace : appels à projets, prix et bourses, avec dates limites et favoris", "Marketplace: calls, awards and scholarships, with deadlines and saved items", "السوق: دعوات وجوائز ومنح دراسية، مع آجال ومفضّلات", "live"),
       c("Marketplace : vitrine des solutions climatiques portées par les jeunes", "Marketplace: showcase of youth-led climate solutions", "السوق: واجهة لعرض الحلول المناخية التي يقودها الشباب", "planned"),
-      c("Climate Fund : micro-subventions pour tester des solutions locales", "Climate Fund: micro-grants to test local solutions", "صندوق المناخ: منح صغيرة لاختبار الحلول المحلية", "planned"),
-      c("Climate Fund : financement catalytique pour la mise en œuvre et le passage à l'échelle", "Climate Fund: catalytic financing for implementation and scale", "صندوق المناخ: تمويل تحفيزي للتنفيذ والتوسّع", "planned"),
+      c("Financement : micro-subventions pour tester des solutions locales", "Financing: micro-grants to test local solutions", "التمويل: منح صغيرة لاختبار الحلول المحلية", "planned"),
+      c("Financement : financement catalytique pour la mise en œuvre et le passage à l'échelle", "Financing: catalytic financing for implementation and scale", "التمويل: تمويل تحفيزي للتنفيذ والتوسّع", "planned"),
       c("Mise en relation avec les institutions et partenaires de développement", "Matchmaking with institutions and development partners", "الربط مع المؤسسات وشركاء التنمية", "planned"),
     ],
   },

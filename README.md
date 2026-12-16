@@ -3,7 +3,7 @@
 Plateforme panafricaine d'intelligence climatique d'ISEC CHAD, née de l'Académie de Gouvernance et d'Activisme Climatique (AGAC).
 Pan-African Climate Intelligence Platform by ISEC CHAD.
 
-Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **AGAC Climate Fund & Innovation Marketplace** (mécanisme de financement ; le fonds est en préparation, l'annuaire d'opportunités est en ligne). Ensemble, ils forment une architecture en boucle fermée : données, renforcement des capacités, réseau, innovation, financement. Le site est en français par défaut (`/fr`), en anglais (`/en`) et en arabe (`/ar`, de droite à gauche).
+Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **AGAC Innovations, Opportunities and Market Place** (mécanisme de financement ; micro-subventions et financement catalytique en préparation, l'annuaire d'opportunités est en ligne). Ensemble, ils forment une architecture en boucle fermée : données, renforcement des capacités, réseau, innovation, financement. Le site est en français par défaut (`/fr`), en anglais (`/en`) et en arabe (`/ar`, de droite à gauche).
 
 React 18 · TypeScript · Vite 7 · Tailwind CSS · React Router 7 · Supabase (PostgreSQL, Auth, Edge Functions).
 

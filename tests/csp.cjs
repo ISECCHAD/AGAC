@@ -7,7 +7,7 @@ const csp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)[1].replace(/\
 const U = process.env.E2E_URL || 'http://localhost:4173';
 const PAGES = ['/fr', '/en/climate-intelligence', '/fr/intelligence-climatique', '/fr/partenaires', '/en/partners/sei', '/fr/agac-2025',
   '/en/contact', '/en/design-system', '/fr/formation', '/en/explore', '/fr/a-propos', '/fr/actualites', '/en/data-lab', '/fr/connect',
-  '/fr/fonds-climat-marketplace', '/fr/assistant', '/fr/connexion', '/fr/espace', '/fr/admin/partenaires', '/fr/page-inexistante', '/en/privacy', '/ar', '/ar/about', '/ar/climate-intelligence'];
+  '/fr/innovations-opportunites-marketplace', '/fr/assistant', '/fr/connexion', '/fr/espace', '/fr/admin/partenaires', '/fr/page-inexistante', '/en/privacy', '/ar', '/ar/about', '/ar/climate-intelligence'];
 let fail = 0;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
