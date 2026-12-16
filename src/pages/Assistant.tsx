@@ -55,8 +55,8 @@ export default function Assistant() {
   }
 
   const title = ar ? "مساعد الوثائق من AGAC" : fr ? "Assistant documentaire AGAC" : "AGAC document assistant";
-  const lead = ar ? "اطرح سؤالًا: يجيب المساعد انطلاقًا من المحتوى المنشور على المنصة فقط (الأخبار، المكتبة، الدورات، الفرص) ويذكر كل مصدر." : fr ? "Posez une question : l'assistant répond uniquement à partir des contenus publiés sur la plateforme (actualités, bibliothèque, formations, opportunités) et cite chaque source."
-    : "Ask a question: the assistant answers only from content published on the platform (news, library, courses, opportunities) and cites every source.";
+  const lead = ar ? "اطرح سؤالًا: يجيب المساعد انطلاقًا من المحتوى المنشور على البنية التحتية فقط (الأخبار، المكتبة، الدورات، الفرص) ويذكر كل مصدر." : fr ? "Posez une question : l'assistant répond uniquement à partir des contenus publiés sur l'infrastructure (actualités, bibliothèque, formations, opportunités) et cite chaque source."
+    : "Ask a question: the assistant answers only from content published on the infrastructure (news, library, courses, opportunities) and cites every source.";
 
   return (
     <>
@@ -68,7 +68,7 @@ export default function Assistant() {
         <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0">
             {!CONTENT_AVAILABLE ? (
-              <EmptyState icon={Sparkles} title={ar ? "المساعد غير متصل" : fr ? "Assistant non connecté" : "Assistant not connected"}>{ar ? "سيعمل المساعد حين يعمل خادم المنصة ويُنشر وظيفته الآمنة." : fr ? "L'assistant fonctionnera lorsque le serveur de la plateforme sera en service et que la fonction sécurisée aura été déployée." : "The assistant will work once the platform server is live and its secure function has been deployed."}</EmptyState>
+              <EmptyState icon={Sparkles} title={ar ? "المساعد غير متصل" : fr ? "Assistant non connecté" : "Assistant not connected"}>{ar ? "سيعمل المساعد حين يعمل خادم البنية التحتية ويُنشر وظيفته الآمنة." : fr ? "L'assistant fonctionnera lorsque le serveur de l'infrastructure sera en service et que la fonction sécurisée aura été déployée." : "The assistant will work once the infrastructure server is live and its secure function has been deployed."}</EmptyState>
             ) : !uid ? (
               <EmptyState icon={Sparkles} title={ar ? "يلزم تسجيل الدخول" : fr ? "Connexion requise" : "Sign-in required"}>
                 {ar ? "المساعد مخصّص للأعضاء المسجّلين (مع حدّ يومي للأسئلة)." : fr ? "L'assistant est réservé aux membres connectés (avec une limite quotidienne de questions)." : "The assistant is for signed-in members (with a daily question limit)."}
@@ -84,7 +84,7 @@ export default function Assistant() {
                   {inputErr && <p role="alert" className="text-small text-status-error">{inputErr}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p id="q-help" className="text-caption text-ink-secondary"><span id="q-count">{q.length}/{MAX}</span>{remaining != null && <> · {ar ? `الأسئلة المتبقية خلال 24 ساعة: ${remaining}` : fr ? `${remaining} question(s) restante(s) sur 24 h` : `${remaining} question(s) left in 24 h`}</>}</p>
-                    <Button type="submit" disabled={busy || remaining === 0} aria-busy={busy}>{busy ? (ar ? "جارٍ البحث في المنصة…" : fr ? "Recherche dans la plateforme…" : "Searching the platform…") : (ar ? "اسأل" : fr ? "Poser la question" : "Ask")}</Button>
+                    <Button type="submit" disabled={busy || remaining === 0} aria-busy={busy}>{busy ? (ar ? "جارٍ البحث في البنية التحتية…" : fr ? "Recherche dans l'infrastructure…" : "Searching the infrastructure…") : (ar ? "اسأل" : fr ? "Poser la question" : "Ask")}</Button>
                   </div>
                 </form>
 
@@ -100,7 +100,7 @@ export default function Assistant() {
           <aside className="space-y-5" aria-label={ar ? "آلية العمل والحدود" : fr ? "Fonctionnement et limites" : "How it works and limits"}>
             <Notice tone="integrity" title={ar ? "كيف يجيب المساعد" : fr ? "Comment l'assistant répond" : "How the assistant answers"}>
               <ul className="list-disc space-y-1 ps-4">
-                <li>{ar ? "يبحث أولًا في المحتوى المنشور على المنصة، ولا يبحث أبدًا في المسودات." : fr ? "Il cherche d'abord dans les contenus publiés de la plateforme, jamais dans les brouillons." : "It first searches the platform's published content, never in drafts."}</li>
+                <li>{ar ? "يبحث أولًا في المحتوى المنشور على البنية التحتية، ولا يبحث أبدًا في المسودات." : fr ? "Il cherche d'abord dans les contenus publiés de l'infrastructure, jamais dans les brouillons." : "It first searches the infrastructure's published content, never in drafts."}</li>
                 <li>{ar ? "إن لم يجد شيئًا ذا صلة، يقول ذلك بدل الإجابة من الذاكرة." : fr ? "S'il ne trouve rien de pertinent, il le dit, sans répondre de mémoire." : "If nothing relevant is found, it says so rather than answering from memory."}</li>
                 <li>{ar ? "كل معلومة مرتبطة بمصدر مرقَّم يمكنك فتحه." : fr ? "Chaque affirmation renvoie à une source numérotée que vous pouvez ouvrir." : "Every statement links to a numbered source you can open."}</li>
               </ul>
@@ -110,8 +110,8 @@ export default function Assistant() {
                 : "AI-generated answers (Claude, by Anthropic) may contain errors. Always check the cited source, and the official page for an opportunity. This is not legal or financial advice."}
             </Notice>
             <Notice tone="info" title={ar ? "الخصوصية" : fr ? "Confidentialité" : "Privacy"}>
-              {ar ? "لا تحفظ المنصة أسئلتك ولا الإجابات؛ يُحتسب فقط عدد الأسئلة وكلفتها التقنية، من أجل الحد اليومي. يُرسَل سؤالك والمقتطفات المطابقة إلى Anthropic لتوليد الإجابة. لا تُدرج بيانات شخصية." : fr ? "Vos questions et les réponses ne sont pas enregistrées par la plateforme ; seuls le nombre de questions et leur coût technique sont comptés, pour la limite quotidienne. Votre question et les extraits trouvés sont transmis à Anthropic pour générer la réponse. N'y mettez pas de données personnelles."
-                : "The platform does not store your questions or the answers; only the number of questions and their technical cost are counted, for the daily limit. Your question and the matching excerpts are sent to Anthropic to generate the answer. Do not include personal data."}
+              {ar ? "لا تحفظ البنية التحتية أسئلتك ولا الإجابات؛ يُحتسب فقط عدد الأسئلة وكلفتها التقنية، من أجل الحد اليومي. يُرسَل سؤالك والمقتطفات المطابقة إلى Anthropic لتوليد الإجابة. لا تُدرج بيانات شخصية." : fr ? "Vos questions et les réponses ne sont pas enregistrées par l'infrastructure ; seuls le nombre de questions et leur coût technique sont comptés, pour la limite quotidienne. Votre question et les extraits trouvés sont transmis à Anthropic pour générer la réponse. N'y mettez pas de données personnelles."
+                : "The infrastructure does not store your questions or the answers; only the number of questions and their technical cost are counted, for the daily limit. Your question and the matching excerpts are sent to Anthropic to generate the answer. Do not include personal data."}
             </Notice>
           </aside>
         </div>

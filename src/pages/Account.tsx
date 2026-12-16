@@ -52,9 +52,9 @@ export default function Account({ mode }: { mode: Mode }) {
             <div className="space-y-3"><StatusPill status="unavailable" /><h1 className="text-h1">{title}</h1></div>
             <EmptyState icon={Lock} title={ar ? "الحسابات غير متاحة بعد" : fr ? "Les comptes ne sont pas encore ouverts" : "Accounts are not open yet"}
               action={<div className="flex flex-wrap gap-2"><Link to={to("explore")} className={btn("primary", "sm")}>{t(UI.explore)}</Link><Link to={to("contact")} className={btn("secondary", "sm")}>{ar ? "أعلمني" : fr ? "Être informé·e" : "Get notified"}</Link></div>}>
-              {ar ? "سيُفعَّل تسجيل الدخول الآمن حين يعمل خادم المصادقة في المنصة. تبقى جميع الصفحات العامة متاحة دون حساب." : fr
-                ? "La connexion sécurisée sera activée lorsque le serveur d'authentification de la plateforme sera en service. Toutes les pages publiques restent accessibles sans compte."
-                : "Secure sign-in will be enabled once the platform's authentication server is live. All public pages remain accessible without an account."}
+              {ar ? "سيُفعَّل تسجيل الدخول الآمن حين يعمل خادم المصادقة في البنية التحتية. تبقى جميع الصفحات العامة متاحة دون حساب." : fr
+                ? "La connexion sécurisée sera activée lorsque le serveur d'authentification de l'infrastructure sera en service. Toutes les pages publiques restent accessibles sans compte."
+                : "Secure sign-in will be enabled once the infrastructure's authentication server is live. All public pages remain accessible without an account."}
             </EmptyState>
           </div>
         </Section>
@@ -147,7 +147,7 @@ export default function Account({ mode }: { mode: Mode }) {
               <div>
                 <label className="flex items-start gap-3 text-small"><input name="terms" type="checkbox" className="mt-1 size-4 accent-canopy" {...aria("terms")} />
                   <span>{ar ? "أوافق على أن تحفظ AGAC بيانات حسابي لتقديم الخدمة. يمكنني حذف حسابي في أي وقت." : fr ? "J'accepte que l'AGAC conserve mes données de compte pour fournir le service. Je peux supprimer mon compte à tout moment." : "I agree that AGAC stores my account data to provide the service. I can delete my account at any time."}</span></label>
-                <p className="mt-1 ps-7 text-caption"><Link className="link" to={to("privacy")}>{ar ? "ما تحفظه المنصة (الخصوصية)" : fr ? "Ce que la plateforme enregistre (confidentialité)" : "What the platform stores (privacy)"}</Link></p>
+                <p className="mt-1 ps-7 text-caption"><Link className="link" to={to("privacy")}>{ar ? "ما تحفظه البنية التحتية (الخصوصية)" : fr ? "Ce que l'infrastructure enregistre (confidentialité)" : "What the infrastructure stores (privacy)"}</Link></p>
                 <Err k="terms" />
               </div>
             )}

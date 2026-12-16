@@ -43,7 +43,7 @@ export function ServerOnly({ title }: { title: string }) {
   return (
     <Section>
       <EmptyState titleAs="h1" className="mx-auto max-w-lg" title={title}>
-        {lang === "ar" ? "تتطلب أداة التحرير هذه خادم المنصة (Supabase). راجع docs/SUPABASE-SETUP.md." : lang === "fr" ? "Cet outil éditorial nécessite le serveur de la plateforme (Supabase). Voir docs/SUPABASE-SETUP.md." : "This editorial tool requires the platform server (Supabase). See docs/SUPABASE-SETUP.md."}
+        {lang === "ar" ? "تتطلب أداة التحرير هذه خادم البنية التحتية (Supabase). راجع docs/SUPABASE-SETUP.md." : lang === "fr" ? "Cet outil éditorial nécessite le serveur de l'infrastructure (Supabase). Voir docs/SUPABASE-SETUP.md." : "This editorial tool requires the infrastructure server (Supabase). See docs/SUPABASE-SETUP.md."}
       </EmptyState>
     </Section>
   );

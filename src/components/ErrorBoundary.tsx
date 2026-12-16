@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <h1 className="text-h1">{ar ? "تعذّر عرض هذه الصفحة" : fr ? "Cette page n'a pas pu s'afficher" : "This page could not be displayed"}</h1>
         <p className="text-ink-secondary">
           {this.state.chunk
-            ? ar ? "ربما صدرت نسخة جديدة من المنصة. أعد تحميل الصفحة للحصول عليها." : fr ? "Une nouvelle version de la plateforme a peut-être été publiée. Rechargez la page pour l'obtenir." : "A new version of the platform may have been released. Reload the page to get it."
+            ? ar ? "ربما صدرت نسخة جديدة من البنية التحتية. أعد تحميل الصفحة للحصول عليها." : fr ? "Une nouvelle version de l'infrastructure a peut-être été publiée. Rechargez la page pour l'obtenir." : "A new version of the infrastructure may have been released. Reload the page to get it."
             : ar ? "حدث خطأ غير متوقع. أعد تحميل الصفحة أو عد إلى الصفحة الرئيسية." : fr ? "Une erreur inattendue s'est produite. Rechargez la page ou revenez à l'accueil." : "An unexpected error occurred. Reload the page or go back to the home page."}
         </p>
         <div className="flex flex-wrap gap-3">

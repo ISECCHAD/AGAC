@@ -6,7 +6,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.goto(U + '/'); await p.waitForURL('**/fr'); ok(p.url().endsWith('/fr'), 'root redirects to /fr (' + p.url() + ')');
   await p.locator('#highlights-title').waitFor();
   { const hl = p.locator('section[aria-labelledby="highlights-title"]');
-    ok(await hl.getByText("Les contenus publiés s'afficheront ici dès la mise en service de la plateforme.").count() === 3 && !(await hl.locator('li a').count()),
+    ok(await hl.getByText("Les contenus publiés s'afficheront ici dès la mise en service de l'infrastructure.").count() === 3 && !(await hl.locator('li a').count()),
       'home highlights: no backend, honest message, no placeholder items'); }
   { const labels = await p.locator('header nav[aria-label] a').allInnerTexts();
     ok(labels.join('|') === 'Intelligence climatique|AGAC Formation|Data Lab|AGAC Connect|Innovations & Opportunités', 'main navigation shows the five spaces in order (' + labels.join(', ') + ')'); }
@@ -143,7 +143,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.goto(U + '/en/innovation-opportunities/some-call?x=1'); await p.waitForURL('**/en/innovations-opportunities-marketplace/some-call?x=1', { timeout: 5000 }).catch(() => {});
   ok(p.url().endsWith('/en/innovations-opportunities-marketplace/some-call?x=1'), 'former EN address keeps sub-path and query (' + p.url() + ')');
   await p.goto(U + '/fr/innovations-opportunites-marketplace');
-  ok(await p.getByRole('heading', { level: 1, name: 'AGAC Innovations, Opportunities and Market Place' }).isVisible(), 'space 5 heading');
+  ok(await p.getByRole('heading', { level: 1, name: 'AGAC Innovations, Opportunities and Market Place' }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'space 5 heading');
   ok(await p.getByText('Financement en préparation').isVisible() && await p.getByRole('link', { name: /candidat|postuler|faire un don/i }).count() === 0, 'fund shown in preparation, no application or donation link');
   await p.goto(U + '/fr/connect');
   ok(await p.getByRole('heading', { level: 2, name: "L'intelligence artificielle au service de la gouvernance publique" }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'Connect shows the AI for public governance sub-part');

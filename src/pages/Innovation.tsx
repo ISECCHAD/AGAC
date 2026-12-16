@@ -108,7 +108,7 @@ export default function Innovation() {
         <h2 id="opportunities-title" className="mb-6 scroll-mt-24 text-h2">{ar ? "فرص مُتحقَّق منها" : fr ? "Opportunités vérifiées" : "Verified opportunities"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={Lightbulb} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>
-            {ar ? "ستظهر الفرص حين يعمل خادم المنصة. لا تُعرض أي فرص وهمية." : fr ? "Les opportunités s'afficheront lorsque le serveur de la plateforme sera en service. Aucune opportunité fictive n'est présentée." : "Opportunities will appear once the platform server is live. No placeholder opportunities are shown."}
+            {ar ? "ستظهر الفرص حين يعمل خادم البنية التحتية. لا تُعرض أي فرص وهمية." : fr ? "Les opportunités s'afficheront lorsque le serveur de l'infrastructure sera en service. Aucune opportunité fictive n'est présentée." : "Opportunities will appear once the infrastructure server is live. No placeholder opportunities are shown."}
           </EmptyState>
         ) : (
           <>

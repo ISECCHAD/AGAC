@@ -36,7 +36,7 @@ export default function Formation() {
         <h2 className="mb-6 text-h2">{ar ? "فهرس الدورات" : fr ? "Catalogue de formations" : "Course catalogue"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={GraduationCap} title={ar ? "الفهرس غير متصل" : fr ? "Catalogue non connecté" : "Catalogue not connected"}>
-            {ar ? "سيظهر الفهرس حين يعمل خادم المنصة. لا تُعرض أي دورات وهمية." : fr ? "Le catalogue s'affichera lorsque le serveur de la plateforme sera en service. Aucune formation fictive n'est présentée." : "The catalogue will appear once the platform server is live. No placeholder courses are shown."}
+            {ar ? "سيظهر الفهرس حين يعمل خادم البنية التحتية. لا تُعرض أي دورات وهمية." : fr ? "Le catalogue s'affichera lorsque le serveur de l'infrastructure sera en service. Aucune formation fictive n'est présentée." : "The catalogue will appear once the infrastructure server is live. No placeholder courses are shown."}
           </EmptyState>
         ) : (
           <>
