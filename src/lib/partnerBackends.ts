@@ -54,20 +54,20 @@ export const localBackend: PartnerBackend = {
 
 /* ============================== Supabase adapter ============================== */
 type PublicRow = {
-  id: string; slug: string; name_fr: string; name_en: string; short_name: string | null; website: string | null;
-  description_fr: string | null; description_en: string | null; logo_path: string | null;
+  id: string; slug: string; name_fr: string; name_en: string; name_ar?: string | null; short_name: string | null; website: string | null;
+  description_fr: string | null; description_en: string | null; description_ar?: string | null; logo_path: string | null;
   edition_id: EditionId; display_order: number; contribution_documented: boolean; categories: PartnerCategory[];
-  contribution_fr: string | null; contribution_en: string | null;
+  contribution_fr: string | null; contribution_en: string | null; contribution_ar?: string | null;
 };
-type EditionRow = { edition_id: EditionId; categories: PartnerCategory[]; contribution_fr: string | null; contribution_en: string | null; contribution_documented: boolean; display_order: number; partner_evidence: { evidence_reference: string } | { evidence_reference: string }[] | null };
+type EditionRow = { edition_id: EditionId; categories: PartnerCategory[]; contribution_fr: string | null; contribution_en: string | null; contribution_ar?: string | null; contribution_documented: boolean; display_order: number; partner_evidence: { evidence_reference: string } | { evidence_reference: string }[] | null };
 type FullRow = {
-  id: string; slug: string; name_fr: string; name_en: string; short_name: string | null; website: string | null; website_verified: boolean;
-  description_fr: string | null; description_en: string | null; description_validated: boolean; status: PartnerStatus; updated_at: string;
+  id: string; slug: string; name_fr: string; name_en: string; name_ar?: string | null; short_name: string | null; website: string | null; website_verified: boolean;
+  description_fr: string | null; description_en: string | null; description_ar?: string | null; description_validated: boolean; status: PartnerStatus; updated_at: string;
   logo_id: string | null; media_assets: { storage_path: string; usage_permission: string } | null;
   partner_internal: { admin_note: string | null } | { admin_note: string | null }[] | null;
   partner_editions: EditionRow[];
 };
-const pair = (fr: string | null, en: string | null) => (fr || en ? { fr: fr ?? "", en: en ?? "" } : null);
+const pair = (fr: string | null, en: string | null, ar?: string | null) => (fr || en || ar ? { fr: fr ?? "", en: en ?? "", ar: ar ?? "" } : null);
 const first = <T,>(x: T | T[] | null | undefined): T | undefined => (Array.isArray(x) ? x[0] : x ?? undefined);
 
 /** Public view rows → Partner (one row per partner × edition). */
@@ -75,12 +75,12 @@ export function mapPublicRows(rows: PublicRow[]): Partner[] {
   const byId = new Map<string, Partner>();
   for (const r of rows) {
     const p = byId.get(r.id) ?? {
-      id: r.id, slug: r.slug, name: { fr: r.name_fr, en: r.name_en }, shortName: r.short_name ?? undefined,
+      id: r.id, slug: r.slug, name: { fr: r.name_fr, en: r.name_en, ar: r.name_ar ?? "" }, shortName: r.short_name ?? undefined,
       logo: logoUrl(r.logo_path), logoUsage: "to_confirm" as const, website: r.website ?? undefined, websiteVerified: false,
-      description: pair(r.description_fr, r.description_en), descriptionValidated: !!(r.description_fr || r.description_en),
+      description: pair(r.description_fr, r.description_en, r.description_ar), descriptionValidated: !!(r.description_fr || r.description_en),
       status: "published" as const, editions: [], updatedAt: "",
     };
-    p.editions.push({ edition: r.edition_id, categories: r.categories ?? [], contribution: pair(r.contribution_fr, r.contribution_en), contributionDocumented: r.contribution_documented, displayOrder: r.display_order });
+    p.editions.push({ edition: r.edition_id, categories: r.categories ?? [], contribution: pair(r.contribution_fr, r.contribution_en, r.contribution_ar), contributionDocumented: r.contribution_documented, displayOrder: r.display_order });
     byId.set(r.id, p);
   }
   return [...byId.values()];
@@ -88,13 +88,13 @@ export function mapPublicRows(rows: PublicRow[]): Partner[] {
 
 function mapFull(r: FullRow): Partner {
   return {
-    id: r.id, slug: r.slug, name: { fr: r.name_fr, en: r.name_en }, shortName: r.short_name ?? undefined,
+    id: r.id, slug: r.slug, name: { fr: r.name_fr, en: r.name_en, ar: r.name_ar ?? "" }, shortName: r.short_name ?? undefined,
     logo: logoUrl(r.media_assets?.storage_path), logoUsage: r.media_assets?.usage_permission === "authorised" ? "authorised" : "to_confirm",
     website: r.website ?? undefined, websiteVerified: r.website_verified,
-    description: pair(r.description_fr, r.description_en), descriptionValidated: r.description_validated,
+    description: pair(r.description_fr, r.description_en, r.description_ar), descriptionValidated: r.description_validated,
     status: r.status, adminNote: first(r.partner_internal)?.admin_note ?? undefined, updatedAt: r.updated_at?.slice(0, 10) ?? "",
     editions: (r.partner_editions ?? []).map((e): PartnerEditionLink => ({
-      edition: e.edition_id, categories: e.categories ?? [], contribution: pair(e.contribution_fr, e.contribution_en),
+      edition: e.edition_id, categories: e.categories ?? [], contribution: pair(e.contribution_fr, e.contribution_en, e.contribution_ar),
       contributionDocumented: e.contribution_documented, displayOrder: e.display_order, evidence: first(e.partner_evidence)?.evidence_reference,
     })),
   };
@@ -112,7 +112,7 @@ export const supabaseBackend: PartnerBackend = {
   async loadAll() {
     const sb = await getSupabase();
     const data = must(await sb.from("partners").select(
-      "id, slug, name_fr, name_en, short_name, website, website_verified, description_fr, description_en, description_validated, status, updated_at, logo_id, media_assets(storage_path, usage_permission), partner_internal(admin_note), partner_editions(edition_id, categories, contribution_fr, contribution_en, contribution_documented, display_order, partner_evidence(evidence_reference))",
+      "id, slug, name_fr, name_en, name_ar, short_name, website, website_verified, description_fr, description_en, description_ar, description_validated, status, updated_at, logo_id, media_assets(storage_path, usage_permission), partner_internal(admin_note), partner_editions(edition_id, categories, contribution_fr, contribution_en, contribution_ar, contribution_documented, display_order, partner_evidence(evidence_reference))",
     ));
     return (data as unknown as FullRow[]).map(mapFull);
   },
@@ -124,12 +124,12 @@ export const supabaseBackend: PartnerBackend = {
       const path = `${p.slug}/${Date.now()}.${ext}`;
       const up = await sb.storage.from("logos").upload(path, logoFile, { contentType: logoFile.type, upsert: false });
       if (up.error) throw new Error(up.error.message);
-      const m = must(await sb.from("media_assets").insert({ storage_path: path, mime_type: logoFile.type, alt_fr: p.name.fr, alt_en: p.name.en, usage_permission: p.logoUsage === "authorised" ? "authorised" : "to_confirm" }).select("id").single()) as { id: string };
+      const m = must(await sb.from("media_assets").insert({ storage_path: path, mime_type: logoFile.type, alt_fr: p.name.fr, alt_en: p.name.en, alt_ar: p.name.ar || null, usage_permission: p.logoUsage === "authorised" ? "authorised" : "to_confirm" }).select("id").single()) as { id: string };
       logoId = m.id;
     }
     const row: Record<string, unknown> = {
-      slug: p.slug, name_fr: p.name.fr, name_en: p.name.en, short_name: p.shortName ?? null, website: p.website ?? null, website_verified: p.websiteVerified,
-      description_fr: p.description?.fr || null, description_en: p.description?.en || null, description_validated: p.descriptionValidated,
+      slug: p.slug, name_fr: p.name.fr, name_en: p.name.en, name_ar: p.name.ar || null, short_name: p.shortName ?? null, website: p.website ?? null, website_verified: p.websiteVerified,
+      description_fr: p.description?.fr || null, description_en: p.description?.en || null, description_ar: p.description?.ar || null, description_validated: p.descriptionValidated,
     };
     if (logoId) row.logo_id = logoId;
     let id = p.id;
@@ -143,10 +143,10 @@ export const supabaseBackend: PartnerBackend = {
     for (const e of p.editions) {
       // Order matters: the database refuses "documented" without evidence on file,
       // and evidence needs the edition row to exist first.
-      must(await sb.from("partner_editions").upsert({ partner_id: id, edition_id: e.edition, categories: [], contribution_fr: null, contribution_en: null, contribution_documented: false, display_order: e.displayOrder }, { onConflict: "partner_id,edition_id", ignoreDuplicates: true }));
+      must(await sb.from("partner_editions").upsert({ partner_id: id, edition_id: e.edition, categories: [], contribution_fr: null, contribution_en: null, contribution_ar: null, contribution_documented: false, display_order: e.displayOrder }, { onConflict: "partner_id,edition_id", ignoreDuplicates: true }));
       if (e.evidence?.trim()) must(await sb.from("partner_evidence").upsert({ partner_id: id, edition_id: e.edition, evidence_reference: e.evidence.trim() }));
       must(await sb.from("partner_editions").update({
-        categories: e.categories, contribution_fr: e.contribution?.fr || null, contribution_en: e.contribution?.en || null,
+        categories: e.categories, contribution_fr: e.contribution?.fr || null, contribution_en: e.contribution?.en || null, contribution_ar: e.contribution?.ar || null,
         contribution_documented: e.contributionDocumented, display_order: e.displayOrder,
       }).match({ partner_id: id, edition_id: e.edition }));
       // Remove evidence only after the edition no longer relies on it.

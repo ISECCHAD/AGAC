@@ -1,17 +1,18 @@
+import type { Locale } from "@/i18n/locale";
 import { getSupabase } from "@/lib/supabase";
 import type { OpportunityKind } from "@/content/library";
 import type { EditorialStatus } from "@/lib/content";
 
 export type Opportunity = {
-  id: string; slug: string; kind: OpportunityKind; title_fr: string; title_en: string;
-  summary_fr: string | null; summary_en: string | null; eligibility_fr: string | null; eligibility_en: string | null;
+  id: string; slug: string; kind: OpportunityKind; title_fr: string; title_en: string; title_ar?: string | null;
+  summary_fr: string | null; summary_en: string | null; summary_ar?: string | null; eligibility_fr: string | null; eligibility_en: string | null; eligibility_ar?: string | null;
   organiser: string; official_url: string | null; deadline: string | null; rolling: boolean;
   geographies: string[]; themes: string[]; languages: string[]; source_checked_on: string | null;
   status: EditorialStatus; published_at: string | null; updated_at: string;
 };
 
 const must = <T,>(r: { data: T; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data; };
-const COLS = "id, slug, kind, title_fr, title_en, summary_fr, summary_en, eligibility_fr, eligibility_en, organiser, official_url, deadline, rolling, geographies, themes, languages, source_checked_on, status, published_at, updated_at";
+const COLS = "id, slug, kind, title_fr, title_en, title_ar, summary_fr, summary_en, summary_ar, eligibility_fr, eligibility_en, eligibility_ar, organiser, official_url, deadline, rolling, geographies, themes, languages, source_checked_on, status, published_at, updated_at";
 
 /** Whole days from today (local date) to an ISO date; negative once passed. */
 export function daysUntil(iso: string, today = new Date()): number {
@@ -67,7 +68,7 @@ export type AssistantError = "sign_in_required" | "quota" | "not_configured" | "
 
 export const assistantApi = {
   /** Calls the server function with the user's session token. The Anthropic key exists only on the server. */
-  async ask(question: string, lang: "fr" | "en"): Promise<{ ok: true; reply: AssistantReply } | { ok: false; error: AssistantError }> {
+  async ask(question: string, lang: Locale): Promise<{ ok: true; reply: AssistantReply } | { ok: false; error: AssistantError }> {
     const sb = await getSupabase();
     const { data, error } = await sb.functions.invoke("assistant", { body: { question, lang } });
     if (!error) return { ok: true, reply: data as AssistantReply };

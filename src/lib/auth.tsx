@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locale";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { BACKEND, getSupabase } from "./supabase";
@@ -5,7 +6,7 @@ import { partnerStore } from "./partnerStore";
 
 export type AppRole = "learner" | "leader" | "researcher" | "expert" | "trainer" | "partner" | "editor" | "admin";
 export type Profile = {
-  id: string; display_name: string; preferred_locale: "fr" | "en"; country_code: string | null; bio: string | null;
+  id: string; display_name: string; preferred_locale: Locale; country_code: string | null; bio: string | null;
   visibility: "private" | "members" | "public"; consent_directory: boolean; consent_messaging: boolean;
   headline?: string | null; organisation?: string | null; expertise?: string[]; languages?: string[];
 };
@@ -23,7 +24,7 @@ type AuthState = {
   isAdmin: boolean;
   signIn(email: string, password: string): Promise<Result>;
   sendMagicLink(email: string, redirectTo: string): Promise<Result>;
-  signUp(email: string, password: string, displayName: string, locale: "fr" | "en", redirectTo: string): Promise<Result & { needsConfirmation?: boolean }>;
+  signUp(email: string, password: string, displayName: string, locale: Locale, redirectTo: string): Promise<Result & { needsConfirmation?: boolean }>;
   resetPassword(email: string, redirectTo: string): Promise<Result>;
   signOut(): Promise<void>;
   updateProfile(patch: Partial<Omit<Profile, "id">>): Promise<Result>;

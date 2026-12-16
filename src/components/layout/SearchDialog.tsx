@@ -1,3 +1,4 @@
+import { field } from "@/i18n/field";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpenText, Building2, FileText, Gauge, GraduationCap, Lightbulb, MessagesSquare, Newspaper, Search, UserRound } from "lucide-react";
@@ -51,13 +52,13 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   const index = useMemo<Hit[]>(() => [
     ...NAV.map((n) => ({ id: "nav-" + n.key, group: "page" as const, title: t(n.label), hint: "", href: to(n.key) })),
-    { id: "nav-archive", group: "page", title: "AGAC 2025", hint: lang === "fr" ? "Archive de l'édition" : "Edition archive", href: to("archive") },
+    { id: "nav-archive", group: "page", title: "AGAC 2025", hint: lang === "ar" ? "أرشيف الدورة" : lang === "fr" ? "Archive de l'édition" : "Edition archive", href: to("archive") },
     ...PILLARS.map((p) => ({ id: "pl-" + p.id, group: "page" as const, title: t(p.name), hint: t(p.tagline), href: to(p.route) })),
     ...INDICATORS.map((i) => ({ id: "ind-" + i.id, group: "indicator" as const, title: t(i.name), hint: `${t(THEME_LABEL[i.theme])} · ${i.source.name}`, href: to("intelligence") + "#" + i.id })),
     ...partnerStore.publishedFor("2025").map((p) => ({ id: "pt-" + p.id, group: "partner" as const, title: t(p.name), hint: "AGAC 2025", href: to("partners", p.slug) })),
-    ...(remote.courses ?? []).map((c) => ({ id: "co-" + c.id, group: "course" as const, title: pick(c, lang).text, hint: (lang === "fr" ? c.summary_fr || c.summary_en : c.summary_en || c.summary_fr) ?? "", href: to("formation", c.slug) })),
+    ...(remote.courses ?? []).map((c) => ({ id: "co-" + c.id, group: "course" as const, title: pick(c, lang).text, hint: field(c, "summary", lang).text ?? "", href: to("formation", c.slug) })),
     ...(remote.opportunities ?? []).map((o) => ({ id: "op-" + o.id, group: "opportunity" as const, title: pick(o, lang).text, hint: o.organiser, href: to("innovation", o.slug) })),
-    ...(remote.communities ?? []).map((c) => ({ id: "cm-" + c.id, group: "community" as const, title: lang === "fr" ? c.name_fr : c.name_en, hint: (lang === "fr" ? c.description_fr : c.description_en)?.slice(0, 120) ?? "", href: to("connect", c.slug) })),
+    ...(remote.communities ?? []).map((c) => ({ id: "cm-" + c.id, group: "community" as const, title: field(c, "name", lang).text, hint: field(c, "description", lang).text?.slice(0, 120) ?? "", href: to("connect", c.slug) })),
     ...(remote.people ?? []).map((d) => ({ id: "pe-" + d.id, group: "person" as const, title: d.display_name, hint: [d.headline, d.organisation].filter(Boolean).join(", "), href: `${to("connect")}?q=${encodeURIComponent(d.display_name)}#dir-title` })),
     ...(remote.publications ?? []).map((p) => ({ id: "pu-" + p.id, group: "publication" as const, title: p.title, hint: [p.authors.join(", "), p.publisher].filter(Boolean).join(", "), href: to("datalab", p.slug) })),
     ...(remote.articles ?? []).map((a) => ({ id: "ar-" + a.id, group: "article" as const, title: a.title, hint: a.summary ?? "", href: to("news", a.slug) })),
@@ -72,8 +73,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   const go = (h: Hit) => { onClose(); nav(h.href); };
   const icon = { page: FileText, indicator: Gauge, partner: Building2, article: Newspaper, publication: BookOpenText, course: GraduationCap, community: MessagesSquare, person: UserRound, opportunity: Lightbulb };
-  const groupLabel = { page: { fr: "Page", en: "Page" }, indicator: { fr: "Indicateur", en: "Indicator" }, partner: { fr: "Partenaire", en: "Partner" },
-    article: { fr: "Article", en: "Article" }, publication: { fr: "Document", en: "Document" }, course: { fr: "Formation", en: "Course" }, community: { fr: "Communauté", en: "Community" }, person: { fr: "Membre", en: "Member" }, opportunity: { fr: "Opportunité", en: "Opportunity" } };
+  const groupLabel = { page: { fr: "Page", en: "Page", ar: "صفحة" }, indicator: { fr: "Indicateur", en: "Indicator", ar: "مؤشر" }, partner: { fr: "Partenaire", en: "Partner", ar: "شريك" },
+    article: { fr: "Article", en: "Article", ar: "مقال" }, publication: { fr: "Document", en: "Document", ar: "وثيقة" }, course: { fr: "Formation", en: "Course", ar: "دورة تدريبية" }, community: { fr: "Communauté", en: "Community", ar: "مجتمع" }, person: { fr: "Membre", en: "Member", ar: "عضو" }, opportunity: { fr: "Opportunité", en: "Opportunity", ar: "فرصة" } };
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={t(UI.search)}
@@ -98,7 +99,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           return (
             <li key={h.id} id={h.id} role="option" aria-selected={i === active}>
               <button type="button" onMouseEnter={() => setActive(i)} onClick={() => go(h)}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left ${i === active ? "bg-canopy/[0.07]" : ""}`}>
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start ${i === active ? "bg-canopy/[0.07]" : ""}`}>
                 <Icon aria-hidden className="size-4 shrink-0 text-moss-ink" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-small font-medium text-ink">{h.title}</span>

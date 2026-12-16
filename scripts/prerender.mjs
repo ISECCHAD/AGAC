@@ -38,22 +38,23 @@ const rawSite = (process.env.VITE_SITE_URL ?? env.VITE_SITE_URL ?? "").trim().re
 const SITE = /^https:\/\/[^/\s]+$/.test(rawSite) ? rawSite : "";
 if (rawSite && !SITE) console.warn(`prerender: VITE_SITE_URL "${rawSite}" ignored (must be https://host, no path)`);
 
-// Public pages, by localised slug (mirrors src/i18n/routes.ts; checked against it below).
+// Public pages, by localised slug [fr, en, ar] (mirrors src/i18n/routes.ts; checked against it below).
 const PUBLIC = {
-  home: ["", ""], about: ["a-propos", "about"], intelligence: ["intelligence-climatique", "climate-intelligence"],
-  formation: ["formation", "learning"], datalab: ["data-lab", "data-lab"], connect: ["connect", "connect"],
-  innovation: ["innovation-opportunites", "innovation-opportunities"], partners: ["partenaires", "partners"],
-  archive: ["agac-2025", "agac-2025"], news: ["actualites", "news"], contact: ["contact", "contact"],
-  explore: ["explorer", "explore"], assistant: ["assistant", "assistant"],
-  privacy: ["confidentialite", "privacy"],
+  home: ["", "", ""], about: ["a-propos", "about", "about"], intelligence: ["intelligence-climatique", "climate-intelligence", "climate-intelligence"],
+  formation: ["formation", "learning", "learning"], datalab: ["data-lab", "data-lab", "data-lab"], connect: ["connect", "connect", "connect"],
+  innovation: ["innovation-opportunites", "innovation-opportunities", "innovation-opportunities"], partners: ["partenaires", "partners", "partners"],
+  archive: ["agac-2025", "agac-2025", "agac-2025"], news: ["actualites", "news", "news"], contact: ["contact", "contact", "contact"],
+  explore: ["explorer", "explore", "explore"], assistant: ["assistant", "assistant", "assistant"],
+  privacy: ["confidentialite", "privacy", "privacy"],
 };
 // Never indexed: sign-in, workspace, admin. Kept in step with the pages' noindex flags.
 const DISALLOW = ["/fr/connexion", "/en/sign-in", "/fr/inscription", "/en/sign-up", "/fr/nouveau-mot-de-passe",
-  "/en/new-password", "/fr/espace", "/en/workspace", "/fr/admin/", "/en/admin/", "/fr/systeme-de-design", "/en/design-system"];
+  "/en/new-password", "/fr/espace", "/en/workspace", "/fr/admin/", "/en/admin/", "/fr/systeme-de-design", "/en/design-system",
+  "/ar/sign-in", "/ar/sign-up", "/ar/new-password", "/ar/workspace", "/ar/admin/", "/ar/design-system"];
 
 const routesSrc = readFileSync("src/i18n/routes.ts", "utf8");
-for (const [key, [fr, en]] of Object.entries(PUBLIC)) {
-  if (!routesSrc.includes(`${key}: { fr: "${fr}", en: "${en}" }`)) {
+for (const [key, [fr, en, ar]] of Object.entries(PUBLIC)) {
+  if (!routesSrc.includes(`${key}: { fr: "${fr}", en: "${en}", ar: "${ar}" }`)) {
     console.error(`prerender: route "${key}" no longer matches src/i18n/routes.ts; update PUBLIC`);
     process.exit(1);
   }
@@ -107,6 +108,7 @@ async function capture(path) {
       .map((el) => el.outerHTML.replace(' data-seo=""', " data-seo"));
     return {
       lang: document.documentElement.lang,
+      dir: document.documentElement.dir || "ltr",
       title: document.title,
       description: document.querySelector('meta[name="description"]')?.content ?? "",
       noindex: !!document.querySelector('meta[name="robots"][content*="noindex"]'),
@@ -118,7 +120,7 @@ async function capture(path) {
 
 function render(head) {
   let html = template
-    .replace(/<html lang="[^"]*">/, `<html lang="${esc(head.lang)}">`)
+    .replace(/<html lang="[^"]*">/, `<html lang="${esc(head.lang)}" dir="${esc(head.dir)}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(head.title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(head.description)}$2`);
   // Fetch this page's own code in parallel with the entry script instead of after it.
@@ -128,7 +130,7 @@ function render(head) {
 }
 
 const queue = [];
-for (const [fr, en] of Object.values(PUBLIC)) queue.push(`/fr${fr ? "/" + fr : ""}`, `/en${en ? "/" + en : ""}`);
+for (const [fr, en, ar] of Object.values(PUBLIC)) queue.push(`/fr${fr ? "/" + fr : ""}`, `/en${en ? "/" + en : ""}`, `/ar${ar ? "/" + ar : ""}`);
 const seen = new Set(queue);
 const written = [];
 try {
@@ -137,9 +139,9 @@ try {
     const head = await capture(path);
     // Partner profiles: follow only the links the partners page itself shows, so the
     // app's own publication rules decide which partners appear.
-    if (/^\/(fr\/partenaires|en\/partners)$/.test(path)) {
+    if (/^\/(fr\/partenaires|en\/partners|ar\/partners)$/.test(path)) {
       for (const href of head.links.map((h) => (h ?? "").replace(BASE.slice(0, -1), ""))) {
-        if (/^\/(fr\/partenaires|en\/partners)\/[a-z0-9-]+$/.test(href ?? "") && !seen.has(href)) { seen.add(href); queue.push(href); }
+        if (/^\/(fr\/partenaires|en\/partners|ar\/partners)\/[a-z0-9-]+$/.test(href ?? "") && !seen.has(href)) { seen.add(href); queue.push(href); }
       }
     }
     if (head.noindex && !KEEP_NOINDEX) continue;
@@ -147,7 +149,7 @@ try {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, render(head));
     // GitHub Pages answers "/fr" with "/fr/" when a "fr/" folder exists: serve the page there too.
-    if (BODY && /^\/(fr|en)$/.test(path)) { mkdirSync(join(OUT, path.slice(1)), { recursive: true }); writeFileSync(join(OUT, path.slice(1), "index.html"), render(head)); }
+    if (BODY && /^\/(fr|en|ar)$/.test(path)) { mkdirSync(join(OUT, path.slice(1)), { recursive: true }); writeFileSync(join(OUT, path.slice(1), "index.html"), render(head)); }
     written.push({ path, head });
   }
 } finally {

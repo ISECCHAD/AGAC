@@ -75,7 +75,7 @@ const noticeMap: Record<NoticeTone, { cls: string; Icon: typeof Info }> = {
 export function Notice({ tone = "info", title, children, className }: { tone?: NoticeTone; title?: ReactNode; children: ReactNode; className?: string }) {
   const { cls, Icon } = noticeMap[tone];
   return (
-    <div role="note" className={cn("flex gap-3 rounded-md border-l-[3px] border px-4 py-3 text-small", cls, className)}>
+    <div role="note" className={cn("flex gap-3 rounded-md border-s-[3px] border px-4 py-3 text-small", cls, className)}>
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-secondary" />
       <div className="space-y-1">
         {title && <p className="font-semibold text-ink">{title}</p>}

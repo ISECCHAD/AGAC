@@ -3,6 +3,8 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource-variable/source-serif-4/wght.css";
+// Arabic glyphs only: unicode-range means French and English pages never download it.
+import "@fontsource-variable/noto-sans-arabic/wght.css";
 import "@/styles/index.css";
 import App from "./App";
 

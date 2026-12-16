@@ -24,7 +24,7 @@ export function Footer() {
       <div className="container relative py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="space-y-5">
-            <img src={asset("/brand/agac-logo-500.webp")} alt="AGAC, Académie de Gouvernance et d'Activisme Climatique" width={240} height={87} loading="lazy" className="h-auto w-60 rounded-md" />
+            <img src={asset("/brand/agac-logo-500.webp")} alt="AGAC, Académie de Gouvernance et d'Activisme Climatique" lang="fr" width={240} height={87} loading="lazy" className="h-auto w-60 rounded-md" />
             <p className="max-w-sm text-small text-ink-inverse-muted">{t(UI.positioning)}</p>
             <p className="max-w-sm font-display text-small font-semibold text-lime">{t(UI.signature)}</p>
           </div>
@@ -39,16 +39,16 @@ export function Footer() {
             {col(t(UI.footerResources), [
               { href: to("news"), text: label("news") },
               { href: to("design"), text: t(UI.designSystem) },
-              { href: to("privacy"), text: lang === "fr" ? "Confidentialité" : "Privacy" },
+              { href: to("privacy"), text: lang === "ar" ? "الخصوصية" : lang === "fr" ? "Confidentialité" : "Privacy" },
               { href: to("signin"), text: t(UI.signIn) },
             ])}
           </div>
         </div>
-        <p className="mt-12 max-w-3xl border-l-2 border-leaf/50 pl-4 text-caption text-ink-inverse-muted">{t(UI.footerTransparency)}</p>
+        <p className="mt-12 max-w-3xl border-s-2 border-leaf/50 ps-4 text-caption text-ink-inverse-muted">{t(UI.footerTransparency)}</p>
         <div className="mt-8 flex flex-col gap-4 border-t border-line-inverse pt-6 text-caption text-ink-inverse-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} AGAC, {t(UI.institution)}. {t(UI.rights)}</p>
           <div className="flex items-center gap-4">
-            <span className="font-semibold tracking-[0.18em] text-leaf">{lang === "fr" ? "LA NATURE RENCONTRE L'INTELLIGENCE" : "NATURE MEETS INTELLIGENCE"}</span>
+            <span className="font-semibold tracking-[0.18em] text-leaf">{lang === "ar" ? "حين تلتقي الطبيعة بالذكاء" : lang === "fr" ? "LA NATURE RENCONTRE L'INTELLIGENCE" : "NATURE MEETS INTELLIGENCE"}</span>
             <LangSwitch dark />
           </div>
         </div>

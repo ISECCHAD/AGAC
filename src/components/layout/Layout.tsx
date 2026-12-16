@@ -21,7 +21,7 @@ export function Layout() {
     <LocaleProvider lang={lang}>
       {PREVIEW && (
         <p className="bg-lime px-4 py-2 text-center text-caption font-semibold text-canopy">
-          {lang === "fr"
+          {lang === "ar" ? "نسخة عرض تجريبية. الموقع الرسمي لم يُطلق بعد. الحسابات والمساعد والمحتويات المنشورة غير مفعّلة." : lang === "fr"
             ? "Aperçu de démonstration. Le site officiel n'est pas encore en service. Les comptes, l'assistant et les contenus publiés ne sont pas actifs."
             : "Demonstration preview. The official site is not live yet. Accounts, the assistant and published content are not active."}
         </p>

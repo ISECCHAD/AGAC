@@ -48,19 +48,20 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.error) return this.props.children;
     const fr = this.props.lang === "fr";
+    const ar = this.props.lang === "ar";
     return (
       <div role="alert" className="container max-w-lg space-y-4 py-24">
-        <h1 className="text-h1">{fr ? "Cette page n'a pas pu s'afficher" : "This page could not be displayed"}</h1>
+        <h1 className="text-h1">{ar ? "تعذّر عرض هذه الصفحة" : fr ? "Cette page n'a pas pu s'afficher" : "This page could not be displayed"}</h1>
         <p className="text-ink-secondary">
           {this.state.chunk
-            ? fr ? "Une nouvelle version de la plateforme a peut-être été publiée. Rechargez la page pour l'obtenir." : "A new version of the platform may have been released. Reload the page to get it."
-            : fr ? "Une erreur inattendue s'est produite. Rechargez la page ou revenez à l'accueil." : "An unexpected error occurred. Reload the page or go back to the home page."}
+            ? ar ? "ربما صدرت نسخة جديدة من المنصة. أعد تحميل الصفحة للحصول عليها." : fr ? "Une nouvelle version de la plateforme a peut-être été publiée. Rechargez la page pour l'obtenir." : "A new version of the platform may have been released. Reload the page to get it."
+            : ar ? "حدث خطأ غير متوقع. أعد تحميل الصفحة أو عد إلى الصفحة الرئيسية." : fr ? "Une erreur inattendue s'est produite. Rechargez la page ou revenez à l'accueil." : "An unexpected error occurred. Reload the page or go back to the home page."}
         </p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={btn("primary", "md")} onClick={() => window.location.reload()}>
-            {fr ? "Recharger la page" : "Reload the page"}
+            {ar ? "إعادة تحميل الصفحة" : fr ? "Recharger la page" : "Reload the page"}
           </button>
-          <a className={btn("secondary", "md")} href={`${BASE}/${this.props.lang}`}>{fr ? "Retour à l'accueil" : "Back to home"}</a>
+          <a className={btn("secondary", "md")} href={`${BASE}/${this.props.lang}`}>{ar ? "العودة إلى الرئيسية" : fr ? "Retour à l'accueil" : "Back to home"}</a>
         </div>
       </div>
     );

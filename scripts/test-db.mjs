@@ -453,5 +453,36 @@ const auditLearner = await as("authenticated", P7_MEMBER, `select count(*)::int 
 const auditAdmin = await as("authenticated", P7_ADMIN, `select count(*)::int n from audit_logs`);
 ok((auditAnon.error || auditAnon.rows[0].n === 0) && auditLearner.rows?.[0]?.n === 0 && auditAdmin.rows?.[0]?.n > 0, "audit log readable by admins only (visitors and members see nothing)");
 
+
+// ================= Arabic, third language (0011) =================
+{
+  const AD = (sql, p) => as("authenticated", P7_ADMIN, sql, p);
+  const AR_COLS = { partners: ["name_ar", "description_ar"], partner_editions: ["contribution_ar"], publications: ["abstract_ar"],
+    courses: ["title_ar", "summary_ar", "description_ar", "prerequisites_ar"], course_modules: ["title_ar", "body_ar"],
+    communities: ["name_ar", "description_ar"], opportunities: ["title_ar", "summary_ar", "eligibility_ar"],
+    quiz_questions: ["prompt_ar"], quiz_options: ["label_ar"], certificates: ["course_title_ar"], media_assets: ["alt_ar"] };
+  const cols = (await db.query(`select table_name, column_name, is_nullable from information_schema.columns where table_schema = 'public' and column_name like '%\\_ar' escape '\\'`)).rows;
+  const missing = Object.entries(AR_COLS).flatMap(([t, cs]) => cs.filter((c) => !cols.some((r) => r.table_name === t && r.column_name === c && r.is_nullable === "YES")).map((c) => t + "." + c));
+  ok(missing.length === 0, "0011: optional Arabic columns on every translatable table" + (missing.length ? ": missing " + missing.join(", ") : ""));
+  ok((await one(`select count(*)::int n from partners where name_ar is not null`)).n === 0, "0011: no existing row was changed");
+  const AR_USER = await mk("ar-user@example.org", { locale: "ar" });
+  ok((await one(`select preferred_locale from profiles where id = '${AR_USER}'`)).preferred_locale === "ar", "0011: sign-up keeps Arabic as the preferred language");
+  ok(!(await as("authenticated", AR_USER, `update profiles set preferred_locale = 'en' where id = '${AR_USER}'`)).error, "0011: members can still change their language");
+  ok(!!(await db.query(`update profiles set preferred_locale = 'de' where id = '${AR_USER}'`).then(() => null, (e) => e)), "0011: unknown languages still refused");
+  const art = await AD(`insert into articles (translation_group, locale, slug, title, body, category) values (gen_random_uuid(), 'ar', 'tahlil', 'تحليل', 'نص', 'news') returning id`);
+  ok(!art.error, "0011: staff can write an Arabic article" + (art.error ? ": " + art.error : ""));
+  ok((await one(`select pg_get_constraintdef(oid) d from pg_constraint where conname = 'articles_locale_check'`)).d.includes("'ar'"), "0011: article language may be Arabic");
+  await db.query(`update partners set name_ar = 'جمهورية تشاد' where slug = (select slug from partners where status = 'published' order by slug limit 1)`);
+  const pp = (await anon(`select name_ar, description_ar, contribution_ar, alt_ar from public_partners where name_ar is not null`)).rows;
+  ok(pp?.length > 0 && pp[0].name_ar === "جمهورية تشاد", "0011: public_partners returns the Arabic name");
+  ok((await anon(`select count(*)::int n from public_partners where description_ar is not null`)).rows?.[0]?.n === 0, "0011: unvalidated Arabic descriptions stay hidden");
+  const v11 = (await anon(`select * from verify_certificate('${code}')`)).rows?.[0];
+  ok(v11 && "course_title_ar" in v11 && v11.holder_name, "0011: certificate check still public, with the Arabic course title");
+  const sq = await AD(`select save_quiz('${M1}', $1::jsonb) as id`, [JSON.stringify({ questions: [{ prompt_fr: "Q ?", prompt_en: "Q?", prompt_ar: " سؤال؟ ", options: [{ label_fr: "Oui", label_en: "Yes", label_ar: "نعم", is_correct: true }, { label_fr: "Non", label_en: "No", is_correct: false }] }] })]);
+  ok(!sq.error, "0011: quiz editor saves Arabic text" + (sq.error ? ": " + sq.error : ""));
+  const qa = (await AD(`select q.prompt_ar, array_agg(o.label_ar order by o.position) l from quiz_questions q join quiz_options o on o.question_id = q.id join quizzes z on z.id = q.quiz_id where z.module_id = '${M1}' group by q.prompt_ar`)).rows?.[0];
+  ok(qa?.prompt_ar === "سؤال؟" && qa.l[0] === "نعم" && qa.l[1] === null, "0011: Arabic prompt trimmed, empty Arabic option stored as null");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

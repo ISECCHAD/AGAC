@@ -1,3 +1,4 @@
+import { intlLocale } from "@/i18n/locale";
 import { ArrowRight, BookOpen, GraduationCap, Lightbulb } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -22,19 +23,20 @@ type ColumnState = { status: "unavailable" | "loading" | "error" | "ready"; item
 export function PlatformHighlights() {
   const { lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const [ref, near] = useInView<HTMLDivElement>("0px 0px 400px 0px");
   // Without a backend there is nothing to fetch: say so at once (also in the pre-rendered HTML).
   const show = (el: ReactNode) => !CONTENT_AVAILABLE ? <List state={{ status: "unavailable" }} empty="" /> : near ? el : <Placeholder />;
   return (
     <div ref={ref} className="grid gap-6 lg:grid-cols-3">
-      <Column space="formation" icon={GraduationCap} title={fr ? "Programmes" : "Programmes"}>
-        {show(<Courses empty={fr ? "Aucune formation n'est publiée pour le moment." : "No course is published yet."} />)}
+      <Column space="formation" icon={GraduationCap} title={ar ? "البرامج" : fr ? "Programmes" : "Programmes"}>
+        {show(<Courses empty={ar ? "لم تُنشر أي دورة تدريبية بعد." : fr ? "Aucune formation n'est publiée pour le moment." : "No course is published yet."} />)}
       </Column>
-      <Column space="datalab" icon={BookOpen} title={fr ? "Savoirs et recherche" : "Knowledge and research"}>
-        {show(<Publications empty={fr ? "Aucune publication n'est en ligne pour le moment." : "No publication is online yet."} />)}
+      <Column space="datalab" icon={BookOpen} title={ar ? "المعرفة والبحث" : fr ? "Savoirs et recherche" : "Knowledge and research"}>
+        {show(<Publications empty={ar ? "لم يُنشر أي منشور بعد." : fr ? "Aucune publication n'est en ligne pour le moment." : "No publication is online yet."} />)}
       </Column>
-      <Column space="innovation" icon={Lightbulb} title={fr ? "Innovation des jeunes" : "Youth innovation"}>
-        {show(<Opportunities empty={fr ? "Aucune opportunité ouverte n'est publiée pour le moment." : "No open opportunity is published yet."} />)}
+      <Column space="innovation" icon={Lightbulb} title={ar ? "ابتكار الشباب" : fr ? "Innovation des jeunes" : "Youth innovation"}>
+        {show(<Opportunities empty={ar ? "لم تُنشر أي فرصة مفتوحة بعد." : fr ? "Aucune opportunité ouverte n'est publiée pour le moment." : "No open opportunity is published yet."} />)}
       </Column>
     </div>
   );
@@ -52,7 +54,7 @@ function Column({ space, icon: Icon, title, children }: {
       <h3 id={headingId} className="mt-2 flex items-center gap-2 text-h3"><Icon aria-hidden className="size-5 text-moss-ink" />{title}</h3>
       <div className="mt-5 flex-1">{children}</div>
       <Link to={to(space as RouteKey)} className="mt-6 inline-flex min-h-6 items-center gap-1.5 text-small font-semibold text-canopy hover:underline">
-        {lang === "fr" ? `Ouvrir ${t(pillar.name)}` : `Open ${t(pillar.name)}`}<ArrowRight aria-hidden className="size-4" />
+        {lang === "ar" ? `فتح ${t(pillar.name)}` : lang === "fr" ? `Ouvrir ${t(pillar.name)}` : `Open ${t(pillar.name)}`}<ArrowRight aria-hidden className="size-4" />
       </Link>
     </section>
   );
@@ -66,11 +68,12 @@ function Placeholder() {
 function List({ state, empty }: { state: ColumnState; empty: string }) {
   const { lang } = useLocale();
   const fr = lang === "fr";
-  if (state.status === "loading") return <div role="status" aria-label={fr ? "Chargement" : "Loading"}><Placeholder /></div>;
+  const ar = lang === "ar";
+  if (state.status === "loading") return <div role="status" aria-label={ar ? "جارٍ التحميل" : fr ? "Chargement" : "Loading"}><Placeholder /></div>;
   if (state.status === "unavailable")
-    return <p className="text-small text-ink-secondary">{fr ? "Les contenus publiés s'afficheront ici dès la mise en service de la plateforme." : "Published content will appear here once the platform is live."}</p>;
+    return <p className="text-small text-ink-secondary">{ar ? "ستظهر المحتويات المنشورة هنا فور تشغيل المنصة." : fr ? "Les contenus publiés s'afficheront ici dès la mise en service de la plateforme." : "Published content will appear here once the platform is live."}</p>;
   if (state.status === "error")
-    return <p className="text-small text-ink-secondary">{fr ? "Ce contenu n'a pas pu être chargé. Ouvrez l'espace pour réessayer." : "This content could not be loaded. Open the space to try again."}</p>;
+    return <p className="text-small text-ink-secondary">{ar ? "تعذّر تحميل هذا المحتوى. افتح الفضاء للمحاولة مجددًا." : fr ? "Ce contenu n'a pas pu être chargé. Ouvrez l'espace pour réessayer." : "This content could not be loaded. Open the space to try again."}</p>;
   if (!state.items?.length) return <p className="text-small text-ink-secondary">{empty}</p>;
   return (
     <ul className="divide-y hairline">
@@ -110,11 +113,11 @@ function Publications({ empty }: { empty: string }) {
 function Opportunities({ empty }: { empty: string }) {
   const { to, lang } = useLocale();
   const s = useAsync(() => innovationApi.publicOpportunities(), []);
-  const fmt = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const fmt = new Intl.DateTimeFormat(intlLocale(lang), { day: "numeric", month: "long", year: "numeric" });
   const items = s.data?.filter((o) => deadlineState(o) !== "closed").slice(0, 3).map((o) => {
     const title = pick(o, lang);
-    const when = o.rolling || !o.deadline ? (lang === "fr" ? "candidatures au fil de l'eau" : "rolling applications")
-      : (lang === "fr" ? `date limite : ${fmt.format(new Date(o.deadline + "T12:00:00Z"))}` : `deadline: ${fmt.format(new Date(o.deadline + "T12:00:00Z"))}`);
+    const when = o.rolling || !o.deadline ? (lang === "ar" ? "الترشيحات مفتوحة باستمرار" : lang === "fr" ? "candidatures au fil de l'eau" : "rolling applications")
+      : (lang === "ar" ? `آخر أجل: ${fmt.format(new Date(o.deadline + "T12:00:00Z"))}` : lang === "fr" ? `date limite : ${fmt.format(new Date(o.deadline + "T12:00:00Z"))}` : `deadline: ${fmt.format(new Date(o.deadline + "T12:00:00Z"))}`);
     return { key: o.id, href: to("innovation", o.slug), title: title.text, titleLang: title.lang !== lang ? title.lang : undefined,
       meta: [labelOf(OPP_KIND, o.kind, lang), o.organiser, when].join(" · ") };
   });

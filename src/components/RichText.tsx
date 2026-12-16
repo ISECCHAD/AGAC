@@ -36,8 +36,8 @@ export function RichText({ source, className, lang }: { source: string; classNam
         if (b.startsWith("### ")) return <h3 key={k} className="pt-2 text-h3">{inline(b.slice(4), k)}</h3>;
         if (b.startsWith("## ")) return <h2 key={k} className="pt-4 text-h2">{inline(b.slice(3), k)}</h2>;
         const lines = b.split("\n");
-        if (lines.every((l) => /^[-*] /.test(l))) return <ul key={k} className="list-disc space-y-1 pl-6">{lines.map((l, j) => <li key={j}>{inline(l.slice(2), k + j)}</li>)}</ul>;
-        if (lines.every((l) => l.startsWith("> "))) return <blockquote key={k} className="border-l-2 border-leaf pl-5 text-ink-secondary">{inline(lines.map((l) => l.slice(2)).join(" "), k)}</blockquote>;
+        if (lines.every((l) => /^[-*] /.test(l))) return <ul key={k} className="list-disc space-y-1 ps-6">{lines.map((l, j) => <li key={j}>{inline(l.slice(2), k + j)}</li>)}</ul>;
+        if (lines.every((l) => l.startsWith("> "))) return <blockquote key={k} className="border-s-2 border-leaf ps-5 text-ink-secondary">{inline(lines.map((l) => l.slice(2)).join(" "), k)}</blockquote>;
         return <p key={k}>{lines.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{inline(l, k + j)}</Fragment>)}</p>;
       })}
     </div>
