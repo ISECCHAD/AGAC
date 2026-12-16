@@ -100,3 +100,7 @@ who has to act: *ISEC CHAD* for decisions and content, *Tech* for whoever deploy
 
 - [ ] Before opening micro-grants and catalytic financing: adopt and publish its rules, eligibility criteria, selection committee, application process and documented sources of financing. Until then the site shows them as "in preparation", with no application or donation form and no amount.
 - [ ] Redeploy the assistant edge function (`supabase functions deploy assistant`) so its answers mention that financing is in preparation.
+
+## AGAC Connect: AI for public governance (in preparation)
+
+- [ ] AGAC AI Policy Engine, Digital Twin for Climate and Youth in Africa, Digital Identity Framework and AGAC Diplomatic Corps are shown as "planned" in `src/content/governanceAI.ts`. Change a status to "live" only once the component is actually in service, with its sources, method and data protection documented.

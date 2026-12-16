@@ -94,6 +94,10 @@ export const PILLARS: Pillar[] = [
       c("Communautés thématiques modérées (adhésion, discussions, signalements)", "Moderated thematic communities (membership, discussions, reports)", "مجتمعات موضوعية خاضعة للإشراف (عضوية، نقاشات، بلاغات)", "live"),
       c("Réseau des alumni AGAC", "AGAC alumni network", "شبكة خريجي AGAC", "planned"),
       c("Mentorat et messagerie avec consentement", "Mentorship and consent-based messaging", "إرشاد ومراسلة قائمة على الموافقة", "planned"),
+      c("AGAC AI Policy Engine : analyse des négociations et des politiques climatiques", "AGAC AI Policy Engine: analysis of climate negotiations and policies", "AGAC AI Policy Engine: تحليل المفاوضات والسياسات المناخية", "planned"),
+      c("Digital Twin for Climate and Youth in Africa : simulation de scénarios et de politiques", "Digital Twin for Climate and Youth in Africa: scenario and policy simulation", "Digital Twin for Climate and Youth in Africa: محاكاة السيناريوهات والسياسات", "planned"),
+      c("Digital Identity Framework : attestations numériques des compétences de leadership", "Digital Identity Framework: digital credentials for leadership competencies", "Digital Identity Framework: شهادات رقمية لكفاءات القيادة", "planned"),
+      c("AGAC Diplomatic Corps : préparation de jeunes négociateurs africains", "AGAC Diplomatic Corps: preparing young African negotiators", "AGAC Diplomatic Corps: إعداد مفاوضين أفارقة شباب", "planned"),
     ],
   },
   {
