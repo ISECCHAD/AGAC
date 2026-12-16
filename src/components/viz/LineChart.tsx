@@ -79,7 +79,7 @@ export function LineChart({ series, format, unit, label, height = 300 }: Props) 
 
   return (
     <div ref={wrap} className="relative w-full">
-      <svg width={w} height={H} role="img" aria-labelledby={titleId} className="block touch-pan-y">
+      <svg width={w} height={H} role="img" aria-labelledby={titleId} direction="ltr" className="block touch-pan-y">
         <title id={titleId}>{label}</title>
         {yTicks.map((tv) => (
           <g key={tv}>

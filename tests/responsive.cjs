@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
 
 // One page per template: every top-level page, one partner profile, the certificate checker.
 const pages = [];
-for (const lang of ["fr", "en"]) {
+for (const lang of ["fr", "en", "ar"]) {
   pages.push(`/AGAC/${lang}`);
   for (const f of fs.readdirSync(path.join(ROOT, lang))) if (f.endsWith(".html") && f !== "index.html") pages.push(`/AGAC/${lang}/${f.slice(0, -5)}`);
 }

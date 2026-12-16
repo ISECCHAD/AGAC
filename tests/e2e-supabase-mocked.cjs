@@ -471,7 +471,7 @@ async function mock(page, log) {
   await page.waitForURL('**/en/news/sahel-analysis', { timeout: 6000 }).catch(() => {});
   ok(page.url().endsWith('/fr/actualites/analyse-sahel') || page.url().endsWith('/en/news/sahel-analysis'), 'EN slug under /fr resolves to a translation: ' + page.url());
   await page.goto(U + '/fr/actualites/english-only');
-  ok(await wait(page.getByText('Article disponible en anglais uniquement')), 'untranslated article flagged honestly');
+  ok(await wait(page.getByText('Article non disponible en français')), 'untranslated article flagged honestly');
   await page.goto(U + '/fr/actualites/brouillon-secret');
   ok(await wait(page.getByText('Article introuvable')), 'draft article URL → not found');
 

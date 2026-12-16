@@ -103,7 +103,7 @@ export function PartnerMarquee({ partners }: { partners: Partner[] }) {
       <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused}
         className="mx-auto mt-6 flex items-center gap-2 rounded-full border border-line-strong/60 px-3 py-1.5 text-caption text-ink-secondary transition-colors hover:border-canopy hover:text-canopy">
         {paused ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
-        {lang === "fr" ? "Mettre en pause le défilement des logos" : "Pause the logo scroll"}
+        {lang === "ar" ? "إيقاف تمرير الشعارات مؤقتًا" : lang === "fr" ? "Mettre en pause le défilement des logos" : "Pause the logo scroll"}
       </button>
     </div>
   );
@@ -115,13 +115,13 @@ export function PartnerListState({ status, error, onRetry, tiles = 8 }: { status
   if (status === "error") {
     return (
       <div role="alert" className="rounded-md border border-status-error/40 bg-status-error/[0.06] p-4 text-small text-status-error">
-        {lang === "fr" ? "Impossible de charger les partenaires." : "Could not load partners."} <span className="text-ink-secondary">({error})</span>{" "}
-        <button type="button" className="link ml-1" onClick={onRetry}>{lang === "fr" ? "Réessayer" : "Retry"}</button>
+        {lang === "ar" ? "تعذّر تحميل الشركاء." : lang === "fr" ? "Impossible de charger les partenaires." : "Could not load partners."} <span className="text-ink-secondary">({error})</span>{" "}
+        <button type="button" className="link ms-1" onClick={onRetry}>{lang === "ar" ? "إعادة المحاولة" : lang === "fr" ? "Réessayer" : "Retry"}</button>
       </div>
     );
   }
   return (
-    <ul role="status" aria-label={lang === "fr" ? "Chargement des partenaires" : "Loading partners"} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <ul role="status" aria-label={lang === "ar" ? "جارٍ تحميل الشركاء" : lang === "fr" ? "Chargement des partenaires" : "Loading partners"} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: tiles }, (_, i) => <li key={i} className="h-28 animate-pulse rounded-md bg-sand/70" />)}
     </ul>
   );

@@ -56,7 +56,7 @@ export function CinematicBackdrop({ scene, variant = "dark", priority = false, c
 
   return (
     <div aria-hidden={credit === "none" || undefined} className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}>
-      <div className={cn("absolute inset-0", variant === "light" && "backdrop-light-mask left-auto w-full md:w-[62%]")}>
+      <div className={cn("absolute inset-0", variant === "light" && "backdrop-light-mask start-auto w-full md:w-[62%]")}>
         <img
           src={asset(`${p.file}-${large}.webp`)}
           srcSet={photoSrcSet(p.file, large)}
@@ -92,10 +92,10 @@ export function CinematicBackdrop({ scene, variant = "dark", priority = false, c
       </> : <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(var(--surface-primary))_0%,rgb(var(--surface-primary)/0.9)_38%,rgb(var(--surface-primary)/0)_75%)]" />}
 
       {credit !== "none" && (
-        <p className={cn("absolute z-[1] max-w-[22rem] text-right text-[0.6875rem] leading-tight",
-          credit === "bottom-right" ? cn("bottom-2", showVideo ? "right-14" : "right-3") : "right-3 top-2",
+        <p className={cn("absolute z-[1] max-w-[22rem] text-end text-[0.6875rem] leading-tight",
+          credit === "bottom-right" ? cn("bottom-2", showVideo ? "end-14" : "end-3") : "end-3 top-2",
           variant === "dark" ? "text-ink-inverse-muted" : "text-ink-secondary")}>
-          {lang === "fr" ? "Image de fond : " : "Background: "}{(showVideo && v ? v.credit : p.credit).split(",")[0]}
+          {lang === "ar" ? "الخلفية: " : lang === "fr" ? "Image de fond : " : "Background: "}{(showVideo && v ? v.credit : p.credit).split(",")[0]}
         </p>
       )}
 
@@ -104,9 +104,9 @@ export function CinematicBackdrop({ scene, variant = "dark", priority = false, c
           const el = videoRef.current; if (!el) return;
           if (paused) { el.play().catch(() => setFailed(true)); setPaused(false); } else { el.pause(); setPaused(true); }
         }}
-          className="pointer-events-auto absolute bottom-2 right-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
+          className="pointer-events-auto absolute bottom-2 end-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
           {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
-          <span className="sr-only">{lang === "fr" ? "Mettre en pause la vidéo d'arrière-plan" : "Pause the background video"}</span>
+          <span className="sr-only">{lang === "ar" ? "إيقاف فيديو الخلفية مؤقتًا" : lang === "fr" ? "Mettre en pause la vidéo d'arrière-plan" : "Pause the background video"}</span>
         </button>
       )}
     </div>

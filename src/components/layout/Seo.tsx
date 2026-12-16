@@ -2,11 +2,11 @@ import { PREVIEW } from "@/lib/base";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useLocale } from "@/i18n/LocaleContext";
-import { LOCALES } from "@/i18n/locale";
+import { LOCALES, dirOf } from "@/i18n/locale";
 import { switchPath } from "@/i18n/routes";
 import { SITE } from "@/config/site";
 
-const OG_LOCALE = { fr: "fr_FR", en: "en_GB" } as const;
+const OG_LOCALE = { fr: "fr_FR", en: "en_GB", ar: "ar_AR" } as const;
 
 /**
  * Per-page title/description, <html lang>, canonical, hreflang alternates and Open Graph.
@@ -20,6 +20,7 @@ export function Seo({ title, description, noindex }: { title: string; descriptio
   const hide = noindex || title === "404" || PREVIEW;
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = dirOf(lang);
     const full = title ? `${title} · AGAC Intelligence` : "AGAC Intelligence";
     document.title = full;
     document.querySelectorAll("[data-seo]").forEach((n) => n.remove());

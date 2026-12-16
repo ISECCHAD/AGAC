@@ -2,7 +2,7 @@
 // Run: npm run test:links
 //
 // 1. Production build (dist), static files only: every page has the right <html lang>, a canonical
-//    URL pointing at itself, hreflang fr/en/x-default links that lead to existing pages and point back,
+//    URL pointing at itself, hreflang fr/en/ar/x-default links that lead to existing pages and point back,
 //    and the sitemap lists only pages that exist.
 // 2. GitHub Pages preview (dist-pages), in a browser: starting from both home pages, follow every
 //    internal link. Each linked page must exist (no "Page not found"), its images and #anchors must
@@ -22,8 +22,8 @@ function staticAudit() {
   if (!fs.existsSync(path.join(DIST, "fr.html"))) { console.error("dist missing: run npm run build"); process.exit(1); }
   const files = [];
   const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : f.endsWith(".html") && files.push(p); } };
-  walk(path.join(DIST, "fr")); walk(path.join(DIST, "en"));
-  files.push(path.join(DIST, "fr.html"), path.join(DIST, "en.html"));
+  walk(path.join(DIST, "fr")); walk(path.join(DIST, "en")); walk(path.join(DIST, "ar"));
+  files.push(path.join(DIST, "fr.html"), path.join(DIST, "en.html"), path.join(DIST, "ar.html"));
   const urlOf = (f) => { const r = path.relative(DIST, f).replace(/\\/g, "/").replace(/\.html$/, "").replace(/\/index$/, ""); return "/" + r; };
   const fileFor = (p) => [p + ".html", path.join(p, "index.html")].map((c) => path.join(DIST, c)).find((f) => fs.existsSync(f));
   const heads = new Map(files.map((f) => [urlOf(f), fs.readFileSync(f, "utf8")]));
@@ -35,16 +35,18 @@ function staticAudit() {
     const canon = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
     ok(canon === site + url, `${url}: canonical points at itself (${canon})`);
     const alt = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
-    ok(alt.fr && alt.en && alt["x-default"], `${url}: hreflang fr, en and x-default`);
+    ok(alt.fr && alt.en && alt.ar && alt["x-default"], `${url}: hreflang fr, en, ar and x-default`);
     ok(alt[lang] === site + url, `${url}: hreflang ${lang} is the page itself`);
-    const other = lang === "fr" ? "en" : "fr";
-    const target = alt[other] && alt[other].slice(site.length);
-    const th = target && heads.get(target);
-    ok(!!(target && fileFor(target)), `${url}: hreflang ${other} leads to an existing page (${target})`);
-    if (th) {
-      const back = (th.match(new RegExp(`<link rel="alternate" hreflang="${lang}" href="([^"]+)"`)) || [])[1];
-      ok(back === site + url, `${url}: ${target} points back with hreflang ${lang} (${back})`);
+    for (const other of ["fr", "en", "ar"].filter((l) => l !== lang)) {
+      const target = alt[other] && alt[other].slice(site.length);
+      const th = target && heads.get(target);
+      ok(!!(target && fileFor(target)), `${url}: hreflang ${other} leads to an existing page (${target})`);
+      if (th) {
+        const back = (th.match(new RegExp(`<link rel="alternate" hreflang="${lang}" href="([^"]+)"`)) || [])[1];
+        ok(back === site + url, `${url}: ${target} points back with hreflang ${lang} (${back})`);
+      }
     }
+    if (lang === "ar") ok(/<html lang="ar" dir="rtl">/.test(html), `${url}: <html dir="rtl">`);
   }
   const sm = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -58,7 +60,7 @@ function staticAudit() {
   const v = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
   ok(v.cleanUrls === true, "vercel.json: cleanUrls serves each pre-rendered page");
   const rw = new RegExp("^" + v.rewrites[0].source.slice(1).replace(/\(\?!/, "(?!") + "$");
-  for (const d of fs.readdirSync(DIST).filter((d) => fs.statSync(path.join(DIST, d)).isDirectory() && !["fr", "en"].includes(d)))
+  for (const d of fs.readdirSync(DIST).filter((d) => fs.statSync(path.join(DIST, d)).isDirectory() && !["fr", "en", "ar"].includes(d)))
     ok(!rw.test(`${d}/missing.file`), `vercel.json: /${d}/ is not rewritten to the page shell`);
   const block = (fs.readFileSync("public/_headers", "utf8").split(/\n(?=\S)/).find((b) => b.startsWith("/*")) || "");
   const nh = Object.fromEntries(block.split("\n").slice(1).filter((l) => l.includes(":")).map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
@@ -88,7 +90,7 @@ async function crawl() {
   const origin = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
-  const queue = ["/AGAC/fr", "/AGAC/en"], seen = new Set(queue), external = new Map();
+  const queue = ["/AGAC/fr", "/AGAC/en", "/AGAC/ar"], seen = new Set(queue), external = new Map();
   let pages = 0;
   while (queue.length) {
     const url = queue.shift();
@@ -109,7 +111,7 @@ async function crawl() {
       return { h1, lang: document.documentElement.lang, links, imgs, ids: [...ids] };
     });
     const lang = url.split("/")[2];
-    ok(!/^(Page introuvable|Page not found)$/.test(info.h1), `${url}: page exists`);
+    ok(!/^(Page introuvable|Page not found|الصفحة غير موجودة)$/.test(info.h1), `${url}: page exists`);
     ok(info.lang === lang, `${url}: html lang is ${lang} (${info.lang})`);
     ok(errors.length === 0, `${url}: no script error (${errors.join("; ")})`);
     for (const src of new Set(info.imgs)) {
@@ -130,8 +132,8 @@ async function crawl() {
       const p = u.pathname.replace(/\/$/, "");
       if (p.startsWith("/AGAC/") && !seen.has(p)) { seen.add(p); queue.push(p); }
     }
-    // FR/EN switch: same page in the other language, and back.
-    const other = lang === "fr" ? "en" : "fr";
+    // Language switch: same page in the next language (fr → en → ar → fr), and back.
+    const other = { fr: "en", en: "ar", ar: "fr" }[lang];
     const sw = info.links.find((l) => l.inSwitch && l.hreflang === other);
     ok(!!sw, `${url}: language switch present`);
     if (sw) {
@@ -139,7 +141,7 @@ async function crawl() {
       await p2.goto(sw.abs, { waitUntil: "networkidle" });
       const r = await p2.evaluate(() => ({ h1: document.querySelector("h1")?.textContent?.trim() || "", lang: document.documentElement.lang,
         back: [...document.querySelectorAll('[role="group"] a[hreflang]')].map((a) => [a.getAttribute("hreflang"), new URL(a.href).pathname]) }));
-      ok(r.lang === other && !/^(Page introuvable|Page not found)$/.test(r.h1), `${url}: switch to ${other} opens an existing page (${new URL(sw.abs).pathname})`);
+      ok(r.lang === other && !/^(Page introuvable|Page not found|الصفحة غير موجودة)$/.test(r.h1), `${url}: switch to ${other} opens an existing page (${new URL(sw.abs).pathname})`);
       const back = (r.back.find(([h]) => h === lang) || [])[1];
       ok(back && back.replace(/\/$/, "") === url, `${url}: switching back returns to the same page (${back})`);
       await p2.close();

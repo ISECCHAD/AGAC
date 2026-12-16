@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locale";
 import { useCallback, useEffect, useState } from "react";
 import type { PartnerStatus } from "@/content/partners.seed";
 import type { ArticleCategory, PublicationType } from "@/content/library";
@@ -8,25 +9,25 @@ import { BACKEND, getSupabase } from "./supabase";
 
 export type EditorialStatus = PartnerStatus;
 export type Article = {
-  id: string; translation_group: string; locale: "fr" | "en"; slug: string; title: string; summary: string | null; body: string;
+  id: string; translation_group: string; locale: Locale; slug: string; title: string; summary: string | null; body: string;
   category: ArticleCategory; tags: string[]; byline: string | null; featured: boolean; status: EditorialStatus;
   published_at: string | null; updated_at: string;
 };
 export type Publication = {
   id: string; slug: string; title: string; authors: string[]; publisher: string | null; published_on: string | null; url: string | null;
-  language: string; doc_type: PublicationType; themes: string[]; geographies: string[]; abstract_fr: string | null; abstract_en: string | null;
+  language: string; doc_type: PublicationType; themes: string[]; geographies: string[]; abstract_fr: string | null; abstract_en: string | null; abstract_ar?: string | null;
   references_text: string | null; agac_produced: boolean; status: EditorialStatus; updated_at: string;
 };
 
 export const CONTENT_AVAILABLE = BACKEND === "supabase";
 const must = <T,>(r: { data: T; error: { message: string } | null }): T => { if (r.error) throw new Error(r.error.message); return r.data; };
 const ARTICLE_COLS = "id, translation_group, locale, slug, title, summary, body, category, tags, byline, featured, status, published_at, updated_at";
-const PUB_COLS = "id, slug, title, authors, publisher, published_on, url, language, doc_type, themes, geographies, abstract_fr, abstract_en, references_text, agac_produced, status, updated_at";
+const PUB_COLS = "id, slug, title, authors, publisher, published_on, url, language, doc_type, themes, geographies, abstract_fr, abstract_en, abstract_ar, references_text, agac_produced, status, updated_at";
 
 export const contentApi = {
   // RLS returns only published + already-dated rows to visitors; the explicit filters
   // also keep staff from seeing drafts on public pages.
-  async publicArticles(locale: "fr" | "en") {
+  async publicArticles(locale: Locale) {
     const sb = await getSupabase();
     return must(await sb.from("articles").select(ARTICLE_COLS).eq("locale", locale).eq("status", "published").lte("published_at", new Date().toISOString()).order("featured", { ascending: false }).order("published_at", { ascending: false })) as Article[];
   },

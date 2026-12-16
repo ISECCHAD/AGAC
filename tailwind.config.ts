@@ -24,9 +24,10 @@ export default {
         "teal-ink": v("teal-ink"), "moss-ink": v("moss-ink"),
       },
       fontFamily: {
-        sans: ['"Inter Variable"', "Inter", "system-ui", "sans-serif"],
-        display: ['"Manrope Variable"', "Manrope", '"Inter Variable"', "system-ui", "sans-serif"],
-        serif: ['"Source Serif 4 Variable"', '"Source Serif 4"', "Georgia", "serif"],
+        sans: ['"Inter Variable"', "Inter", '"Noto Sans Arabic Variable"', "system-ui", "sans-serif"],
+        display: ['"Manrope Variable"', "Manrope", '"Inter Variable"', '"Noto Sans Arabic Variable"', "system-ui", "sans-serif"],
+        serif: ['"Source Serif 4 Variable"', '"Source Serif 4"', '"Noto Sans Arabic Variable"', "Georgia", "serif"],
+        arabic: ['"Noto Sans Arabic Variable"', "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {

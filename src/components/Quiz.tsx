@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locale";
+import type { L } from "@/i18n/locale";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, CircleAlert, ListChecks, XCircle } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -5,12 +7,12 @@ import { learningApi, pick, type Attempt, type Quiz, type QuizResult } from "@/l
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
-const ERRORS: Record<string, { fr: string; en: string }> = {
-  "No attempts left": { fr: "Vous n'avez plus de tentative pour ce quiz. Contactez l'équipe AGAC pour en obtenir de nouvelles.", en: "You have no attempts left for this quiz. Contact the AGAC team to be granted more." },
-  "Quiz already passed": { fr: "Vous avez déjà réussi ce quiz.", en: "You have already passed this quiz." },
-  "Enrol in the course to take this quiz": { fr: "Inscrivez-vous à la formation pour passer ce quiz.", en: "Enrol in the course to take this quiz." },
+const ERRORS: Record<string, L> = {
+  "No attempts left": { fr: "Vous n'avez plus de tentative pour ce quiz. Contactez l'équipe AGAC pour en obtenir de nouvelles.", en: "You have no attempts left for this quiz. Contact the AGAC team to be granted more.", ar: "لم تعد لديك محاولات لهذا الاختبار. تواصل مع فريق AGAC للحصول على محاولات إضافية." },
+  "Quiz already passed": { fr: "Vous avez déjà réussi ce quiz.", en: "You have already passed this quiz.", ar: "لقد نجحت في هذا الاختبار من قبل." },
+  "Enrol in the course to take this quiz": { fr: "Inscrivez-vous à la formation pour passer ce quiz.", en: "Enrol in the course to take this quiz.", ar: "سجّل في الدورة لإجراء هذا الاختبار." },
 };
-export const tr = (msg: string, lang: "fr" | "en") => {
+export const tr = (msg: string, lang: Locale) => {
   const hit = Object.keys(ERRORS).find((k) => msg.includes(k));
   return hit ? ERRORS[hit][lang] : msg;
 };
@@ -23,6 +25,7 @@ export const tr = (msg: string, lang: "fr" | "en") => {
 export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: Attempt[]; onDone: () => void }) {
   const { lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
@@ -39,7 +42,7 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
     return (
       <p className="flex items-center gap-2 rounded-md bg-forest/[0.07] px-3 py-2 text-small font-medium text-forest">
         <CheckCircle2 aria-hidden className="size-4" />
-        {fr ? `Quiz réussi, ${passed.score_pct} %` : `Quiz passed, ${passed.score_pct}%`}
+        {ar ? `نجحت في الاختبار بنسبة ${passed.score_pct}%` : fr ? `Quiz réussi, ${passed.score_pct} %` : `Quiz passed, ${passed.score_pct}%`}
       </p>
     );
   }
@@ -56,7 +59,7 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
     setError(null);
     const missing = quiz.quiz_questions.findIndex((q) => !(answers[q.id]?.length));
     if (missing >= 0) {
-      setError(fr ? `Répondez à la question ${missing + 1} avant de valider.` : `Answer question ${missing + 1} before submitting.`);
+      setError(ar ? `أجب عن السؤال ${missing + 1} قبل الإرسال.` : fr ? `Répondez à la question ${missing + 1} avant de valider.` : `Answer question ${missing + 1} before submitting.`);
       formRef.current?.querySelector<HTMLInputElement>(`[name="${uid}-${quiz.quiz_questions[missing].id}"]`)?.focus();
       return;
     }
@@ -74,9 +77,9 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
   return (
     <section aria-labelledby={`${uid}-title`} className="space-y-4 rounded-lg border hairline bg-surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={`${uid}-title`} className="flex items-center gap-2 font-display text-body font-semibold"><ListChecks aria-hidden className="size-4 text-forest" />{fr ? "Quiz du module" : "Module quiz"}</h3>
+        <h3 id={`${uid}-title`} className="flex items-center gap-2 font-display text-body font-semibold"><ListChecks aria-hidden className="size-4 text-forest" />{ar ? "اختبار الوحدة" : fr ? "Quiz du module" : "Module quiz"}</h3>
         <p className="text-caption text-ink-secondary">
-          {fr ? `${n} question${n > 1 ? "s" : ""} · réussite à ${quiz.pass_mark} % · ${Math.max(left, 0)} tentative${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}`
+          {ar ? `عدد الأسئلة: ${n} · علامة النجاح ${quiz.pass_mark}% · المحاولات المتبقية: ${Math.max(left, 0)}` : fr ? `${n} question${n > 1 ? "s" : ""} · réussite à ${quiz.pass_mark} % · ${Math.max(left, 0)} tentative${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}`
               : `${n} question${n > 1 ? "s" : ""} · pass mark ${quiz.pass_mark}% · ${Math.max(left, 0)} attempt${left === 1 ? "" : "s"} left`}
         </p>
       </div>
@@ -87,22 +90,22 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
             <p className="flex items-center gap-2 font-semibold">
               {result.passed ? <CheckCircle2 aria-hidden className="size-4" /> : <CircleAlert aria-hidden className="size-4 text-status-warning" />}
               {result.passed
-                ? (fr ? `Réussi : ${result.score_pct} %.` : `Passed: ${result.score_pct}%.`)
-                : (fr ? `Score : ${result.score_pct} %. Il faut ${result.pass_mark} % pour réussir.` : `Score: ${result.score_pct}%. ${result.pass_mark}% is needed to pass.`)}
+                ? (ar ? `ناجح: ${result.score_pct}%.` : fr ? `Réussi : ${result.score_pct} %.` : `Passed: ${result.score_pct}%.`)
+                : (ar ? `النتيجة: ${result.score_pct}%. يلزم ${result.pass_mark}% للنجاح.` : fr ? `Score : ${result.score_pct} %. Il faut ${result.pass_mark} % pour réussir.` : `Score: ${result.score_pct}%. ${result.pass_mark}% is needed to pass.`)}
             </p>
             {!result.passed && (
               <ul className="space-y-0.5">
                 {quiz.quiz_questions.map((q, i) => (
                   <li key={q.id} className="flex items-center gap-1.5">
                     {result.questions[q.id] ? <CheckCircle2 aria-hidden className="size-3.5 text-forest" /> : <XCircle aria-hidden className="size-3.5 text-status-error" />}
-                    {fr ? `Question ${i + 1} : ${result.questions[q.id] ? "juste" : "à revoir"}` : `Question ${i + 1}: ${result.questions[q.id] ? "right" : "to review"}`}
+                    {ar ? `السؤال ${i + 1}: ${result.questions[q.id] ? "صحيح" : "يحتاج إلى مراجعة"}` : fr ? `Question ${i + 1} : ${result.questions[q.id] ? "juste" : "à revoir"}` : `Question ${i + 1}: ${result.questions[q.id] ? "right" : "to review"}`}
                   </li>
                 ))}
               </ul>
             )}
             {!result.passed && <p>{result.attempts_left > 0
-              ? (fr ? `Relisez le module, puis réessayez. Tentatives restantes : ${result.attempts_left}.` : `Review the module, then try again. Attempts left: ${result.attempts_left}.`)
-              : (fr ? "Vous n'avez plus de tentative. Contactez l'équipe AGAC." : "You have no attempts left. Contact the AGAC team.")}</p>}
+              ? (ar ? `راجع الوحدة ثم أعد المحاولة. المحاولات المتبقية: ${result.attempts_left}.` : fr ? `Relisez le module, puis réessayez. Tentatives restantes : ${result.attempts_left}.` : `Review the module, then try again. Attempts left: ${result.attempts_left}.`)
+              : (ar ? "لم تعد لديك محاولات. تواصل مع فريق AGAC." : fr ? "Vous n'avez plus de tentative. Contactez l'équipe AGAC." : "You have no attempts left. Contact the AGAC team.")}</p>}
           </div>
         )}
         {error && <p className="text-small text-status-error">{error}</p>}
@@ -111,15 +114,15 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
       {left > 0 && !result?.passed && (
         <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
           {quiz.quiz_questions.map((q, i) => {
-            const p = pick({ title_fr: q.prompt_fr, title_en: q.prompt_en }, lang);
+            const p = pick({ title_fr: q.prompt_fr, title_en: q.prompt_en, title_ar: q.prompt_ar }, lang);
             return (
               <fieldset key={q.id} className="space-y-2">
                 <legend className="mb-1 text-small font-semibold" lang={p.lang}>
                   {i + 1}. {p.text}
-                  {q.multiple && <span className="ml-1 font-normal text-ink-secondary">{fr ? "(plusieurs réponses possibles)" : "(more than one answer may be right)"}</span>}
+                  {q.multiple && <span className="ms-1 font-normal text-ink-secondary">{ar ? "(قد تكون أكثر من إجابة صحيحة)" : fr ? "(plusieurs réponses possibles)" : "(more than one answer may be right)"}</span>}
                 </legend>
                 {q.quiz_options.map((o) => {
-                  const l = pick({ title_fr: o.label_fr, title_en: o.label_en }, lang);
+                  const l = pick({ title_fr: o.label_fr, title_en: o.label_en, title_ar: o.label_ar }, lang);
                   const checked = (answers[q.id] ?? []).includes(o.id);
                   return (
                     <label key={o.id} className={cn("flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2 text-small transition-colors",
@@ -133,10 +136,10 @@ export function QuizPanel({ quiz, attempts, onDone }: { quiz: Quiz; attempts: At
               </fieldset>
             );
           })}
-          <Button type="submit" disabled={busy} aria-busy={busy}>{fr ? "Valider mes réponses" : "Submit my answers"}</Button>
+          <Button type="submit" disabled={busy} aria-busy={busy}>{ar ? "إرسال إجاباتي" : fr ? "Valider mes réponses" : "Submit my answers"}</Button>
         </form>
       )}
-      {left <= 0 && !result && <p className="text-small text-ink-secondary">{fr ? "Vous n'avez plus de tentative pour ce quiz. Contactez l'équipe AGAC pour en obtenir de nouvelles." : "You have no attempts left for this quiz. Contact the AGAC team to be granted more."}</p>}
+      {left <= 0 && !result && <p className="text-small text-ink-secondary">{ar ? "لم تعد لديك محاولات لهذا الاختبار. تواصل مع فريق AGAC للحصول على محاولات إضافية." : fr ? "Vous n'avez plus de tentative pour ce quiz. Contactez l'équipe AGAC pour en obtenir de nouvelles." : "You have no attempts left for this quiz. Contact the AGAC team to be granted more."}</p>}
     </section>
   );
 }

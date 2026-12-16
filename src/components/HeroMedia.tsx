@@ -73,15 +73,15 @@ export function HeroMedia() {
       <div className="absolute inset-x-0 top-0 h-48 bg-[linear-gradient(to_bottom,rgb(var(--canopy)/0.7),transparent)]" />
 
       {credit && (
-        <p className="absolute bottom-3 right-14 z-[1] max-w-[18rem] text-right text-[0.6875rem] leading-tight text-ink-inverse-muted">
-          {lang === "fr" ? "Image de fond : " : "Background: "}{credit}
+        <p className="absolute bottom-3 end-14 z-[1] max-w-[18rem] text-end text-[0.6875rem] leading-tight text-ink-inverse-muted">
+          {lang === "ar" ? "الخلفية: " : lang === "fr" ? "Image de fond : " : "Background: "}{credit}
         </p>
       )}
       {moving && (
         <button type="button" aria-pressed={paused} onClick={() => setPaused((p) => !p)}
-          className="pointer-events-auto absolute bottom-2 right-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
+          className="pointer-events-auto absolute bottom-2 end-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
           {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
-          <span className="sr-only">{lang === "fr" ? "Mettre en pause les images d'arrière-plan" : "Pause the background images"}</span>
+          <span className="sr-only">{lang === "ar" ? "إيقاف صور الخلفية مؤقتًا" : lang === "fr" ? "Mettre en pause les images d'arrière-plan" : "Pause the background images"}</span>
         </button>
       )}
     </div>

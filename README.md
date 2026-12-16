@@ -3,7 +3,7 @@
 Plateforme panafricaine d'intelligence climatique d'ISEC CHAD, née de l'Académie de Gouvernance et d'Activisme Climatique (AGAC).
 Pan-African Climate Intelligence Platform by ISEC CHAD.
 
-Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **Innovation & Opportunités**. Le site est en français par défaut (`/fr`), et en anglais (`/en`).
+Cinq espaces : **AGAC Intelligence**, **AGAC Formation**, **AGAC Data Lab**, **AGAC Connect** et **Innovation & Opportunités**. Le site est en français par défaut (`/fr`), en anglais (`/en`) et en arabe (`/ar`, de droite à gauche).
 
 React 18 · TypeScript · Vite 7 · Tailwind CSS · React Router 7 · Supabase (PostgreSQL, Auth, Edge Functions).
 
@@ -73,7 +73,7 @@ Repères dans le code :
 - `src/content/` : tous les textes bilingues ; `partners.seed.ts` est le registre des partenaires, `photos.ts` le registre des photos et de leurs licences ;
 - `src/i18n/routes.ts` : les adresses localisées ;
 - `src/styles/tokens.css` : les jetons de design, avec les contrastes mesurés ;
-- `supabase/migrations/` : le schéma avec Row Level Security, de `0001` à `0010` ;
+- `supabase/migrations/` : le schéma avec Row Level Security, de `0001` à `0011` ;
 - `supabase/functions/assistant/` : l'assistant documentaire (la clé Anthropic est un secret serveur).
 
 ## Règles du projet

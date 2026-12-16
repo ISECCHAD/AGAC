@@ -7,7 +7,7 @@ export const MODEL = "claude-opus-5-5";
 export const MAX_QUESTION = 600;
 export const MAX_SOURCES = 8;
 
-export type Lang = "fr" | "en";
+export type Lang = "fr" | "en" | "ar";
 /** A row returned by public.assistant_search(): published platform content only. */
 export type Source = { kind: "article" | "publication" | "course" | "opportunity"; id: string; slug: string; title: string; body: string; lang: string };
 /** What the browser receives about a source: enough to link to it, never its full text. */
@@ -25,7 +25,7 @@ export function validateInput(body: unknown): { question: string; lang: Lang } |
   const q = question.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
   if (q.length < 3) return { error: "question_too_short" };
   if (q.length > MAX_QUESTION) return { error: "question_too_long" };
-  return { question: q, lang: lang === "en" ? "en" : "fr" };
+  return { question: q, lang: lang === "en" || lang === "ar" ? lang : "fr" };
 }
 
 const KIND_LABEL: Record<Source["kind"], string> = {
@@ -36,7 +36,7 @@ const KIND_LABEL: Record<Source["kind"], string> = {
 };
 
 export function systemPrompt(lang: Lang): string {
-  const language = lang === "fr" ? "French" : "English";
+  const language = lang === "fr" ? "French" : lang === "ar" ? "Modern Standard Arabic" : "English";
   return [
     "You are the AGAC assistant on AGAC Intelligence, the climate governance and education platform of the Académie de Gouvernance et d'Activisme Climatique (ISEC CHAD) for young African climate leaders.",
     "Answer the user's question using only the documents attached to their message. They are pages published on the platform, and every statement you make must be supported by them and cited.",

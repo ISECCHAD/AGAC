@@ -3,7 +3,7 @@
 // Run: npm run test:assistant  (type-checks the Edge Function first)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { MAX_QUESTION, MODEL, buildParams, parseAnswer, usageOf, validateInput } from "../supabase/functions/assistant/core.ts";
+import { MAX_QUESTION, MODEL, buildParams, parseAnswer, systemPrompt, usageOf, validateInput } from "../supabase/functions/assistant/core.ts";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? "PASS" : "FAIL"}  ${m}`); };
@@ -16,6 +16,8 @@ ok(validateInput({ question: "x".repeat(MAX_QUESTION + 1) }).error === "question
 const v = validateInput({ question: "  Quelles  bourses\u0007 ?\n", lang: "xx" });
 ok(v.question === "Quelles bourses ?" && v.lang === "fr", "normalises whitespace and control characters; unknown language → fr");
 ok(validateInput({ question: "Which scholarships?", lang: "en" }).lang === "en", "keeps English");
+ok(validateInput({ question: "ما المنح المتاحة؟", lang: "ar" }).lang === "ar", "keeps Arabic");
+ok(/Write in Modern Standard Arabic/.test(systemPrompt("ar")), "Arabic answers are requested in Arabic");
 
 // ---- request
 const src = (i, kind = "article") => ({ kind, id: "id" + i, slug: "s" + i, title: "Titre " + i, body: "Corps " + i, lang: "fr" });

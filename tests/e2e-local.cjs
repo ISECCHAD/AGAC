@@ -13,7 +13,13 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.goto(U + '/fr/intelligence-climatique');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/climate-intelligence');
   ok(await p.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 }).then(() => true, () => false), 'lang switch keeps page + sets <html lang=en>');
-  ok((await p.$$eval('link[hreflang]', l => l.map(x => x.hreflang))).join() === 'fr,en,x-default', 'hreflang alternates');
+  ok((await p.$$eval('link[hreflang]', l => l.map(x => x.hreflang))).join() === 'fr,en,ar,x-default', 'hreflang alternates');
+  await p.locator('[aria-label="العربية"]').first().click(); await p.waitForURL('**/ar/climate-intelligence');
+  ok(await p.waitForFunction(() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl', null, { timeout: 5000 }).then(() => true, () => false), 'Arabic switch keeps the page, sets <html lang=ar dir=rtl>');
+  ok(/[\u0600-\u06FF]/.test(await p.locator('h1').innerText()), 'Arabic page title is in Arabic');
+  { const nav = await p.locator('header nav[aria-label] a').allInnerTexts(); ok(nav[0] === 'الذكاء المناخي', 'navigation translated (' + nav[0] + ')'); }
+  await p.locator('[aria-label="Français"]').first().click(); await p.waitForURL('**/fr/intelligence-climatique');
+  ok(await p.waitForFunction(() => document.documentElement.dir === 'ltr' && document.documentElement.lang === 'fr', null, { timeout: 5000 }).then(() => true, () => false), 'back to French: left to right');
   await p.goto(U + '/fr/partenaires/pnud'); ok(await p.locator('h1').innerText() === 'Programme des Nations Unies pour le développement (PNUD)', 'partner profile');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/partners/pnud'); ok(true, 'profile lang switch → /en/partners/pnud');
   await p.goto(U + '/fr/partenaires'); await p.waitForTimeout(300);
@@ -71,7 +77,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   // Phase 7: static heads for crawlers and link previews (no JavaScript needed).
   {
     const raw = await (await p.request.get(U + '/en/about')).text();
-    ok(/<html lang="en">/.test(raw) && /<title>About AGAC · AGAC Intelligence<\/title>/.test(raw) && /property="og:title"/.test(raw), 'prerendered /en/about has its own lang, title and Open Graph tags');
+    ok(/<html lang="en"[ >]/.test(raw) && /<title>About AGAC · AGAC Intelligence<\/title>/.test(raw) && /property="og:title"/.test(raw), 'prerendered /en/about has its own lang, title and Open Graph tags');
     const priv = await (await p.request.get(U + '/fr/espace')).text();
     ok(!/data-seo/.test(priv), 'private pages are not prerendered');
     const robots = await (await p.request.get(U + '/robots.txt')).text();

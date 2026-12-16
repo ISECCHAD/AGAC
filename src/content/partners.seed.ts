@@ -51,66 +51,66 @@ export type Partner = {
 };
 
 export const CATEGORY_LABEL: Record<PartnerCategory, L> = {
-  institutional: { fr: "Partenaires institutionnels", en: "Institutional partners" },
-  technical: { fr: "Partenaires techniques", en: "Technical partners" },
-  funding: { fr: "Partenaires financiers", en: "Funding partners" },
-  academic: { fr: "Partenaires académiques", en: "Academic partners" },
-  media: { fr: "Partenaires médias", en: "Media partners" },
-  implementation: { fr: "Partenaires de mise en œuvre", en: "Implementation partners" },
-  experts: { fr: "Experts et intervenants", en: "Experts and speakers" },
+  institutional: { fr: "Partenaires institutionnels", en: "Institutional partners", ar: "شركاء مؤسسيون" },
+  technical: { fr: "Partenaires techniques", en: "Technical partners", ar: "شركاء تقنيون" },
+  funding: { fr: "Partenaires financiers", en: "Funding partners", ar: "شركاء ممولون" },
+  academic: { fr: "Partenaires académiques", en: "Academic partners", ar: "شركاء أكاديميون" },
+  media: { fr: "Partenaires médias", en: "Media partners", ar: "شركاء إعلاميون" },
+  implementation: { fr: "Partenaires de mise en œuvre", en: "Implementation partners", ar: "شركاء التنفيذ" },
+  experts: { fr: "Experts et intervenants", en: "Experts and speakers", ar: "خبراء ومتحدثون" },
 };
 
 export const STATUS_LABEL: Record<PartnerStatus, L> = {
-  draft: { fr: "Brouillon", en: "Draft" },
-  pending_validation: { fr: "En attente de validation", en: "Pending validation" },
-  published: { fr: "Publié", en: "Published" },
-  archived: { fr: "Archivé", en: "Archived" },
+  draft: { fr: "Brouillon", en: "Draft", ar: "مسودة" },
+  pending_validation: { fr: "En attente de validation", en: "Pending validation", ar: "في انتظار المصادقة" },
+  published: { fr: "Publié", en: "Published", ar: "منشور" },
+  archived: { fr: "Archivé", en: "Archived", ar: "مؤرشف" },
 };
 
 const T = "2026-12-12";
 const U = "2026-12-13";
 const e25 = (order: number): PartnerEditionLink[] => [{ edition: "2025", categories: [], contribution: null, contributionDocumented: false, displayOrder: order }];
-const same = (s: string): L => ({ fr: s, en: s });
+const same = (s: string): L => ({ fr: s, en: s, ar: s });
 
 export const PARTNERS_SEED: Partner[] = [
   {
     id: "p-tchad", slug: "republique-du-tchad", logo: "/partners/drapeau-tchad.png", logoUsage: "authorised",
-    name: { fr: "République du Tchad", en: "Republic of Chad" },
+    name: { fr: "République du Tchad", en: "Republic of Chad", ar: "جمهورية تشاد" },
     websiteVerified: false, description: null, descriptionValidated: false,
     status: "published", editions: e25(0), updatedAt: U,
     adminNote: "Shown first with the national flag, on ISEC CHAD's instruction (13 December 2026). The coat of arms is no longer used. The nature of the relationship is still to be documented; ministry representatives' participation must NOT be recorded as a partnership.",
   },
   {
     id: "p-undp", slug: "pnud", shortName: "PNUD / UNDP", logo: "/partners/undp.png", logoUsage: "authorised",
-    name: { fr: "Programme des Nations Unies pour le développement (PNUD)", en: "United Nations Development Programme (UNDP)" },
+    name: { fr: "Programme des Nations Unies pour le développement (PNUD)", en: "United Nations Development Programme (UNDP)", ar: "برنامج الأمم المتحدة الإنمائي (UNDP)" },
     website: "https://www.undp.org", websiteVerified: false,
-    description: { fr: "Agence des Nations Unies pour le développement.", en: "The United Nations development agency." }, descriptionValidated: false,
+    description: { fr: "Agence des Nations Unies pour le développement.", en: "The United Nations development agency.", ar: "وكالة الأمم المتحدة للتنمية." }, descriptionValidated: false,
     status: "published", editions: e25(1), updatedAt: T,
   },
   {
     id: "p-oim", slug: "oim", shortName: "OIM / IOM", logo: "/partners/oim.png", logoUsage: "authorised",
-    name: { fr: "Organisation internationale pour les migrations (OIM)", en: "International Organization for Migration (IOM)" },
+    name: { fr: "Organisation internationale pour les migrations (OIM)", en: "International Organization for Migration (IOM)", ar: "المنظمة الدولية للهجرة (IOM)" },
     website: "https://www.iom.int", websiteVerified: false,
-    description: { fr: "Agence des Nations Unies chargée des migrations.", en: "The United Nations migration agency." }, descriptionValidated: false,
+    description: { fr: "Agence des Nations Unies chargée des migrations.", en: "The United Nations migration agency.", ar: "وكالة الأمم المتحدة للهجرة." }, descriptionValidated: false,
     status: "published", editions: e25(2), updatedAt: T,
   },
   {
     id: "p-oxford", slug: "smith-school-oxford", shortName: "Smith School, Oxford", logo: "/partners/oxford-smith-school.png", logoUsage: "authorised",
-    name: { fr: "Smith School of Enterprise and the Environment, Université d'Oxford", en: "Smith School of Enterprise and the Environment, University of Oxford" },
+    name: { fr: "Smith School of Enterprise and the Environment, Université d'Oxford", en: "Smith School of Enterprise and the Environment, University of Oxford", ar: "كلية سميث للمؤسسات والبيئة، جامعة أكسفورد" },
     website: "https://www.smithschool.ox.ac.uk", websiteVerified: false,
-    description: { fr: "École de l'Université d'Oxford consacrée à l'entreprise et à l'environnement.", en: "University of Oxford school focused on enterprise and the environment." }, descriptionValidated: false,
+    description: { fr: "École de l'Université d'Oxford consacrée à l'entreprise et à l'environnement.", en: "University of Oxford school focused on enterprise and the environment.", ar: "كلية تابعة لجامعة أكسفورد متخصصة في المؤسسات والبيئة." }, descriptionValidated: false,
     status: "published", editions: e25(3), updatedAt: T,
   },
   {
     id: "p-sei", slug: "sei", shortName: "SEI", logo: "/partners/sei.png", logoUsage: "authorised",
     name: same("Stockholm Environment Institute (SEI)"),
     website: "https://www.sei.org", websiteVerified: false,
-    description: { fr: "Institut de recherche international sur l'environnement et le développement.", en: "International research institute on environment and development." }, descriptionValidated: false,
+    description: { fr: "Institut de recherche international sur l'environnement et le développement.", en: "International research institute on environment and development.", ar: "معهد بحث دولي في البيئة والتنمية." }, descriptionValidated: false,
     status: "published", editions: e25(4), updatedAt: T,
   },
   {
     id: "p-youngo", slug: "youngo", shortName: "YOUNGO", logo: "/partners/youngo.png", logoUsage: "authorised",
-    name: { fr: "YOUNGO, circonscription officielle de la jeunesse de la CCNUCC", en: "YOUNGO, Official Youth Constituency of the UNFCCC" },
+    name: { fr: "YOUNGO, circonscription officielle de la jeunesse de la CCNUCC", en: "YOUNGO, Official Youth Constituency of the UNFCCC", ar: "YOUNGO، الدائرة الرسمية للشباب في اتفاقية الأمم المتحدة الإطارية بشأن تغيّر المناخ" },
     website: "https://youngo.uno", websiteVerified: false,
     description: null, descriptionValidated: false,
     status: "published", editions: e25(5), updatedAt: T,
@@ -157,7 +157,7 @@ export const PARTNERS_SEED: Partner[] = [
   },
   {
     id: "p-ndjamena", slug: "commune-de-ndjamena", shortName: "Commune de N'Djamena", logo: "/partners/commune-ndjamena.png", logoUsage: "authorised",
-    name: { fr: "Commune de la Ville de N'Djamena", en: "City of N'Djamena (Municipality)" },
+    name: { fr: "Commune de la Ville de N'Djamena", en: "City of N'Djamena (Municipality)", ar: "مدينة انجامينا (البلدية)" },
     websiteVerified: false, description: null, descriptionValidated: false,
     status: "published", editions: e25(12), updatedAt: T,
   },

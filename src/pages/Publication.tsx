@@ -1,3 +1,4 @@
+import { field } from "@/i18n/field";
 import { useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -13,14 +14,15 @@ export default function PublicationPage() {
   const { slug = "" } = useParams();
   const { to, lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const res = useAsync(() => contentApi.publicationBySlug(slug), [slug]);
-  const back = <ButtonLink to={to("datalab")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{fr ? "Bibliothèque" : "Library"}</ButtonLink>;
+  const back = <ButtonLink to={to("datalab")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{ar ? "المكتبة" : fr ? "Bibliothèque" : "Library"}</ButtonLink>;
   if (res.status === "loading") return <PageLoading />;
   if (res.status === "error") return <Section><LoadError error={res.error} onRetry={res.reload} /></Section>;
   const p = res.data;
-  if (!p) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={fr ? "Document introuvable" : "Document not found"}>{fr ? "Ce document n'existe pas ou n'est pas publié." : "This document does not exist or is not published."}</EmptyState></div></Section>;
-  const abstract = lang === "fr" ? p.abstract_fr || p.abstract_en : p.abstract_en || p.abstract_fr;
-  const abstractLang = lang === "fr" ? (p.abstract_fr ? "fr" : "en") : (p.abstract_en ? "en" : "fr");
+  if (!p) return <Section><Seo title="404" /><div className="max-w-lg space-y-4">{back}<EmptyState titleAs="h1" title={ar ? "الوثيقة غير موجودة" : fr ? "Document introuvable" : "Document not found"}>{ar ? "هذه الوثيقة غير موجودة أو غير منشورة." : fr ? "Ce document n'existe pas ou n'est pas publié." : "This document does not exist or is not published."}</EmptyState></div></Section>;
+  const abstract = field(p, "abstract", lang).text;
+  const abstractLang = field(p, "abstract", lang).lang;
   const year = p.published_on?.slice(0, 4) ?? "s.d.";
   const citation = `${p.authors.join(", ")} (${year}). ${p.title}. ${p.publisher ?? ""}.${p.url ? ` ${p.url}` : ""}`;
   return (
@@ -29,25 +31,25 @@ export default function PublicationPage() {
       <Section className="!pt-8">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">{back}</div>
-          <div className="mb-3 flex flex-wrap gap-2"><Tag>{labelOf(PUBLICATION_TYPE, p.doc_type, lang)}</Tag>{p.agac_produced && <Tag tone="vegetation">{fr ? "Production AGAC" : "AGAC publication"}</Tag>}</div>
+          <div className="mb-3 flex flex-wrap gap-2"><Tag>{labelOf(PUBLICATION_TYPE, p.doc_type, lang)}</Tag>{p.agac_produced && <Tag tone="vegetation">{ar ? "منشور AGAC" : fr ? "Production AGAC" : "AGAC publication"}</Tag>}</div>
           <h1 className="text-h1" lang={p.language}>{p.title}</h1>
           <p className="mt-3 text-body-lg text-ink-secondary">{p.authors.join(", ")}</p>
-          {abstract && <section className="mt-8"><h2 className="mb-2 text-h3">{fr ? "Résumé" : "Abstract"}</h2><p lang={abstractLang} className="max-w-prose whitespace-pre-line">{abstract}</p></section>}
+          {abstract && <section className="mt-8"><h2 className="mb-2 text-h3">{ar ? "الملخص" : fr ? "Résumé" : "Abstract"}</h2><p lang={abstractLang} className="max-w-prose whitespace-pre-line">{abstract}</p></section>}
           <dl className="mt-10">
-            <DefinitionRow term={fr ? "Auteur(s)" : "Author(s)"}>{p.authors.join(", ")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Date" : "Date"}>{p.published_on ? fmtDate(p.published_on, lang) : (fr ? "Non datée" : "Undated")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Source" : "Source"}>
+            <DefinitionRow term={ar ? "المؤلف (المؤلفون)" : fr ? "Auteur(s)" : "Author(s)"}>{p.authors.join(", ")}</DefinitionRow>
+            <DefinitionRow term={ar ? "التاريخ" : fr ? "Date" : "Date"}>{p.published_on ? fmtDate(p.published_on, lang) : (ar ? "غير مؤرَّخ" : fr ? "Non datée" : "Undated")}</DefinitionRow>
+            <DefinitionRow term={ar ? "المصدر" : fr ? "Source" : "Source"}>
               {p.publisher}
-              {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="link ml-2 inline-flex items-center gap-1">{fr ? "Consulter le document" : "Open the document"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{fr ? "(nouvel onglet)" : "(new tab)"}</span></a>}
+              {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="link ms-2 inline-flex items-center gap-1">{ar ? "فتح الوثيقة" : fr ? "Consulter le document" : "Open the document"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{ar ? "(علامة تبويب جديدة)" : fr ? "(nouvel onglet)" : "(new tab)"}</span></a>}
             </DefinitionRow>
-            <DefinitionRow term={fr ? "Langue" : "Language"}>{labelOf(LANG_NAME, p.language, lang)}</DefinitionRow>
-            <DefinitionRow term={fr ? "Thèmes" : "Themes"}>{p.themes.map((x) => labelOf(THEMES, x, lang)).join(", ")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Pertinence géographique" : "Geographic relevance"}>{p.geographies.map((x) => labelOf(GEO, x, lang)).join(", ")}</DefinitionRow>
-            <DefinitionRow term={fr ? "Statut éditorial" : "Editorial status"}>{fr ? "Publié, métadonnées vérifiées par l'équipe AGAC" : "Published, metadata checked by the AGAC team"}</DefinitionRow>
+            <DefinitionRow term={ar ? "اللغة" : fr ? "Langue" : "Language"}>{labelOf(LANG_NAME, p.language, lang)}</DefinitionRow>
+            <DefinitionRow term={ar ? "المواضيع" : fr ? "Thèmes" : "Themes"}>{p.themes.map((x) => labelOf(THEMES, x, lang)).join(", ")}</DefinitionRow>
+            <DefinitionRow term={ar ? "النطاق الجغرافي" : fr ? "Pertinence géographique" : "Geographic relevance"}>{p.geographies.map((x) => labelOf(GEO, x, lang)).join(", ")}</DefinitionRow>
+            <DefinitionRow term={ar ? "الحالة التحريرية" : fr ? "Statut éditorial" : "Editorial status"}>{ar ? "منشورة، تحقّق فريق AGAC من بياناتها الوصفية" : fr ? "Publié, métadonnées vérifiées par l'équipe AGAC" : "Published, metadata checked by the AGAC team"}</DefinitionRow>
           </dl>
-          {p.references_text && <section className="mt-10"><h2 className="mb-2 text-h3">{fr ? "Références" : "References"}</h2><p className="whitespace-pre-line text-small text-ink-secondary">{p.references_text}</p></section>}
+          {p.references_text && <section className="mt-10"><h2 className="mb-2 text-h3">{ar ? "المراجع" : fr ? "Références" : "References"}</h2><p className="whitespace-pre-line text-small text-ink-secondary">{p.references_text}</p></section>}
           <section className="mt-10 rounded-lg border hairline bg-surface-elevated p-5">
-            <h2 className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{fr ? "Citer ce document" : "Cite this document"}</h2>
+            <h2 className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{ar ? "الاستشهاد بهذه الوثيقة" : fr ? "Citer ce document" : "Cite this document"}</h2>
             <p className="select-all font-mono text-caption">{citation}</p>
           </section>
         </div>

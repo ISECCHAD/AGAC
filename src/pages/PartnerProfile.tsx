@@ -15,7 +15,7 @@ export default function PartnerProfile() {
   const { t, to, lang } = useLocale();
   const store = usePartners();
   const p = partnerStore.bySlug(slug);
-  const back = <ButtonLink to={to("partners")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{lang === "fr" ? "Tous les partenaires" : "All partners"}</ButtonLink>;
+  const back = <ButtonLink to={to("partners")} variant="ghost" size="sm"><ArrowLeft aria-hidden className="size-4" />{lang === "ar" ? "جميع الشركاء" : lang === "fr" ? "Tous les partenaires" : "All partners"}</ButtonLink>;
 
   if (store.status === "idle" || store.status === "loading") return <PageLoading />;
   if (store.status === "error") return <Section><PartnerListState status="error" error={store.error} onRetry={() => partnerStore.reload()} /></Section>;
@@ -24,7 +24,7 @@ export default function PartnerProfile() {
     return (
       <Section>
         <Seo title="404" />
-        <div className="max-w-lg space-y-4">{back}<EmptyState title={lang === "fr" ? "Fiche partenaire introuvable" : "Partner profile not found"}>{lang === "fr" ? "Cette fiche n'existe pas ou n'est pas publiée." : "This profile does not exist or is not published."}</EmptyState></div>
+        <div className="max-w-lg space-y-4">{back}<EmptyState title={lang === "ar" ? "ملف الشريك غير موجود" : lang === "fr" ? "Fiche partenaire introuvable" : "Partner profile not found"}>{lang === "ar" ? "هذا الملف غير موجود أو غير منشور." : lang === "fr" ? "Cette fiche n'existe pas ou n'est pas publiée." : "This profile does not exist or is not published."}</EmptyState></div>
       </Section>
     );
   }
@@ -39,7 +39,7 @@ export default function PartnerProfile() {
             <PartnerLogo partner={p} size="lg" className="justify-start" />
             {p.website && (
               <a href={p.website} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 text-small font-medium">
-                {lang === "fr" ? "Site officiel" : "Official website"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
+                {lang === "ar" ? "الموقع الرسمي" : lang === "fr" ? "Site officiel" : "Official website"}<ExternalLink aria-hidden className="size-3.5" /><span className="sr-only">{lang === "ar" ? "(علامة تبويب جديدة)" : lang === "fr" ? "(nouvel onglet)" : "(new tab)"}</span>
               </a>
             )}
           </div>
@@ -50,18 +50,18 @@ export default function PartnerProfile() {
             <dl className="mt-8">
               {links.map((l) => (
                 <Fragment key={l.edition}>
-                  <DefinitionRow term={lang === "fr" ? "Édition" : "Edition"}>AGAC {l.edition}</DefinitionRow>
-                  <DefinitionRow term={lang === "fr" ? "Catégorie" : "Category"}>
-                    {l.contributionDocumented && l.categories.length ? l.categories.map((c) => t(CATEGORY_LABEL[c])).join(", ") : <span className="text-ink-secondary">{lang === "fr" ? "En cours de documentation" : "Being documented"}</span>}
+                  <DefinitionRow term={lang === "ar" ? "الدورة" : lang === "fr" ? "Édition" : "Edition"}>AGAC {l.edition}</DefinitionRow>
+                  <DefinitionRow term={lang === "ar" ? "الفئة" : lang === "fr" ? "Catégorie" : "Category"}>
+                    {l.contributionDocumented && l.categories.length ? l.categories.map((c) => t(CATEGORY_LABEL[c])).join(", ") : <span className="text-ink-secondary">{lang === "ar" ? "قيد التوثيق" : lang === "fr" ? "En cours de documentation" : "Being documented"}</span>}
                   </DefinitionRow>
-                  <DefinitionRow term={lang === "fr" ? "Contribution documentée" : "Documented contribution"}>
-                    {l.contributionDocumented && l.contribution ? t(l.contribution) : <span className="text-ink-secondary">{lang === "fr" ? "En cours de documentation" : "Being documented"}</span>}
+                  <DefinitionRow term={lang === "ar" ? "المساهمة الموثَّقة" : lang === "fr" ? "Contribution documentée" : "Documented contribution"}>
+                    {l.contributionDocumented && l.contribution ? t(l.contribution) : <span className="text-ink-secondary">{lang === "ar" ? "قيد التوثيق" : lang === "fr" ? "En cours de documentation" : "Being documented"}</span>}
                   </DefinitionRow>
                 </Fragment>
               ))}
             </dl>
             <Notice tone="integrity" className="mt-8">
-              {lang === "fr"
+              {lang === "ar" ? "لا يعرض هذا الملف إلا المعلومات التي صادقت عليها AGAC. يُعرض الشعار دون تعديل ويبقى ملكًا للمنظمة." : lang === "fr"
                 ? "Cette fiche ne présente que des informations validées par l'AGAC. Le logo est reproduit sans modification et reste la propriété de l'organisation."
                 : "This profile shows only information validated by AGAC. The logo is reproduced unaltered and remains the organisation's property."}
             </Notice>

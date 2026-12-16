@@ -1,3 +1,6 @@
+import { field } from "@/i18n/field";
+import type { Locale } from "@/i18n/locale";
+import type { L } from "@/i18n/locale";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BadgeCheck, MessagesSquare, Search, Users } from "lucide-react";
@@ -12,11 +15,11 @@ import { Seo } from "@/components/layout/Seo";
 import { ListSkeleton, LoadError } from "./News";
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-export const ROLE_PUBLIC: Record<string, { fr: string; en: string }> = {
-  leader: { fr: "Jeune leader", en: "Young leader" }, researcher: { fr: "Chercheur·e", en: "Researcher" },
-  expert: { fr: "Expert·e vérifié·e", en: "Verified expert" }, trainer: { fr: "Formateur·rice", en: "Trainer" }, partner: { fr: "Partenaire", en: "Partner" },
+export const ROLE_PUBLIC: Record<string, L> = {
+  leader: { fr: "Jeune leader", en: "Young leader", ar: "قائد شاب" }, researcher: { fr: "Chercheur·e", en: "Researcher", ar: "باحث" },
+  expert: { fr: "Expert·e vérifié·e", en: "Verified expert", ar: "خبير مُعتمَد" }, trainer: { fr: "Formateur·rice", en: "Trainer", ar: "مدرّب" }, partner: { fr: "Partenaire", en: "Partner", ar: "شريك" },
 };
-export const regionName = (code: string | null, lang: "fr" | "en") => {
+export const regionName = (code: string | null, lang: Locale) => {
   if (!code) return null;
   try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code; } catch { return code; }
 };
@@ -24,6 +27,7 @@ export const regionName = (code: string | null, lang: "fr" | "en") => {
 export default function Connect() {
   const { t, to, lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const auth = useAuth();
   const p = PILLARS.find((x) => x.id === "connect")!;
   // Re-query when the session changes: signed-in members see 'members' profiles too.
@@ -41,39 +45,39 @@ export default function Connect() {
     <>
       <Seo title={t(p.name)} description={t(p.summary)} />
       <PageHeader scene="solutions" eyebrow={`${p.index} · ${t(p.tagline)}`} title={t(p.name)} lead={t(p.summary)}>
-        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{p.phase}</Tag></div>
+        <div className="flex flex-wrap gap-2 pt-2"><StatusPill status={p.status} /><Tag>{t(p.phase)}</Tag></div>
       </PageHeader>
 
       <Section className="!pt-10" aria-labelledby="dir-title">
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl space-y-2">
-            <h2 id="dir-title" className="text-h2">{fr ? "Annuaire des membres et experts" : "Member and expert directory"}</h2>
-            <p className="text-ink-secondary">{fr ? "Seules les personnes qui l'ont choisi apparaissent ici. Le badge « expert·e vérifié·e » est attribué par l'équipe AGAC, jamais auto-déclaré." : "Only people who chose to be listed appear here. The “verified expert” badge is granted by the AGAC team, never self-declared."}</p>
+            <h2 id="dir-title" className="text-h2">{ar ? "دليل الأعضاء والخبراء" : fr ? "Annuaire des membres et experts" : "Member and expert directory"}</h2>
+            <p className="text-ink-secondary">{ar ? "لا يظهر هنا إلا من اختار الإدراج. يمنح فريق AGAC شارة «خبير مُعتمَد»، ولا تُمنح بالتصريح الذاتي أبدًا." : fr ? "Seules les personnes qui l'ont choisi apparaissent ici. Le badge « expert·e vérifié·e » est attribué par l'équipe AGAC, jamais auto-déclaré." : "Only people who chose to be listed appear here. The “verified expert” badge is granted by the AGAC team, never self-declared."}</p>
           </div>
           {auth.available && (auth.session
-            ? <Link to={to("workspace")} className="link text-small">{fr ? "Gérer mon profil et ma visibilité" : "Manage my profile and visibility"}</Link>
-            : <Link to={to("signin")} className="link text-small">{fr ? "Connectez-vous pour voir les profils réservés aux membres" : "Sign in to see members-only profiles"}</Link>)}
+            ? <Link to={to("workspace")} className="link text-small">{ar ? "إدارة ملفي وظهوري" : fr ? "Gérer mon profil et ma visibilité" : "Manage my profile and visibility"}</Link>
+            : <Link to={to("signin")} className="link text-small">{ar ? "سجّل الدخول لرؤية الملفات المخصّصة للأعضاء" : fr ? "Connectez-vous pour voir les profils réservés aux membres" : "Sign in to see members-only profiles"}</Link>)}
         </div>
         {!CONTENT_AVAILABLE ? (
-          <EmptyState icon={Users} title={fr ? "Annuaire non connecté" : "Directory not connected"}>{fr ? "L'annuaire s'affichera lorsque le serveur de la plateforme sera en service. Aucun profil fictif n'est présenté." : "The directory will appear once the platform server is live. No placeholder profiles are shown."}</EmptyState>
+          <EmptyState icon={Users} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>{ar ? "سيظهر الدليل حين يعمل خادم المنصة. لا تُعرض أي ملفات وهمية." : fr ? "L'annuaire s'affichera lorsque le serveur de la plateforme sera en service. Aucun profil fictif n'est présenté." : "The directory will appear once the platform server is live. No placeholder profiles are shown."}</EmptyState>
         ) : (
           <>
             <div className="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
-              <label className="relative block"><span className="sr-only">{fr ? "Rechercher dans l'annuaire" : "Search the directory"}</span>
-                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={fr ? "Nom, fonction, organisation…" : "Name, role, organisation…"} className="h-10 w-full rounded-md border border-line-strong bg-surface-elevated pl-9 pr-3 text-small" />
+              <label className="relative block"><span className="sr-only">{ar ? "البحث في الدليل" : fr ? "Rechercher dans l'annuaire" : "Search the directory"}</span>
+                <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "الاسم، الوظيفة، المنظمة…" : fr ? "Nom, fonction, organisation…" : "Name, role, organisation…"} className="h-10 w-full rounded-md border border-line-strong bg-surface-elevated ps-9 pe-3 text-small" />
               </label>
-              <select aria-label={fr ? "Expertise" : "Expertise"} value={theme} onChange={(e) => setTheme(e.target.value)} className={select}><option value="">{fr ? "Toutes expertises" : "All expertise"}</option>{facets.themes.map((k) => <option key={k} value={k}>{labelOf(THEMES, k, lang)}</option>)}</select>
-              <select aria-label={fr ? "Pays" : "Country"} value={country} onChange={(e) => setCountry(e.target.value)} className={select}><option value="">{fr ? "Tous pays" : "All countries"}</option>{facets.countries.map((k) => <option key={k} value={k}>{regionName(k, lang)}</option>)}</select>
-              <label className="flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface-elevated px-3 text-small"><input type="checkbox" className="accent-canopy" checked={verified} onChange={(e) => setVerified(e.target.checked)} />{fr ? "Experts vérifiés" : "Verified experts"}</label>
+              <select aria-label={ar ? "الخبرة" : fr ? "Expertise" : "Expertise"} value={theme} onChange={(e) => setTheme(e.target.value)} className={select}><option value="">{ar ? "جميع الخبرات" : fr ? "Toutes expertises" : "All expertise"}</option>{facets.themes.map((k) => <option key={k} value={k}>{labelOf(THEMES, k, lang)}</option>)}</select>
+              <select aria-label={ar ? "البلد" : fr ? "Pays" : "Country"} value={country} onChange={(e) => setCountry(e.target.value)} className={select}><option value="">{ar ? "جميع البلدان" : fr ? "Tous pays" : "All countries"}</option>{facets.countries.map((k) => <option key={k} value={k}>{regionName(k, lang)}</option>)}</select>
+              <label className="flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface-elevated px-3 text-small"><input type="checkbox" className="accent-canopy" checked={verified} onChange={(e) => setVerified(e.target.checked)} />{ar ? "الخبراء المعتمدون" : fr ? "Experts vérifiés" : "Verified experts"}</label>
             </div>
             {dir.status === "loading" && <ListSkeleton />}
             {dir.status === "error" && <LoadError error={dir.error} onRetry={dir.reload} />}
             {dir.status === "ready" && (
               <>
-                <p className="mb-4 text-small text-ink-secondary" aria-live="polite"><span className="font-semibold tabular text-ink">{list.length}</span> {fr ? "profil(s)" : "profile(s)"}</p>
+                <p className="mb-4 text-small text-ink-secondary" aria-live="polite"><span className="font-semibold tabular text-ink">{list.length}</span> {ar ? "ملف (ملفات)" : fr ? "profil(s)" : "profile(s)"}</p>
                 {list.length === 0
-                  ? <EmptyState icon={Users} title={all.length ? (fr ? "Aucun profil ne correspond" : "No profile matches") : (fr ? "Aucun profil publié pour le moment" : "No profiles listed yet")}>{all.length ? (fr ? "Modifiez la recherche ou les filtres." : "Adjust the search or filters.") : (fr ? "Les membres choisissent d'apparaître depuis « Mon espace »." : "Members choose to be listed from “My workspace”.")}</EmptyState>
+                  ? <EmptyState icon={Users} title={all.length ? (ar ? "لا يوجد ملف مطابق" : fr ? "Aucun profil ne correspond" : "No profile matches") : (ar ? "لا توجد ملفات مدرجة بعد" : fr ? "Aucun profil publié pour le moment" : "No profiles listed yet")}>{all.length ? (ar ? "عدّل البحث أو المرشّحات." : fr ? "Modifiez la recherche ou les filtres." : "Adjust the search or filters.") : (ar ? "يختار الأعضاء الإدراج من «مساحتي»." : fr ? "Les membres choisissent d'apparaître depuis « Mon espace »." : "Members choose to be listed from “My workspace”.")}</EmptyState>
                   : <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.map((d) => <ProfileCard key={d.id} d={d} />)}</ul>}
               </>
             )}
@@ -82,19 +86,19 @@ export default function Connect() {
       </Section>
 
       <Section tone="white" className="border-y hairline" aria-labelledby="com-title">
-        <h2 id="com-title" className="mb-2 text-h2">{fr ? "Communautés thématiques" : "Thematic communities"}</h2>
-        <p className="mb-6 max-w-2xl text-ink-secondary">{fr ? "Des espaces d'échange réservés aux membres, modérés selon la charte de la communauté." : "Members-only discussion spaces, moderated under the community charter."}</p>
-        {!CONTENT_AVAILABLE ? <EmptyState icon={MessagesSquare} title={fr ? "Communautés non connectées" : "Communities not connected"}>{fr ? "Les communautés s'afficheront lorsque le serveur sera en service." : "Communities will appear once the server is live."}</EmptyState>
+        <h2 id="com-title" className="mb-2 text-h2">{ar ? "المجتمعات الموضوعية" : fr ? "Communautés thématiques" : "Thematic communities"}</h2>
+        <p className="mb-6 max-w-2xl text-ink-secondary">{ar ? "فضاءات نقاش مخصّصة للأعضاء، يُشرف عليها وفق ميثاق المجتمع." : fr ? "Des espaces d'échange réservés aux membres, modérés selon la charte de la communauté." : "Members-only discussion spaces, moderated under the community charter."}</p>
+        {!CONTENT_AVAILABLE ? <EmptyState icon={MessagesSquare} title={ar ? "المجتمعات غير متصلة" : fr ? "Communautés non connectées" : "Communities not connected"}>{ar ? "ستظهر المجتمعات حين يعمل الخادم." : fr ? "Les communautés s'afficheront lorsque le serveur sera en service." : "Communities will appear once the server is live."}</EmptyState>
           : coms.status === "loading" ? <ListSkeleton rows={2} />
           : coms.status === "error" ? <LoadError error={coms.error} onRetry={coms.reload} />
-          : !(coms.data ?? []).length ? <EmptyState icon={MessagesSquare} title={fr ? "Aucune communauté ouverte pour le moment" : "No communities open yet"}>{fr ? "Les communautés sont créées et validées par l'équipe AGAC." : "Communities are created and validated by the AGAC team."}</EmptyState>
+          : !(coms.data ?? []).length ? <EmptyState icon={MessagesSquare} title={ar ? "لا توجد مجتمعات مفتوحة بعد" : fr ? "Aucune communauté ouverte pour le moment" : "No communities open yet"}>{ar ? "ينشئ فريق AGAC المجتمعات ويصادق عليها." : fr ? "Les communautés sont créées et validées par l'équipe AGAC." : "Communities are created and validated by the AGAC team."}</EmptyState>
           : <ul className="grid gap-4 md:grid-cols-2">
               {(coms.data ?? []).map((c) => (
                 <li key={c.id} className="group relative rounded-lg border hairline bg-surface-elevated p-5 hover:shadow-lg">
                   {c.theme && <Tag tone="water">{labelOf(THEMES, c.theme, lang)}</Tag>}
-                  <h3 className="mt-2 text-h3"><Link to={to("connect", c.slug)} className="after:absolute after:inset-0">{fr ? c.name_fr : c.name_en}</Link></h3>
-                  <p className="mt-1 line-clamp-2 text-small text-ink-secondary">{fr ? c.description_fr : c.description_en}</p>
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-caption text-ink-secondary"><Users aria-hidden className="size-3.5" />{c.member_count} {fr ? "membre(s)" : "member(s)"}</p>
+                  <h3 className="mt-2 text-h3"><Link to={to("connect", c.slug)} className="after:absolute after:inset-0">{field(c, "name", lang).text}</Link></h3>
+                  <p className="mt-1 line-clamp-2 text-small text-ink-secondary">{field(c, "description", lang).text}</p>
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-caption text-ink-secondary"><Users aria-hidden className="size-3.5" />{c.member_count} {ar ? "عضو (أعضاء)" : fr ? "membre(s)" : "member(s)"}</p>
                 </li>
               ))}
             </ul>}
@@ -103,13 +107,13 @@ export default function Connect() {
       <Section>
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="mb-4 text-h3">{fr ? "Capacités du module" : "Module capabilities"}</h2>
+            <h2 className="mb-4 text-h3">{ar ? "إمكانات الوحدة" : fr ? "Capacités du module" : "Module capabilities"}</h2>
             <ul className="divide-y divide-line-subtle rounded-md border hairline bg-surface-elevated">
               {p.capabilities.map((c, i) => <li key={i} className="flex items-center justify-between gap-4 p-4 text-small"><span>{t(c.label)}</span><StatusPill status={c.status} /></li>)}
             </ul>
           </div>
-          <Notice tone="integrity" title={fr ? "Confidentialité et charte" : "Privacy and charter"}>
-            {fr ? "Aucune adresse e-mail ni donnée de contact n'est affichée. Les échanges dans les communautés ne sont visibles que par leurs membres ; chaque message peut être signalé, et les modérateur·rice·s peuvent le masquer. Respect, sources citées, pas de harcèlement ni de démarchage." : "No e-mail address or contact details are shown. Community discussions are visible to their members only; every post can be reported, and moderators can hide it. Respect, cite sources, no harassment or solicitation."}
+          <Notice tone="integrity" title={ar ? "الخصوصية والميثاق" : fr ? "Confidentialité et charte" : "Privacy and charter"}>
+            {ar ? "لا يُعرض أي بريد إلكتروني أو بيانات اتصال. نقاشات المجتمعات مرئية لأعضائها فقط؛ يمكن الإبلاغ عن كل منشور، ويمكن للمشرفين إخفاؤه. الاحترام، ذكر المصادر، لا تحرّش ولا استدراج." : fr ? "Aucune adresse e-mail ni donnée de contact n'est affichée. Les échanges dans les communautés ne sont visibles que par leurs membres ; chaque message peut être signalé, et les modérateur·rice·s peuvent le masquer. Respect, sources citées, pas de harcèlement ni de démarchage." : "No e-mail address or contact details are shown. Community discussions are visible to their members only; every post can be reported, and moderators can hide it. Respect, cite sources, no harassment or solicitation."}
           </Notice>
         </div>
       </Section>
@@ -120,6 +124,7 @@ export default function Connect() {
 function ProfileCard({ d }: { d: DirectoryEntry }) {
   const { lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const initials = d.display_name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
     <li className="flex flex-col rounded-lg border hairline bg-surface-elevated p-5">
@@ -132,15 +137,15 @@ function ProfileCard({ d }: { d: DirectoryEntry }) {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {d.verified_expert && <span className="inline-flex items-center gap-1 rounded bg-canopy px-1.5 py-0.5 text-caption font-medium text-lime"><BadgeCheck aria-hidden className="size-3.5" />{fr ? "Expert·e vérifié·e" : "Verified expert"}</span>}
+        {d.verified_expert && <span className="inline-flex items-center gap-1 rounded bg-canopy px-1.5 py-0.5 text-caption font-medium text-lime"><BadgeCheck aria-hidden className="size-3.5" />{ar ? "خبير مُعتمَد" : fr ? "Expert·e vérifié·e" : "Verified expert"}</span>}
         {d.public_roles.filter((r) => r !== "expert").map((r) => <Tag key={r}>{ROLE_PUBLIC[r]?.[lang] ?? r}</Tag>)}
         {d.country_code && <Tag>{regionName(d.country_code, lang)}</Tag>}
       </div>
       {d.bio && <p className="mt-3 line-clamp-4 text-small">{d.bio}</p>}
       {(d.expertise.length > 0 || d.languages.length > 0) && (
         <div className="mt-auto space-y-1 pt-3 text-caption text-ink-secondary">
-          {d.expertise.length > 0 && <p>{fr ? "Expertise : " : "Expertise: "}{d.expertise.map((x) => labelOf(THEMES, x, lang)).join(", ")}</p>}
-          {d.languages.length > 0 && <p>{fr ? "Langues : " : "Languages: "}{d.languages.map((x) => labelOf(LANG_NAME, x, lang)).join(", ")}</p>}
+          {d.expertise.length > 0 && <p>{ar ? "الخبرة: " : fr ? "Expertise : " : "Expertise: "}{d.expertise.map((x) => labelOf(THEMES, x, lang)).join(", ")}</p>}
+          {d.languages.length > 0 && <p>{ar ? "اللغات: " : fr ? "Langues : " : "Languages: "}{d.languages.map((x) => labelOf(LANG_NAME, x, lang)).join(", ")}</p>}
         </div>
       )}
     </li>

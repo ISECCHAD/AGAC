@@ -1,3 +1,4 @@
+import type { L } from "@/i18n/locale";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Lock, ShieldOff } from "lucide-react";
@@ -15,14 +16,15 @@ export function RequireAuth({ need, children }: { need?: "staff" | "admin"; chil
   const auth = useAuth();
   const { pathname } = useLocation();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   if (!auth.available) return <>{children}</>; // local prototype mode: page explains itself
   if (auth.loading) return <PageLoading />;
   if (!auth.session) {
     return (
       <Section>
-        <EmptyState titleAs="h1" icon={Lock} className="mx-auto max-w-lg" title={fr ? "Connexion requise" : "Sign-in required"}
-          action={<Link to={`${to("signin")}?next=${encodeURIComponent(pathname)}`} className={btn("primary", "sm")}>{fr ? "Se connecter" : "Sign in"}</Link>}>
-          {fr ? "Cette page est réservée aux membres connectés." : "This page is for signed-in members."}
+        <EmptyState titleAs="h1" icon={Lock} className="mx-auto max-w-lg" title={ar ? "يلزم تسجيل الدخول" : fr ? "Connexion requise" : "Sign-in required"}
+          action={<Link to={`${to("signin")}?next=${encodeURIComponent(pathname)}`} className={btn("primary", "sm")}>{ar ? "تسجيل الدخول" : fr ? "Se connecter" : "Sign in"}</Link>}>
+          {ar ? "هذه الصفحة مخصّصة للأعضاء المسجّلين." : fr ? "Cette page est réservée aux membres connectés." : "This page is for signed-in members."}
         </EmptyState>
       </Section>
     );
@@ -31,11 +33,11 @@ export function RequireAuth({ need, children }: { need?: "staff" | "admin"; chil
   if (!allowed) {
     return (
       <Section>
-        <EmptyState titleAs="h1" icon={ShieldOff} className="mx-auto max-w-lg" title={fr ? "Accès refusé" : "Access denied"}
-          action={<Link to={to("workspace")} className={btn("secondary", "sm")}>{fr ? "Mon espace" : "My workspace"}</Link>}>
+        <EmptyState titleAs="h1" icon={ShieldOff} className="mx-auto max-w-lg" title={ar ? "الوصول مرفوض" : fr ? "Accès refusé" : "Access denied"}
+          action={<Link to={to("workspace")} className={btn("secondary", "sm")}>{ar ? "مساحتي" : fr ? "Mon espace" : "My workspace"}</Link>}>
           {need === "admin"
-            ? (fr ? "Cette page est réservée aux administrateurs." : "This page is restricted to administrators.")
-            : (fr ? "Cette page est réservée à l'équipe éditoriale (éditeurs et administrateurs)." : "This page is restricted to the editorial team (editors and administrators).")}
+            ? (ar ? "هذه الصفحة مخصّصة للمسؤولين." : fr ? "Cette page est réservée aux administrateurs." : "This page is restricted to administrators.")
+            : (ar ? "هذه الصفحة مخصّصة لفريق التحرير (المحرّرون والمسؤولون)." : fr ? "Cette page est réservée à l'équipe éditoriale (éditeurs et administrateurs)." : "This page is restricted to the editorial team (editors and administrators).")}
         </EmptyState>
       </Section>
     );
@@ -43,9 +45,9 @@ export function RequireAuth({ need, children }: { need?: "staff" | "admin"; chil
   return <>{children}</>;
 }
 
-export const ROLE_LABEL: Record<string, { fr: string; en: string }> = {
-  learner: { fr: "Apprenant·e", en: "Learner" }, leader: { fr: "Jeune leader", en: "Young leader" },
-  researcher: { fr: "Chercheur·e", en: "Researcher" }, expert: { fr: "Expert·e", en: "Expert" },
-  trainer: { fr: "Formateur·rice", en: "Trainer" }, partner: { fr: "Partenaire", en: "Partner" },
-  editor: { fr: "Éditeur·rice", en: "Editor" }, admin: { fr: "Administrateur·rice", en: "Administrator" },
+export const ROLE_LABEL: Record<string, L> = {
+  learner: { fr: "Apprenant·e", en: "Learner", ar: "متعلّم" }, leader: { fr: "Jeune leader", en: "Young leader", ar: "قائد شاب" },
+  researcher: { fr: "Chercheur·e", en: "Researcher", ar: "باحث" }, expert: { fr: "Expert·e", en: "Expert", ar: "خبير" },
+  trainer: { fr: "Formateur·rice", en: "Trainer", ar: "مدرّب" }, partner: { fr: "Partenaire", en: "Partner", ar: "شريك" },
+  editor: { fr: "Éditeur·rice", en: "Editor", ar: "محرّر" }, admin: { fr: "Administrateur·rice", en: "Administrator", ar: "مسؤول" },
 };

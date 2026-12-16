@@ -124,7 +124,7 @@ that matters (who can read, write, publish, grade, issue a certificate) lives in
 database: Row Level Security, and SECURITY DEFINER functions with a pinned `search_path`.
 The interface only hides what the database would refuse anyway.
 
-**Languages.** `src/i18n/routes.ts` maps each route key to a French and an English slug;
+**Languages.** `src/i18n/routes.ts` maps each route key to a French, an English and an Arabic slug (the Arabic slug is the English one, so URLs stay Latin). Arabic pages are written right to left (`dir="rtl"`, Tailwind logical classes, font Noto Sans Arabic loaded only for Arabic characters). Database text has optional `_ar` columns (migration 0011); `src/i18n/field.ts` picks the reader's language and falls back to French, then English;
 the language switch swaps the slug and keeps the sub-path. Copy lives in `src/content/` as
 `{ fr, en }` pairs. `LocaleProvider` sets `<html lang>`.
 
@@ -151,7 +151,7 @@ src/components/   shared UI: layout/, editorial (CMS forms), Quiz, HeroMedia, vi
 src/content/      bilingual copy, partner and photo registers
 src/lib/          Supabase access per area (auth, learning, connect, innovation, content)
 src/i18n/         locales and localised routes
-supabase/         migrations 0001–0010, assistant Edge Function
+supabase/         migrations 0001–0011, assistant Edge Function
 scripts/          builds, prerender, data generators, database and unit tests
 tests/            browser tests (Playwright, axe)
 ```

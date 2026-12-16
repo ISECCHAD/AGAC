@@ -18,6 +18,7 @@ export default function AdminUsers() {
 function Inner() {
   const { lang } = useLocale();
   const fr = lang === "fr";
+  const ar = lang === "ar";
   const auth = useAuth();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,41 +40,41 @@ function Inner() {
   useEffect(() => { if (auth.available) void load(); }, [auth.available, load]);
 
   if (!auth.available) {
-    return <Section><EmptyState titleAs="h1" className="mx-auto max-w-lg" icon={Users} title={fr ? "Gestion des utilisateurs indisponible" : "User management unavailable"}>{fr ? "Nécessite le serveur d'authentification (Supabase)." : "Requires the authentication server (Supabase)."}</EmptyState></Section>;
+    return <Section><EmptyState titleAs="h1" className="mx-auto max-w-lg" icon={Users} title={ar ? "إدارة المستخدمين غير متاحة" : fr ? "Gestion des utilisateurs indisponible" : "User management unavailable"}>{ar ? "تتطلب خادم المصادقة (Supabase)." : fr ? "Nécessite le serveur d'authentification (Supabase)." : "Requires the authentication server (Supabase)."}</EmptyState></Section>;
   }
 
   async function toggle(u: Row, role: AppRole, on: boolean) {
     const sb = await getSupabase();
     const res = on ? await sb.from("user_roles").insert({ user_id: u.id, role }) : await sb.from("user_roles").delete().match({ user_id: u.id, role });
-    if (res.error) setFlash((fr ? "Refusé par le serveur : " : "Refused by the server: ") + res.error.message);
-    else setFlash(`${u.display_name}, ${ROLE_LABEL[role][lang]} ${on ? (fr ? "attribué" : "granted") : (fr ? "retiré" : "removed")}`);
+    if (res.error) setFlash((ar ? "رفضه الخادم: " : fr ? "Refusé par le serveur : " : "Refused by the server: ") + res.error.message);
+    else setFlash(`${u.display_name}, ${ROLE_LABEL[role][lang]} ${on ? (ar ? "مُنح" : fr ? "attribué" : "granted") : (ar ? "أُزيل" : fr ? "retiré" : "removed")}`);
     await load();
   }
 
   return (
     <>
-      <Seo title={fr ? "Utilisateurs et rôles" : "Users and roles"} noindex />
+      <Seo title={ar ? "المستخدمون والأدوار" : fr ? "Utilisateurs et rôles" : "Users and roles"} noindex />
       <Section className="!pt-8">
         <p className="eyebrow">Admin</p>
-        <h1 className="mb-6 text-h1">{fr ? "Utilisateurs et rôles" : "Users and roles"}</h1>
+        <h1 className="mb-6 text-h1">{ar ? "المستخدمون والأدوار" : fr ? "Utilisateurs et rôles" : "Users and roles"}</h1>
         <Notice tone="integrity" className="mb-6">
-          {fr ? "Chaque attribution ou retrait de rôle est enregistré dans le journal d'audit. Vous ne pouvez pas retirer votre propre rôle d'administrateur." : "Every role grant or removal is recorded in the audit log. You cannot remove your own administrator role."}
+          {ar ? "يُسجَّل كل منح أو سحب لدور في سجل التدقيق. لا يمكنك سحب دور المسؤول من نفسك." : fr ? "Chaque attribution ou retrait de rôle est enregistré dans le journal d'audit. Vous ne pouvez pas retirer votre propre rôle d'administrateur." : "Every role grant or removal is recorded in the audit log. You cannot remove your own administrator role."}
         </Notice>
         <div role="status" aria-live="polite" className="min-h-[1.5rem] text-small font-medium text-forest">{flash}</div>
         {error && <div role="alert" className="mb-4 rounded-md border border-status-error/40 bg-status-error/[0.06] p-3 text-small text-status-error">{error}</div>}
         {!rows && !error && <PageLoading />}
-        {rows && rows.length === 0 && <EmptyState title={fr ? "Aucun utilisateur" : "No users"} />}
+        {rows && rows.length === 0 && <EmptyState title={ar ? "لا يوجد مستخدمون" : fr ? "Aucun utilisateur" : "No users"} />}
         {rows && rows.length > 0 && (
           <div className="relative overflow-x-auto rounded-lg border hairline bg-surface-elevated">
-            <table className="w-full min-w-[900px] text-left text-small">
-              <caption className="sr-only">{fr ? "Utilisateurs et rôles" : "Users and roles"}</caption>
+            <table className="w-full min-w-[900px] text-start text-small">
+              <caption className="sr-only">{ar ? "المستخدمون والأدوار" : fr ? "Utilisateurs et rôles" : "Users and roles"}</caption>
               <thead className="border-b hairline bg-ivory text-caption uppercase tracking-wide text-ink-secondary">
-                <tr><th scope="col" className="p-3">{fr ? "Membre" : "Member"}</th>{ROLES.map((r) => <th key={r} scope="col" className="p-3 text-center">{ROLE_LABEL[r][lang]}</th>)}</tr>
+                <tr><th scope="col" className="p-3">{ar ? "عضو" : fr ? "Membre" : "Member"}</th>{ROLES.map((r) => <th key={r} scope="col" className="p-3 text-center">{ROLE_LABEL[r][lang]}</th>)}</tr>
               </thead>
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id} className="border-b hairline last:border-0">
-                    <th scope="row" className="p-3 text-left font-medium">{u.display_name}<span className="block font-mono text-caption font-normal text-ink-secondary">{u.country_code ?? (fr ? "pays n.d." : "country n/a")} · {u.created_at.slice(0, 10)}</span></th>
+                    <th scope="row" className="p-3 text-start font-medium">{u.display_name}<span className="block font-mono text-caption font-normal text-ink-secondary">{u.country_code ?? (ar ? "البلد غير محدد" : fr ? "pays n.d." : "country n/a")} · {u.created_at.slice(0, 10)}</span></th>
                     {ROLES.map((r) => {
                       const has = u.roles.includes(r);
                       const self = u.id === auth.session?.user.id && r === "admin";

@@ -177,7 +177,7 @@ export function ScrollProgress() {
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
-  return <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]"><div ref={ref} className="scroll-progress h-full origin-left bg-leaf opacity-0" /></div>;
+  return <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]"><div ref={ref} className="scroll-progress h-full origin-left rtl:origin-right bg-leaf opacity-0" /></div>;
 }
 
 /** Moves an element a little slower than the page (subtle depth). Off under reduced motion. */
