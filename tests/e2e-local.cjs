@@ -9,7 +9,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     ok(await hl.getByText("Les contenus publiés s'afficheront ici dès la mise en service de la plateforme.").count() === 3 && !(await hl.locator('li a').count()),
       'home highlights: no backend, honest message, no placeholder items'); }
   { const labels = await p.locator('header nav[aria-label] a').allInnerTexts();
-    ok(labels.join('|') === 'Intelligence climatique|AGAC Formation|Data Lab|AGAC Connect|Innovation & Opportunités', 'main navigation shows the five spaces in order (' + labels.join(', ') + ')'); }
+    ok(labels.join('|') === 'Intelligence climatique|AGAC Formation|Data Lab|AGAC Connect|Climate Fund & Marketplace', 'main navigation shows the five spaces in order (' + labels.join(', ') + ')'); }
   await p.goto(U + '/fr/intelligence-climatique');
   await p.locator('[aria-label="English"]').first().click(); await p.waitForURL('**/en/climate-intelligence');
   ok(await p.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 }).then(() => true, () => false), 'lang switch keeps page + sets <html lang=en>');
@@ -135,6 +135,19 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     const counter = await r.getByText('16', { exact: true }).count(); ok(counter > 0, 'reduced motion: counters show the final value');
     await rc.close();
   }
+
+  // Space 5 renamed: former addresses redirect, keeping the sub-path; the fund is shown as planned, never open.
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.goto(U + '/fr/innovation-opportunites'); await p.waitForURL('**/fr/fonds-climat-marketplace', { timeout: 5000 }).catch(() => {});
+  ok(p.url().endsWith('/fr/fonds-climat-marketplace'), 'former FR address redirects to the Climate Fund & Marketplace (' + p.url() + ')');
+  await p.goto(U + '/en/innovation-opportunities/some-call?x=1'); await p.waitForURL('**/en/climate-fund-marketplace/some-call?x=1', { timeout: 5000 }).catch(() => {});
+  ok(p.url().endsWith('/en/climate-fund-marketplace/some-call?x=1'), 'former EN address keeps sub-path and query (' + p.url() + ')');
+  await p.goto(U + '/fr/fonds-climat-marketplace');
+  ok(await p.getByRole('heading', { level: 1, name: 'AGAC Climate Fund & Innovation Marketplace' }).isVisible(), 'space 5 heading');
+  ok(await p.getByText('Fonds en préparation').isVisible() && await p.getByRole('link', { name: /candidat|postuler|faire un don/i }).count() === 0, 'fund shown in preparation, no application or donation link');
+  await p.goto(U + '/fr');
+  ok(await p.getByRole('heading', { name: "Une architecture intégrée, de la donnée à l'impact" }).isVisible().catch(() => false) || await p.locator('#architecture-title').count() === 1, 'home shows the integrated architecture');
+  ok(await p.locator('#architecture ol > li').count() === 5, 'architecture lists five components');
 
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(U + '/en');
   await p.getByRole('button', { name: 'Menu' }).click(); ok(await p.locator('#mobile-nav').getByText('News & Insights').waitFor({timeout:5000}).then(()=>true,()=>false), 'mobile drawer');

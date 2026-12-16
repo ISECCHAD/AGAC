@@ -1,8 +1,9 @@
 import { BASE } from "@/lib/base";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Layout, RootRedirect } from "@/components/layout/Layout";
-import { ROUTES } from "@/i18n/routes";
+import { LEGACY_SLUGS, ROUTES, pathFor, type RouteKey } from "@/i18n/routes";
+import { isLocale } from "@/i18n/locale";
 import Home from "@/pages/Home";
 import { PageLoading } from "@/pages/PageLoading";
 import { AuthProvider } from "@/lib/auth";
@@ -45,6 +46,14 @@ const both = (key: keyof typeof ROUTES, el: JSX.Element, sub = "") => {
   const slugs = Array.from(new Set([ROUTES[key].fr, ROUTES[key].en]));
   return slugs.map((s) => <Route key={key + s + sub} path={s + sub} element={el} />);
 };
+
+/** A former slug: replace the URL with the current one, keeping the sub-path, query and hash. */
+function LegacyRedirect({ to: key }: { to: RouteKey }) {
+  const { lang, "*": sub } = useParams();
+  const { search, hash } = useLocation();
+  const l = isLocale(lang) ? lang : "fr";
+  return <Navigate replace to={pathFor(key, l, sub || undefined) + search + hash} />;
+}
 
 export default function App() {
   return (
@@ -97,6 +106,7 @@ export function AppRoutes() {
             {both("explore", <Explore />)}
             {both("design", <DesignSystem />)}
             {both("admin", <AdminPartners />)}
+            {LEGACY_SLUGS.map(({ slug, key }) => <Route key={"legacy-" + slug} path={slug + "/*"} element={<LegacyRedirect to={key} />} />)}
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

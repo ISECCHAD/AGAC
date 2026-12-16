@@ -850,9 +850,9 @@ async function mock(page, log) {
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (connect)');
 
   // ── Phase 6: opportunities (signed out)
-  await page.goto(U + '/fr/innovation-opportunites');
+  await page.goto(U + '/fr/fonds-climat-marketplace');
   ok(await wait(page.getByRole('link', { name: 'Bourse hydrologie' })), 'published, open opportunity listed');
-  ok(await wait(page.getByText('Pas de fonds, pas de levée de fonds')), 'no-fund notice shown');
+  ok(await wait(page.getByText('Fonds en préparation')), 'fund-in-preparation notice shown');
   ok(!(await page.getByText('Prix clos').count()), 'closed opportunity hidden by default');
   ok(!(await page.getByText('Appel en revue').count()), 'opportunity under review not listed');
   ok(!(await page.getByRole('button', { name: /Enregistrer/ }).count()), 'no save button for visitors');
@@ -868,11 +868,11 @@ async function mock(page, log) {
   ok(await wait(page.getByText(/Vérifié le/)), 'source check date shown');
   ok((await page.locator('article strong, main strong', { hasText: '18 à 30 ans' }).count()) >= 1, 'eligibility rendered from safe markdown');
   await axeOk('opportunity page');
-  await page.goto(U + '/fr/innovation-opportunites/prix-clos');
+  await page.goto(U + '/fr/fonds-climat-marketplace/prix-clos');
   ok(await wait(page.getByText(/Clôturé ·/)) && !(await page.getByRole('link', { name: /Candidater sur le site officiel/ }).count()), 'closed opportunity: no apply button');
-  await page.goto(U + '/fr/innovation-opportunites/appel-en-revue');
+  await page.goto(U + '/fr/fonds-climat-marketplace/appel-en-revue');
   ok(await wait(page.getByText('Opportunité introuvable')), 'unpublished opportunity URL → not found');
-  await page.goto(U + '/en/innovation-opportunities/bourse-hydrologie');
+  await page.goto(U + '/en/climate-fund-marketplace/bourse-hydrologie');
   ok(await wait(page.getByRole('heading', { level: 1, name: 'Hydrology scholarship' })), 'opportunity page in English');
   await page.goto(U + '/fr');
   await page.getByRole('button', { name: /Rechercher/ }).first().click();
@@ -887,11 +887,11 @@ async function mock(page, log) {
   await axeOk('assistant signed out');
 
   // ── Phase 6: learner saves an opportunity and uses the assistant
-  await page.goto(U + '/fr/connexion?next=/fr/innovation-opportunites');
+  await page.goto(U + '/fr/connexion?next=/fr/fonds-climat-marketplace');
   await page.getByLabel('Adresse e-mail').fill('learner@agac.test');
   await page.getByLabel('Mot de passe').fill('correct-horse-3');
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
-  await page.waitForURL('**/fr/innovation-opportunites');
+  await page.waitForURL('**/fr/fonds-climat-marketplace');
   await page.getByRole('button', { name: /Enregistrer : Bourse hydrologie/ }).click();
   ok(await wait(page.getByRole('button', { name: /Enregistrée : Bourse hydrologie/ })), 'learner saves an opportunity (aria-pressed state)');
   ok(log.some((l) => l === 'SAVE learner@agac.test o1'), 'save written for the signed-in user');
@@ -907,7 +907,7 @@ async function mock(page, log) {
   ok(ASKED.length === 1 && ASKED[0].lang === 'fr' && ASKED[0].auth === 'Bearer ' && /eau/.test(ASKED[0].question), 'function called with the user session token, question and language');
   ok(await wait(page.getByRole('link', { name: 'Source 1' })) && (await page.getByRole('link', { name: 'Source 2' }).getAttribute('href')) === '#source-2', 'inline citations link to the source list');
   ok((await page.getByRole('link', { name: 'Gouvernance climatique' }).last().getAttribute('href')) === '/fr/formation/gouvernance-climatique', 'cited course links to its platform page');
-  ok((await page.getByRole('link', { name: 'Bourse hydrologie' }).last().getAttribute('href')) === '/fr/innovation-opportunites/bourse-hydrologie', 'cited opportunity links to its platform page');
+  ok((await page.getByRole('link', { name: 'Bourse hydrologie' }).last().getAttribute('href')) === '/fr/fonds-climat-marketplace/bourse-hydrologie', 'cited opportunity links to its platform page');
   ok(await wait(page.getByText('16 question(s) restante(s) sur 24 h')), 'remaining quota updated from the reply');
   await axeOk('assistant answer');
   await page.getByLabel('Votre question').fill('Sujet introuvable');

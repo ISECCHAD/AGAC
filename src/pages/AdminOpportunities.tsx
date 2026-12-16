@@ -55,11 +55,11 @@ function Inner() {
       <Seo title={ar ? "إدارة الفرص" : fr ? "Gestion des opportunités" : "Opportunity management"} noindex />
       <Section className="!pt-8">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div><p className="eyebrow">CMS · Innovation & Opportunités</p><h1 className="text-h1">{ar ? "الفرص" : fr ? "Opportunités" : "Opportunities"}</h1></div>
+          <div><p className="eyebrow">CMS · Climate Fund & Marketplace</p><h1 className="text-h1">{ar ? "الفرص" : fr ? "Opportunités" : "Opportunities"}</h1></div>
           <Button onClick={() => setEditing("new")}><Plus aria-hidden className="size-4" />{ar ? "فرصة جديدة" : fr ? "Nouvelle opportunité" : "New opportunity"}</Button>
         </div>
         <RoleNotice isAdmin={auth.isAdmin} />
-        <p className="mt-3 max-w-3xl text-small text-ink-secondary">{ar ? "لا تنشر إلا الفرص التي تقدّمها منظمات أخرى، بعد التحقق من صفحتها الرسمية. لا تدير AGAC أي صندوق." : fr ? "Publiez uniquement des opportunités offertes par d'autres organismes, après avoir vérifié leur page officielle. L'AGAC ne gère aucun fonds." : "Only publish opportunities offered by other organisations, after checking their official page. AGAC runs no fund."}</p>
+        <p className="mt-3 max-w-3xl text-small text-ink-secondary">{ar ? "لا تنشر إلا الفرص التي تقدّمها منظمات أخرى، بعد التحقق من صفحتها الرسمية. صندوق AGAC للمناخ قيد الإعداد ولا يُعلَن عنه هنا." : fr ? "Publiez uniquement des opportunités offertes par d'autres organismes, après avoir vérifié leur page officielle. Le AGAC Climate Fund est en préparation et n'est pas annoncé ici." : "Only publish opportunities offered by other organisations, after checking their official page. The AGAC Climate Fund is in preparation and is not announced here."}</p>
         <div role="status" aria-live="polite" className="min-h-[1.5rem] text-small font-medium text-forest">{flash}</div>
         {res.status === "loading" && <ListSkeleton />}
         {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}

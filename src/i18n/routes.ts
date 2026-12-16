@@ -8,7 +8,7 @@ export const ROUTES = {
   formation: { fr: "formation", en: "learning", ar: "learning" },
   datalab: { fr: "data-lab", en: "data-lab", ar: "data-lab" },
   connect: { fr: "connect", en: "connect", ar: "connect" },
-  innovation: { fr: "innovation-opportunites", en: "innovation-opportunities", ar: "innovation-opportunities" },
+  innovation: { fr: "fonds-climat-marketplace", en: "climate-fund-marketplace", ar: "climate-fund-marketplace" },
   partners: { fr: "partenaires", en: "partners", ar: "partners" },
   archive: { fr: "agac-2025", en: "agac-2025", ar: "agac-2025" },
   news: { fr: "actualites", en: "news", ar: "news" },
@@ -31,6 +31,12 @@ export const ROUTES = {
   privacy: { fr: "confidentialite", en: "privacy", ar: "privacy" },
 } as const satisfies Record<string, Record<Locale, string>>;
 export type RouteKey = keyof typeof ROUTES;
+
+/** Former slugs that now redirect to a route key (old links and bookmarks keep working). */
+export const LEGACY_SLUGS: { slug: string; key: RouteKey }[] = [
+  { slug: "innovation-opportunites", key: "innovation" },
+  { slug: "innovation-opportunities", key: "innovation" },
+];
 
 export function pathFor(key: RouteKey, lang: Locale, sub?: string) {
   const slug = ROUTES[key][lang];

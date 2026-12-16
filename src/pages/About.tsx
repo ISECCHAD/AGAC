@@ -4,6 +4,7 @@ import { UI } from "@/content/ui";
 import { CHAIN, PILLARS } from "@/content/pillars";
 import { ButtonLink, Notice, PageHeader, Section, SectionHeader } from "@/components/ui";
 import { Seo } from "@/components/layout/Seo";
+import { ArchitectureLoop } from "@/components/ArchitectureLoop";
 
 const A = {
   title: { fr: "À propos de l'AGAC", en: "About AGAC", ar: "عن AGAC" },
@@ -42,6 +43,7 @@ export default function About() {
         </div>
         <Notice tone="info" title={t(A.distinction)} className="mt-8">{t(A.distinctionBody)}</Notice>
       </Section>
+      <ArchitectureLoop />
       <Section tone="sand">
         <SectionHeader title={t(A.programmes)} lead={lang === "ar" ? "سلسلة القيمة: " + CHAIN.map(t).join(" ← ") : lang === "fr" ? "Chaîne de valeur : " + CHAIN.map(t).join(" → ") : "Value chain: " + CHAIN.map(t).join(" → ")} />
         <div className="grid gap-4 md:grid-cols-2">

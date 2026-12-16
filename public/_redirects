@@ -1,1 +1,7 @@
+/fr/innovation-opportunites       /fr/fonds-climat-marketplace     301
+/fr/innovation-opportunites/*     /fr/fonds-climat-marketplace/:splat   301
+/en/innovation-opportunities      /en/climate-fund-marketplace     301
+/en/innovation-opportunities/*    /en/climate-fund-marketplace/:splat   301
+/ar/innovation-opportunities      /ar/climate-fund-marketplace     301
+/ar/innovation-opportunities/*    /ar/climate-fund-marketplace/:splat   301
 /*  /index.html  200
