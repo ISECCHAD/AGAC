@@ -33,6 +33,12 @@ const A = {
     en: "AGAC is not an independent organization: it is carried by ISEC CHAD. Information on ISEC CHAD's governance and legal status will be published from its official documents.",
     ar: "ليست AGAC منظمة مستقلة: إنها تحملها ISEC CHAD. ستُنشر المعلومات المتعلقة بحوكمة ISEC CHAD ووضعها القانوني استنادًا إلى وثائقها الرسمية.",
   },
+  posterAlt: {
+    fr: "Affiche officielle de l'AGAC 2025 : « Nous sommes prêts à changer les choses ! ». Parce que le changement ne se rêve plus, il s'organise. Parce que l'avenir ne se discute plus, il se construit. Ils sont prêts. Et vous, serez-vous du côté de ceux qui agissent ? L'affiche montre les logos d'ISEC CHAD et de l'AGAC, une Terre entourée des Objectifs de développement durable et une ampoule dessinée.",
+    en: "Official AGAC 2025 poster, in French: “We are ready to change things!”. Because change is no longer dreamed, it is organised. Because the future is no longer debated, it is built. They are ready. Will you be on the side of those who act? The poster shows the ISEC CHAD and AGAC logos, the Earth circled by the Sustainable Development Goals and a drawn light bulb.",
+    ar: "الملصق الرسمي لـ AGAC 2025، باللغة الفرنسية: «نحن مستعدون لتغيير الأمور!». لأن التغيير لم يعد حلمًا، بل يُنظَّم. لأن المستقبل لم يعد موضع نقاش، بل يُبنى. إنهم مستعدون. وأنتم، هل ستكونون في صف من يعملون؟ يظهر في الملصق شعارا ISEC CHAD وAGAC، والأرض محاطة بأهداف التنمية المستدامة، ومصباح مرسوم.",
+  },
+  posterCaption: { fr: "Affiche officielle de l'AGAC 2025.", en: "Official AGAC 2025 poster (in French).", ar: "الملصق الرسمي لـ AGAC 2025 (باللغة الفرنسية)." },
   programmes: { fr: "Programmes", en: "Programmes", ar: "البرامج" },
 };
 
@@ -41,7 +47,27 @@ export default function About() {
   return (
     <>
       <Seo title={t(A.title)} description={t(STATEMENT)} />
-      <PageHeader scene="sahel" eyebrow={t(LEVEL.initiative.descriptor)} title={t(A.title)} lead={t(STATEMENT)} />
+      <PageHeader
+        eyebrow={t(LEVEL.initiative.descriptor)}
+        title={t(A.title)}
+        lead={t(STATEMENT)}
+        aside={
+          <figure className="mx-auto w-full max-w-xl lg:max-w-none">
+            {/* Official AGAC 2025 poster, shown whole and unaltered (text and logos are part of the artwork) */}
+            <img
+              src={asset("/photos/affiche-agac-2025.webp")}
+              srcSet={`${asset("/photos/affiche-agac-2025-520.webp")} 520w, ${asset("/photos/affiche-agac-2025.webp")} 940w`}
+              sizes="(min-width: 1024px) 40vw, (min-width: 640px) 576px, 100vw"
+              width={940}
+              height={788}
+              alt={t(A.posterAlt)}
+              fetchPriority="high"
+              className="h-auto w-full rounded-lg border hairline shadow-sm"
+            />
+            <figcaption className="mt-2 text-caption text-ink-secondary">{t(A.posterCaption)}</figcaption>
+          </figure>
+        }
+      />
 
       {/* Three levels, top to bottom: founder → initiative → digital infrastructure */}
       <Section labelledBy="arch-title">

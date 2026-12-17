@@ -92,6 +92,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       ok(await p.locator('main a[href="https://isec-chad.org"]').count() >= 1 && await p.locator('main img[src*="isec-chad-logo"]').count() === 1, 'about: ISEC CHAD logo and official website link');
       ok(await p.getByText("Une initiative d'ISEC CHAD").first().isVisible(), 'about: AGAC labelled an initiative of ISEC CHAD');
       ok(await p.locator('footer a[href="https://isec-chad.org"]').count() === 1, 'footer: link to ISEC CHAD, the founding organization');
+      ok(await p.evaluate(() => { const i = document.querySelector('header img[src*="affiche-agac-2025"]'); return !!i && i.complete && i.naturalWidth > 0 && /AGAC 2025/.test(i.alt) && !document.querySelector('main > header [data-state], header picture'); }), 'about: official AGAC 2025 poster replaces the header photograph');
       await p.goto(U + '/en/about'); await p.locator('#arch-title').waitFor({ timeout: 8000 });
       ok(await p.getByText('Founding Organization', { exact: false }).first().isVisible() && await p.getByText('The Digital Infrastructure of AGAC', { exact: false }).first().isVisible(), 'about (en): founding organization and digital infrastructure descriptors');
     }
