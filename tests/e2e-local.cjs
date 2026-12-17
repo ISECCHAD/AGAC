@@ -85,6 +85,16 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await p.goto(U + '/en/about');
     await p.waitForFunction(() => document.querySelector('link[rel="canonical"]'), null, { timeout: 5000 }).catch(() => {});
     ok(await p.evaluate(() => document.querySelectorAll('link[rel="canonical"]').length === 1 && document.querySelectorAll('meta[property="og:title"]').length === 1 && document.querySelectorAll('link[hreflang="en"]').length === 1), 'no duplicate head tags once the app takes over');
+    { // institutional architecture: ISEC CHAD (founder) → AGAC (initiative) → AGAC Intelligence (digital infrastructure)
+      await p.goto(U + '/fr/a-propos'); await p.locator('#arch-title').waitFor({ timeout: 8000 });
+      const levels = await p.evaluate(() => [...document.getElementById('arch-title').closest('section').querySelectorAll('ol > li h2')].map((h) => h.textContent));
+      ok(levels.length === 3 && /ISEC CHAD/.test(levels[0]) && /Académie de Gouvernance/.test(levels[1]) && levels[2] === 'AGAC Intelligence', 'about: three levels in order, ISEC CHAD first (' + levels.join(' | ') + ')');
+      ok(await p.locator('main a[href="https://isec-chad.org"]').count() >= 1 && await p.locator('main img[src*="isec-chad-logo"]').count() === 1, 'about: ISEC CHAD logo and official website link');
+      ok(await p.getByText("Une initiative d'ISEC CHAD").first().isVisible(), 'about: AGAC labelled an initiative of ISEC CHAD');
+      ok(await p.locator('footer a[href="https://isec-chad.org"]').count() === 1, 'footer: link to ISEC CHAD, the founding organization');
+      await p.goto(U + '/en/about'); await p.locator('#arch-title').waitFor({ timeout: 8000 });
+      ok(await p.getByText('Founding Organization', { exact: false }).first().isVisible() && await p.getByText('The Digital Infrastructure of AGAC', { exact: false }).first().isVisible(), 'about (en): founding organization and digital infrastructure descriptors');
+    }
     await p.goto(U + '/fr/connexion');
     ok(await p.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === 'noindex', null, { timeout: 5000 }).then(() => true, () => false), 'sign-in page is noindex');
   }
