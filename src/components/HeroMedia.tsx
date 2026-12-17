@@ -67,10 +67,9 @@ export function HeroMedia() {
         <Slide key={s.id} scene={s} first={i === 0} active={i === index} play={running && i === index} wide={wide} allowVideo={moving} />
       ))}
 
-      {/* Dark green overlay: deepest behind the text (bottom left), lighter where the image breathes;
-          a top band keeps the transparent navigation readable. */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top_right,rgb(var(--canopy)/0.95)_0%,rgb(var(--canopy)/0.82)_42%,rgb(var(--canopy)/0.5)_100%)]" />
-      <div className="absolute inset-x-0 top-0 h-48 bg-[linear-gradient(to_bottom,rgb(var(--canopy)/0.7),transparent)]" />
+      {/* One even, neutral scrim: the photographs keep their true colours and the white text
+          stays readable over the brightest frame (at least 4.5:1). */}
+      <div className="absolute inset-0 bg-black/70" />
 
       {credit && (
         <p className="absolute bottom-3 end-14 z-[1] max-w-[18rem] text-end text-[0.6875rem] leading-tight text-ink-inverse-muted">
@@ -107,13 +106,13 @@ function Slide({ scene, first, active, play, wide, allowVideo }: { scene: Scene;
       <img
         src={asset(`${p.file}-${large}.webp`)}
         srcSet={photoSrcSet(p.file, large)}
-        // Under an overlay of 50 to 95% green: on phones the 800 px file looks the same at any density.
+        // Under a 70% scrim: on phones the 800 px file looks the same at any density.
         sizes="(max-width: 767px) 400px, 100vw"
         alt="" width={p.width} height={p.height}
         loading={first ? "eager" : "lazy"} decoding="async"
         {...(first ? { fetchpriority: "high" } : {})}
         style={{ objectPosition: scene.focus }}
-        className={cn("absolute inset-0 h-full w-full object-cover", active && !showVideo && "backdrop-drift", scene.annotated && "blur-[7px] scale-105")}
+        className={cn("absolute inset-0 h-full w-full object-cover", active && !showVideo && "backdrop-drift")}
       />
       {showVideo && v && (
         <video ref={videoRef} muted loop playsInline preload={active ? "auto" : "metadata"} disablePictureInPicture

@@ -27,22 +27,20 @@ export type Scene = {
   poster: PhotoRecord;
   /** Focal point of the poster for object-position (keeps the subject in frame when cropped). */
   focus: string;
-  /** The poster carries printed annotations (NASA labels): soften it so they do not read as text. */
-  annotated?: boolean;
   video: VideoSources | null;
 };
 
 export const SCENES: Record<SceneId, Scene> = {
-  // A. Le Sahel: Lake Chad seen from the ISS
-  sahel: { id: "sahel", annotated: true, poster: PHOTOS.lakeChadIss2025, focus: "55% 45%", video: null },
-  // B. Défis climatiques: the lake's water and vegetation, Landsat 8
-  challenges: { id: "challenges", annotated: true, poster: PHOTOS.lakeChadLandsat2017, focus: "50% 50%", video: null },
+  // A. Le Sahel: Lake Chad from the air
+  sahel: { id: "sahel", poster: THIRD_PARTY_PHOTOS.lakeChadAerial, focus: "50% 50%", video: null },
+  // B. Défis climatiques: the African savanna
+  challenges: { id: "challenges", poster: THIRD_PARTY_PHOTOS.savanna, focus: "40% 45%", video: null },
   // C. La jeunesse en action: AGAC 2025 forum, N'Djamena
   youth: { id: "youth", poster: AGAC_2025_PHOTOS.forumJyEtais, focus: "50% 35%", video: null },
   // D. Solutions: AGAC 2025 forum exchanges
   solutions: { id: "solutions", poster: AGAC_2025_PHOTOS.forumEchange, focus: "50% 40%", video: null },
-  // E. Avenirs climatiques africains: Lake Iro, southern Chad, from the ISS
-  futures: { id: "futures", annotated: true, poster: PHOTOS.lakeIroIss2024, focus: "50% 50%", video: null },
+  // E. Avenirs climatiques africains: the Ennedi massif, Chad
+  futures: { id: "futures", poster: THIRD_PARTY_PHOTOS.ennedi, focus: "50% 55%", video: null },
   // ISEC CHAD's own activities (home hero)
   circles: { id: "circles", poster: ISEC_PHOTOS.circles, focus: "50% 50%", video: null },
   gathering: { id: "gathering", poster: ISEC_PHOTOS.arcades, focus: "50% 40%", video: null },
@@ -71,4 +69,4 @@ export const SCENES: Record<SceneId, Scene> = {
  * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
  * climate innovation) is listed in docs/VIDEO-ASSETS.md.
  */
-export const HERO_SEQUENCE: SceneId[] = ["circles", "orbit", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team", "sahel"];
+export const HERO_SEQUENCE: SceneId[] = ["circles", "orbit", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team"];
