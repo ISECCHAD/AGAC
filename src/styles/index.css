@@ -88,7 +88,6 @@
 }
 
 /* Cinematic backgrounds: slow drift of the poster photo, fade-in of a licensed video */
-.backdrop-light-mask { mask-image: linear-gradient(to right, transparent, #000 35%); -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); }
 @media (prefers-reduced-motion: no-preference) {
   .backdrop-drift { animation: backdrop-drift 48s ease-in-out infinite alternate; transform-origin: 60% 45%; will-change: transform; }
   .backdrop-fade-in { animation: backdrop-fade-in 1.6s var(--ease-emph, ease) both; }
@@ -137,6 +136,5 @@
 :lang(ar) :is(h1, h2, h3, .text-hero, .text-display, .text-h1, .text-h2, .text-h3, .hero-headline) { line-height: 1.4; }
 /* Logos scroll the same way in every language; the photo fade follows the text side. */
 .marquee { direction: ltr; }
-[dir="rtl"] .backdrop-light-mask { mask-image: linear-gradient(to left, transparent, #000 35%); -webkit-mask-image: linear-gradient(to left, transparent, #000 35%); }
 /* Arrows and chevrons point the way of reading. `scale` composes with the transform utilities. */
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right, .lucide-external-link, .lucide-move-right) { scale: -1 1; }
