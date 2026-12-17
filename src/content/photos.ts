@@ -26,90 +26,6 @@ export type PhotoRecord = {
   licenceCheckedOn: string;
 };
 
-const NASA_PD: Localized = {
-  fr: "Domaine public (NASA). Annotations NASA en anglais.",
-  en: "Public domain (NASA). Annotations by NASA.", ar: "ملكية عامة (NASA). التعليقات من NASA.",
-};
-
-export const PHOTOS = {
-  lakeChadIss2025: {
-    id: "lakeChadIss2025",
-    file: "/photos/lac-tchad-iss-2025",
-    width: 1600, height: 1066,
-    alt: {
-      fr: "Photographie du lac Tchad prise depuis l'espace : eaux libres sombres au nord-ouest, vaste zone de végétation verte et de dunes immergées, à la frontière du Tchad, du Niger, du Nigeria et du Cameroun ; N'Djamena au sud-est.",
-      en: "Photograph of Lake Chad taken from space: dark open water to the northwest, a wide area of green vegetation and drowned dunes where Chad, Niger, Nigeria and Cameroon meet; N'Djamena to the southeast.", ar: "صورة لبحيرة تشاد التُقطت من الفضاء: مياه مكشوفة داكنة في الشمال الغربي، ومساحة واسعة من النباتات الخضراء والكثبان المغمورة حيث تلتقي تشاد والنيجر ونيجيريا والكاميرون؛ وانجامينا في الجنوب الشرقي.",
-    },
-    caption: {
-      fr: "Le lac Tchad, ses eaux, ses zones humides et ses dunes, vus depuis la Station spatiale internationale.",
-      en: "Lake Chad, with its water, wetlands and dunes, seen from the International Space Station.", ar: "بحيرة تشاد بمياهها وأراضيها الرطبة وكثبانها، كما تُرى من محطة الفضاء الدولية.",
-    },
-    place: { fr: "Bassin du lac Tchad", en: "Lake Chad Basin", ar: "حوض بحيرة تشاد" },
-    date: "2025-01-24",
-    credit: "NASA Earth Observatory, astronaut photograph ISS072-E-571857, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
-    licence: NASA_PD,
-    source: "https://science.nasa.gov/earth/earth-observatory/lake-chads-water-wetlands-and-dunes-154407/",
-    licenceCheckedOn: "2026-12-13",
-  },
-  saharaNileIss2021: {
-    id: "saharaNileIss2021",
-    file: "/photos/sahara-nil-iss",
-    width: 1920, height: 1080,
-    alt: {
-      fr: "Vue depuis la Station spatiale internationale : le désert du Sahara aux tons ocre, traversé par le Nil, sous la courbe de l'horizon.",
-      en: "View from the International Space Station: the ochre Sahara desert, crossed by the Nile, under the curve of the horizon.", ar: "منظر من محطة الفضاء الدولية: الصحراء الكبرى بألوانها المغرة يعبرها نهر النيل، تحت انحناءة الأفق.",
-    },
-    caption: {
-      fr: "Le Sahara et le Nil vus depuis la Station spatiale internationale.",
-      en: "The Sahara and the Nile seen from the International Space Station.", ar: "الصحراء الكبرى ونهر النيل كما يُريان من محطة الفضاء الدولية.",
-    },
-    place: { fr: "Sahara, de la Libye à l'Égypte", en: "Sahara, from Libya to Egypt", ar: "الصحراء الكبرى، من ليبيا إلى مصر" },
-    date: "2021",
-    credit: "NASA, Earth from Space in 4K, Expedition 65 Edition (jsc2022m000172)",
-    licence: { fr: "Domaine public (NASA).", en: "Public domain (NASA).", ar: "ملكية عامة (ناسا)." },
-    source: "https://images.nasa.gov/details/jsc2022m000172_Earth_in_4K_Expedition_65_Edition",
-    licenceCheckedOn: "2026-12-15",
-  },
-  lakeChadLandsat2017: {
-    id: "lakeChadLandsat2017",
-    file: "/photos/lac-tchad-landsat-2017",
-    width: 1600, height: 1334,
-    alt: {
-      fr: "Image satellite en fausses couleurs du lac Tchad : la végétation apparaît en rouge, l'eau libre en bleu-vert, entourées de sable clair.",
-      en: "False-colour satellite image of Lake Chad: vegetation shows in red, open water in blue-green, surrounded by pale sand.", ar: "صورة أقمار صناعية بألوان زائفة لبحيرة تشاد: النباتات بالأحمر، والمياه المكشوفة بالأزرق المخضر، تحيط بها الرمال الفاتحة.",
-    },
-    caption: {
-      fr: "Le lac Tchad en fausses couleurs (Landsat 8, mars 2017) : l'infrarouge distingue l'eau (bleu) de la végétation (rouge), difficiles à séparer à l'œil nu.",
-      en: "Lake Chad in false colour (Landsat 8, March 2017): infrared separates water (blue) from vegetation (red), which are hard to tell apart by eye.", ar: "بحيرة تشاد بألوان زائفة (لاندسات 8، مارس 2017): تفصل الأشعة تحت الحمراء بين المياه (بالأزرق) والنباتات (بالأحمر)، وهما يصعب تمييزهما بالعين.",
-    },
-    place: { fr: "Lac Tchad", en: "Lake Chad", ar: "بحيرة تشاد" },
-    date: "2017-03",
-    credit: "NASA Earth Observatory image by Jesse Allen, using Landsat 8 OLI data from the U.S. Geological Survey",
-    licence: { fr: "Domaine public (NASA / USGS).", en: "Public domain (NASA / USGS).", ar: "ملكية عامة (NASA / USGS)." },
-    source: "https://science.nasa.gov/earth/earth-observatory/lake-chad/",
-    licenceCheckedOn: "2026-12-13",
-  },
-  lakeIroIss2024: {
-    id: "lakeIroIss2024",
-    file: "/photos/lac-iro-iss-2024",
-    width: 1600, height: 1066,
-    alt: {
-      fr: "Photographie depuis l'espace du lac Iro, cercle clair éclairé par le reflet du soleil, au milieu de zones humides vertes et de savane brune, avec des panaches de fumée de feux.",
-      en: "Photograph from space of Lake Iro, a bright circle lit by sunglint, among green wetlands and brown savanna, with smoke plumes from fires.", ar: "صورة من الفضاء لبحيرة إيرو، دائرة ساطعة بانعكاس الشمس، بين أراضٍ رطبة خضراء وسافانا بنية، مع أعمدة دخان من الحرائق.",
-    },
-    caption: {
-      fr: "Le lac Iro, dans le sud-est du Tchad : zones humides, savane, déboisement autour de Boum Kabir et fumées de feux.",
-      en: "Lake Iro, south-eastern Chad: wetlands, savanna, clearing around Boum Kabir and smoke from fires.", ar: "بحيرة إيرو، جنوب شرق تشاد: أراضٍ رطبة وسافانا وأراضٍ مستصلحة حول بوم كبير ودخان الحرائق.",
-    },
-    place: { fr: "Lac Iro, Tchad", en: "Lake Iro, Chad", ar: "بحيرة إيرو، تشاد" },
-    date: "2024-12-21",
-    credit: "NASA Earth Observatory, astronaut photograph ISS072-E-400084, ISS Crew Earth Observations Facility, NASA Johnson Space Center",
-    licence: NASA_PD,
-    source: "https://science.nasa.gov/earth/earth-observatory/gleaming-waters-in-the-sahel-154134/",
-    licenceCheckedOn: "2026-12-13",
-  },
-} satisfies Record<string, PhotoRecord>;
-
 /* AGAC 2025 photographs supplied by ISEC CHAD (13 December 2026), who confirmed on that date the consent
    of the people shown and the photographer's permission. Re-encoded without metadata.
    The photographer's watermark is kept as it is. */
@@ -244,5 +160,100 @@ export const THIRD_PARTY_PHOTOS = {
     caption: { fr: "Acacias dans la savane africaine.", en: "Acacias in the African savanna.", ar: "أشجار أكاسيا في السافانا الأفريقية." },
     place: { fr: "Savane africaine", en: "African savanna", ar: "السافانا الأفريقية" },
     credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-15",
+  },
+  // Supplied by ISEC CHAD on 17 December 2026, without a stated location: captioned as landscapes only.
+  dryShore: {
+    id: "dryShore", file: "/photos/rive-assechee-sol-craquele", large: 480, width: 480, height: 360,
+    alt: {
+      fr: "Rive d'un lac au coucher du soleil : des herbes hautes dans l'eau peu profonde, et une large bande de sol craquelé par la sécheresse.",
+      en: "A lakeshore at sunset: tall grass in shallow water, and a wide strip of soil cracked by drought.", ar: "ضفة بحيرة عند الغروب: أعشاب طويلة في المياه الضحلة، وشريط واسع من التربة المتشققة بفعل الجفاف.",
+    },
+    caption: { fr: "Une rive qui recule : sol craquelé au bord de l'eau.", en: "A receding shore: cracked soil at the water's edge.", ar: "ضفة تنحسر: تربة متشققة عند حافة الماء." },
+    place: { fr: "Paysage d'illustration", en: "Illustrative landscape", ar: "مشهد توضيحي" },
+    credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-17",
+  },
+  oasisLake: {
+    id: "oasisLake", file: "/photos/lac-oasis-palmiers-reliefs", large: 540, width: 540, height: 360,
+    alt: {
+      fr: "Un lac d'oasis bordé de palmiers, avec au loin des reliefs de grès et des dunes ocre qui se reflètent dans l'eau.",
+      en: "An oasis lake lined with palm trees, with sandstone hills and ochre dunes in the distance reflected in the water.", ar: "بحيرة واحة تحفّها أشجار النخيل، وفي الأفق تلال من الحجر الرملي وكثبان مغرّة تنعكس في الماء.",
+    },
+    caption: { fr: "Un lac d'oasis au pied des reliefs de grès.", en: "An oasis lake below sandstone hills.", ar: "بحيرة واحة عند سفح تلال الحجر الرملي." },
+    place: { fr: "Paysage d'illustration", en: "Illustrative landscape", ar: "مشهد توضيحي" },
+    credit: "", licence: WITH_PERMISSION, licenceCheckedOn: "2026-12-17",
+  },
+} satisfies Record<string, PhotoRecord>;
+
+/**
+ * Photographs of Chad from Wikimedia Commons, under free licences, for the home hero.
+ * Each one is geographically identified by its author; the credit, licence and source page are
+ * shown with the photograph, as the licences require. Licences checked on 17 December 2026.
+ */
+const lic = (fr: string, en: string, ar: string): Localized => ({ fr, en, ar });
+const CC_BY_SA_2 = lic("CC BY-SA 2.0", "CC BY-SA 2.0", "CC BY-SA 2.0");
+const CC_BY_2 = lic("CC BY 2.0", "CC BY 2.0", "CC BY 2.0");
+const CC_BY_SA_4 = lic("CC BY-SA 4.0", "CC BY-SA 4.0", "CC BY-SA 4.0");
+const PUBLIC_DOMAIN = lic("Domaine public", "Public domain", "ملكية عامة");
+const ENNEDI = { fr: "Ennedi, Tchad", en: "Ennedi, Chad", ar: "إنيدي، تشاد" };
+const OUNIANGA = { fr: "Lacs d'Ounianga, Tchad", en: "Lakes of Ounianga, Chad", ar: "بحيرات أونيانغا، تشاد" };
+const ZAKOUMA = { fr: "Parc national de Zakouma, Tchad", en: "Zakouma National Park, Chad", ar: "حديقة زاكوما الوطنية، تشاد" };
+const CHECKED = "2026-12-17";
+
+export const CHAD_PHOTOS = {
+  lakeYoa: {
+    id: "lakeYoa", file: "/photos/ounianga-lac-yoa", large: 1920, width: 1920, height: 1442,
+    alt: { fr: "Le lac Yoa, d'un vert profond, bordé de rochers et de palmiers, au milieu des dunes du désert.", en: "Lake Yoa, deep green, edged with rocks and palm trees in the middle of desert dunes.", ar: "بحيرة يوا بلونها الأخضر العميق، تحفّها الصخور والنخيل وسط كثبان الصحراء." },
+    caption: { fr: "Le lac Yoa, l'un des lacs d'Ounianga, patrimoine mondial.", en: "Lake Yoa, one of the Lakes of Ounianga, a World Heritage site.", ar: "بحيرة يوا، إحدى بحيرات أونيانغا المدرجة في التراث العالمي." },
+    place: OUNIANGA, date: "2018-01-02", credit: "anmede", licence: CC_BY_SA_2,
+    source: "https://commons.wikimedia.org/wiki/File:Lake_Yoa_2018_01.jpg", licenceCheckedOn: CHECKED,
+  },
+  ennediCamels: {
+    id: "ennediCamels", file: "/photos/ennedi-labyrinthe-chameaux", large: 1920, width: 1920, height: 1280,
+    alt: { fr: "Des chameaux à l'ombre d'un arbre, entre de hautes colonnes de grès ocre dans le labyrinthe de l'Ennedi.", en: "Camels in the shade of a tree, among tall ochre sandstone columns in the Ennedi labyrinth.", ar: "جمال في ظل شجرة بين أعمدة شاهقة من الحجر الرملي المغرّ في متاهة إنيدي." },
+    caption: { fr: "Chameaux dans le labyrinthe de grès de l'Ennedi.", en: "Camels in the Ennedi sandstone labyrinth.", ar: "جمال في متاهة الحجر الرملي في إنيدي." },
+    place: ENNEDI, date: "2018-02-13", credit: "Valerian Guillot", licence: CC_BY_2,
+    source: "https://commons.wikimedia.org/wiki/File:Camels_in_the_Labyrinthe_(Maze)_sandstone_area_of_the_Ennedi,_Chad_(42405451704).jpg", licenceCheckedOn: CHECKED,
+  },
+  zakoumaTiang: {
+    id: "zakoumaTiang", file: "/photos/zakouma-damalisques", large: 1920, width: 1920, height: 1280,
+    alt: { fr: "Deux damalisques (tiangs) au pelage roux traversent une plaine herbeuse dorée.", en: "Two red-coated tiang antelopes cross a golden grassy plain.", ar: "ظبيا تيانغ بفرو أحمر يعبران سهلًا عشبيًا ذهبيًا." },
+    caption: { fr: "Damalisques dans la plaine de Zakouma.", en: "Tiang on the Zakouma plain.", ar: "ظباء التيانغ في سهل زاكوما." },
+    place: ZAKOUMA, date: "2018-02-08", credit: "John Weir", licence: CC_BY_SA_2,
+    source: "https://commons.wikimedia.org/wiki/File:Tiang_(Damaliscus_lunatus_tiang).jpg", licenceCheckedOn: CHECKED,
+  },
+  gueltaMaya: {
+    id: "gueltaMaya", file: "/photos/ennedi-guelta-maya", large: 1920, width: 1920, height: 1280,
+    alt: { fr: "Une gorge de grès aux parois ocre et grises, avec des arbres verts au fond, près d'un point d'eau.", en: "A sandstone gorge with ochre and grey walls and green trees at its foot, near a water hole.", ar: "خانق من الحجر الرملي بجدران مغرّة ورمادية وأشجار خضراء في قاعه، قرب نقطة ماء." },
+    caption: { fr: "La guelta Maya, point d'eau du massif de l'Ennedi.", en: "The Maya guelta, a water hole in the Ennedi massif.", ar: "قلتة مايا، نقطة ماء في كتلة إنيدي." },
+    place: ENNEDI, date: "2013-01-21", credit: "Sven Oehm", licence: CC_BY_SA_4,
+    source: "https://commons.wikimedia.org/wiki/File:Guelta_Maya,_Ennedi,_Tschad.jpg", licenceCheckedOn: CHECKED,
+  },
+  ouniangaSerir: {
+    id: "ouniangaSerir", file: "/photos/ounianga-serir-lac-elime", large: 1920, width: 1920, height: 1082,
+    alt: { fr: "Un lac bleu entre des palmiers au premier plan et des reliefs de grès à l'horizon, à Ounianga Sérir.", en: "A blue lake between palm trees in the foreground and sandstone hills on the horizon, at Ounianga Serir.", ar: "بحيرة زرقاء بين نخيل في المقدمة وتلال من الحجر الرملي في الأفق، في أونيانغا سرير." },
+    caption: { fr: "Le lac Elimé, à Ounianga Sérir.", en: "Lake Elimé, at Ounianga Serir.", ar: "بحيرة إليمي في أونيانغا سرير." },
+    place: OUNIANGA, date: "2013-01-17", credit: "Emilien Lebourgeois", licence: PUBLIC_DOMAIN,
+    source: "https://commons.wikimedia.org/wiki/File:Tchad_Ounianga_S%C3%A9rir_2.jpg", licenceCheckedOn: CHECKED,
+  },
+  zakoumaGiraffes: {
+    id: "zakoumaGiraffes", file: "/photos/zakouma-girafes", large: 1920, width: 1920, height: 1079,
+    alt: { fr: "Un troupeau de girafes dans une savane arborée aux herbes sèches.", en: "A herd of giraffes in wooded savanna with dry grass.", ar: "قطيع من الزرافات في سافانا مشجّرة بأعشاب جافة." },
+    caption: { fr: "Un troupeau de girafes à Zakouma.", en: "A herd of giraffes at Zakouma.", ar: "قطيع من الزرافات في زاكوما." },
+    place: ZAKOUMA, date: "2020-01-23", credit: "Yacoub Doungous", licence: CC_BY_SA_4,
+    source: "https://commons.wikimedia.org/wiki/File:Troupeau_de_Girafe_Dikala.jpg", licenceCheckedOn: CHECKED,
+  },
+  ennediSunset: {
+    id: "ennediSunset", file: "/photos/ennedi-plateau-coucher", large: 1920, width: 1920, height: 1280,
+    alt: { fr: "Le soleil se couche derrière les reliefs de grès du plateau de l'Ennedi, sur une étendue de sable.", en: "The sun sets behind the sandstone outcrops of the Ennedi plateau, over a stretch of sand.", ar: "تغرب الشمس خلف نتوءات الحجر الرملي في هضبة إنيدي، فوق امتداد من الرمال." },
+    caption: { fr: "Coucher de soleil sur le plateau de l'Ennedi.", en: "Sunset over the Ennedi plateau.", ar: "غروب الشمس على هضبة إنيدي." },
+    place: ENNEDI, date: "2018-01-21", credit: "anmede", licence: CC_BY_SA_2,
+    source: "https://commons.wikimedia.org/wiki/File:Ennedi_Plateau_(39815457451).jpg", licenceCheckedOn: CHECKED,
+  },
+  zakoumaGiraffe: {
+    id: "zakoumaGiraffe", file: "/photos/zakouma-girafe", large: 1920, width: 1920, height: 1280,
+    alt: { fr: "Une girafe marche dans les herbes hautes et sèches, devant des arbustes, sous un ciel clair.", en: "A giraffe walks through tall dry grass in front of shrubs, under a pale sky.", ar: "زرافة تمشي بين أعشاب طويلة جافة أمام شجيرات، تحت سماء صافية." },
+    caption: { fr: "Une girafe dans le parc national de Zakouma.", en: "A giraffe in Zakouma National Park.", ar: "زرافة في حديقة زاكوما الوطنية." },
+    place: ZAKOUMA, date: "2019-01-18", credit: "Fatakaya", licence: CC_BY_SA_4,
+    source: "https://commons.wikimedia.org/wiki/File:Girafe_du_parc_national_de_Zakouma.jpg", licenceCheckedOn: CHECKED,
   },
 } satisfies Record<string, PhotoRecord>;

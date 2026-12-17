@@ -1,4 +1,4 @@
-import { AGAC_2025_PHOTOS, ISEC_PHOTOS, PHOTOS, THIRD_PARTY_PHOTOS, type PhotoRecord } from "@/content/photos";
+import { AGAC_2025_PHOTOS, CHAD_PHOTOS, ISEC_PHOTOS, THIRD_PARTY_PHOTOS, type PhotoRecord } from "@/content/photos";
 
 /**
  * Cinematic backgrounds, "Le Sahel. Notre avenir."
@@ -20,21 +20,24 @@ export type VideoSources = {
   licenceCheckedOn: string;
 };
 
-export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action" | "ennedi" | "lakeAerial" | "savanna" | "orbit";
+export type SceneId = "sahel" | "challenges" | "youth" | "solutions" | "futures" | "circles" | "gathering" | "team" | "action" | "ennedi" | "lakeAerial" | "savanna"
+  | "lakeYoa" | "ennediCamels" | "zakoumaTiang" | "gueltaMaya" | "ouniangaSerir" | "zakoumaGiraffes" | "ennediSunset" | "zakoumaGiraffe";
 
 export type Scene = {
   id: SceneId;
   poster: PhotoRecord;
   /** Focal point of the poster for object-position (keeps the subject in frame when cropped). */
   focus: string;
+  /** Focal point on phones (portrait crop), when it differs. */
+  mobileFocus?: string;
   video: VideoSources | null;
 };
 
 export const SCENES: Record<SceneId, Scene> = {
   // A. Le Sahel: Lake Chad from the air
   sahel: { id: "sahel", poster: THIRD_PARTY_PHOTOS.lakeChadAerial, focus: "50% 50%", video: null },
-  // B. Défis climatiques: the African savanna
-  challenges: { id: "challenges", poster: THIRD_PARTY_PHOTOS.savanna, focus: "40% 45%", video: null },
+  // B. Défis climatiques: a receding shore, cracked soil
+  challenges: { id: "challenges", poster: THIRD_PARTY_PHOTOS.dryShore, focus: "55% 60%", video: null },
   // C. La jeunesse en action: AGAC 2025 forum, N'Djamena
   youth: { id: "youth", poster: AGAC_2025_PHOTOS.forumJyEtais, focus: "50% 35%", video: null },
   // D. Solutions: AGAC 2025 forum exchanges
@@ -50,23 +53,21 @@ export const SCENES: Record<SceneId, Scene> = {
   ennedi: { id: "ennedi", poster: THIRD_PARTY_PHOTOS.ennedi, focus: "50% 55%", video: null },
   lakeAerial: { id: "lakeAerial", poster: THIRD_PARTY_PHOTOS.lakeChadAerial, focus: "50% 50%", video: null },
   savanna: { id: "savanna", poster: THIRD_PARTY_PHOTOS.savanna, focus: "40% 45%", video: null },
-  // NASA footage from the ISS (2021): Libyan coast, the Sahara, the Nile and Lake Nasser. Public domain.
-  orbit: {
-    id: "orbit", poster: PHOTOS.saharaNileIss2021, focus: "50% 60%",
-    video: {
-      mp4: "/video/sahara-iss-1920.mp4", webm: "/video/sahara-iss-1920.webm", mobileMp4: "/video/sahara-iss-960.mp4",
-      credit: "NASA", licence: "Public domain (NASA)", licenceCheckedOn: "2026-12-15",
-    },
-  },
+  // Chad, from Wikimedia Commons (home hero)
+  lakeYoa: { id: "lakeYoa", poster: CHAD_PHOTOS.lakeYoa, focus: "50% 55%", mobileFocus: "35% 55%", video: null },
+  ennediCamels: { id: "ennediCamels", poster: CHAD_PHOTOS.ennediCamels, focus: "50% 50%", mobileFocus: "62% 50%", video: null },
+  zakoumaTiang: { id: "zakoumaTiang", poster: CHAD_PHOTOS.zakoumaTiang, focus: "50% 50%", mobileFocus: "55% 50%", video: null },
+  gueltaMaya: { id: "gueltaMaya", poster: CHAD_PHOTOS.gueltaMaya, focus: "50% 45%", video: null },
+  ouniangaSerir: { id: "ouniangaSerir", poster: CHAD_PHOTOS.ouniangaSerir, focus: "50% 50%", mobileFocus: "30% 50%", video: null },
+  zakoumaGiraffes: { id: "zakoumaGiraffes", poster: CHAD_PHOTOS.zakoumaGiraffes, focus: "50% 55%", mobileFocus: "24% 55%", video: null },
+  ennediSunset: { id: "ennediSunset", poster: CHAD_PHOTOS.ennediSunset, focus: "55% 55%", mobileFocus: "58% 55%", video: null },
+  zakoumaGiraffe: { id: "zakoumaGiraffe", poster: CHAD_PHOTOS.zakoumaGiraffe, focus: "50% 50%", mobileFocus: "60% 50%", video: null },
 };
 
 /**
- * Home hero: the scenes shown one after another, with a slow crossfade. Each plays its licensed
- * video when one exists, otherwise its photograph. The first one is the poster seen on arrival,
- * in the static HTML and whenever motion is reduced or data saving is on. It alternates ISEC CHAD's
- * own photographs of its activities with landscapes: the Ennedi, Lake Chad, the savanna, and a
- * NASA view of Lake Chad. Footage wanted for this
- * sequence (Ennedi, Sahara, Lake Chad, Sahel communities, African cities, young researchers,
- * climate innovation) is listed in docs/VIDEO-ASSETS.md.
+ * Home hero: photographs of Chad only (no video), shown one after another with a crossfade:
+ * the Lakes of Ounianga, the Ennedi, Zakouma and Lake Chad. The first one is the image seen on
+ * arrival, in the static HTML and whenever motion is reduced or data saving is on.
+ * Every file is at least 1920 px wide, except Lake Chad from the air (1600 px).
  */
-export const HERO_SEQUENCE: SceneId[] = ["circles", "orbit", "ennedi", "gathering", "lakeAerial", "action", "savanna", "team"];
+export const HERO_SEQUENCE: SceneId[] = ["lakeYoa", "ennediCamels", "zakoumaTiang", "lakeAerial", "gueltaMaya", "zakoumaGiraffes", "ouniangaSerir", "ennediSunset", "zakoumaGiraffe"];

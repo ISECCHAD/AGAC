@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Pause, Play } from "lucide-react";
 import { HERO_SEQUENCE, SCENES, type Scene } from "@/content/backdrops";
 import { usePrefersReducedMotion } from "@/components/motion";
@@ -6,36 +6,49 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { asset, photoSrcSet } from "@/lib/base";
 import { cn } from "@/lib/cn";
 
-const HOLD_MS = 8000;      // time each scene stays on screen
-const START_AFTER_MS = 4000; // first change, once the page has settled
+const HOLD_MS = 7000;   // time each photograph stays on screen once fully shown
+const FADE_MS = 1500;   // crossfade (kept in step with duration-[1500ms] below)
+const FIRST_EXTRA_MS = 1500; // the first photograph stays a little longer while the page settles
 
 /**
- * Full-bleed background of the home hero: a sequence of scenes with slow crossfades.
+ * Full-bleed background of the home hero: photographs of Chad, one at a time, with a crossfade.
+ * Photographs only, no video.
  *
- * A scene plays its video only when a licensed source exists (src/content/backdrops.ts), motion
- * is allowed, data saving is off and the screen is wide enough or a mobile cut exists. Otherwise
- * its photograph is shown. With reduced motion or data saving, only the first photograph is
- * loaded and nothing moves. The sequence pauses off screen and in a hidden tab, and the visitor
- * can pause it (WCAG 2.2.2). Only the current and next scenes are in the page, so phones never
- * download the whole sequence up front. Decorative: empty alt; the current credit is shown.
+ * How a change happens, so that the screen is never empty and never dips to black:
+ * 1. Three slides at most are in the page: the one fading out (fully opaque, underneath), the
+ *    current one (on top) and the next one (invisible, loading).
+ * 2. The next photograph is loaded and decoded before it can be shown. Until then the current one
+ *    stays, however long that takes. A photograph that fails to load is skipped.
+ * 3. The incoming photograph fades in over the outgoing one, which stays opaque until it is
+ *    covered: no moment where both are half transparent over the dark background.
+ * A very slow, slight zoom runs from the moment a slide is mounted, so it never restarts or jumps.
+ *
+ * With reduced motion or data saving, only the first photograph is loaded and nothing moves.
+ * The sequence pauses off screen and in a hidden tab, and the visitor can pause it (WCAG 2.2.2).
+ * Decorative: empty alt; the current credit and licence are shown, with a link to the source.
  */
 export function HeroMedia() {
   const { lang } = useLocale();
   const reduce = usePrefersReducedMotion();
   const scenes = HERO_SEQUENCE.map((id) => SCENES[id]);
-  const [moving, setMoving] = useState(false);   // decided on the client only (server: first poster)
-  const [wide, setWide] = useState(true);
+  const n = scenes.length;
+  const [moving, setMoving] = useState(false); // decided on the client only (server: first photo)
   const [index, setIndex] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [failed, setFailed] = useState<ReadonlySet<number>>(() => new Set());
+  const [readyNext, setReadyNext] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
+  const shownAt = useRef(0); // when the current photograph finished arriving
 
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setWide(window.matchMedia("(min-width: 768px)").matches);
-    setMoving(!reduce && !conn?.saveData && scenes.length > 1);
-    if (reduce) setIndex(0);
-  }, [reduce, scenes.length]);
+    const can = !reduce && !conn?.saveData && n > 1;
+    setMoving(can);
+    if (!can) { setIndex(0); setPrev(null); }
+    shownAt.current = performance.now() + FIRST_EXTRA_MS;
+  }, [reduce, n]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -47,38 +60,62 @@ export function HeroMedia() {
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", vis); };
   }, []);
 
-  const running = moving && !paused && visible;
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % scenes.length), index === 0 ? START_AFTER_MS + HOLD_MS / 2 : HOLD_MS);
-    return () => window.clearTimeout(id);
-  }, [running, index, scenes.length]);
+  // The next photograph that has not failed (the current one if every other has).
+  let next = index;
+  for (let k = 1; k < n; k++) { const j = (index + k) % n; if (!failed.has(j)) { next = j; break; } }
 
-  const next = (index + 1) % scenes.length;
-  const prev = (index + scenes.length - 1) % scenes.length;
-  // In the page: the current scene, the one fading out and the next one (preloaded, invisible).
-  const mounted = moving ? new Set([prev, index, next]) : new Set([0]);
-  const current = scenes[index];
-  const credit = (current.video && moving ? current.video.credit : current.poster.credit).split(",")[0];
+  const running = moving && !paused && visible;
+
+  // Only two photographs left to alternate: the next one is the slide still loaded underneath.
+  useEffect(() => { if (next === prev) setReadyNext(next); }, [next, prev]);
+
+  // After a pause, give the current photograph a full showing again rather than jumping at once.
+  useEffect(() => { if (running) shownAt.current = Math.max(shownAt.current, performance.now() - HOLD_MS / 2); }, [running]);
+
+  // Advance only when the next photograph is decoded; the delay counts from when the current
+  // one was fully shown, so a late load never shortens or doubles a showing.
+  useEffect(() => {
+    if (!running || next === index || readyNext !== next) return;
+    const wait = Math.max(0, shownAt.current + HOLD_MS - performance.now());
+    const id = window.setTimeout(() => {
+      setPrev(index);
+      setIndex(next);
+      setReadyNext(null);
+      shownAt.current = performance.now() + FADE_MS;
+    }, wait);
+    return () => window.clearTimeout(id);
+  }, [running, index, next, readyNext]);
+
+  const mounted = moving ? [...new Set([prev, index, next].filter((i): i is number => i !== null))] : [0];
+  const current = scenes[index].poster;
 
   return (
-    <div ref={rootRef} className="pointer-events-none absolute inset-0 overflow-hidden">
-      {scenes.map((s, i) => mounted.has(i) && (
-        <Slide key={s.id} scene={s} first={i === 0} active={i === index} play={running && i === index} wide={wide} allowVideo={moving} />
-      ))}
+    <div ref={rootRef} className="absolute inset-0 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 isolate">
+        {mounted.map((i) => (
+          <Slide key={scenes[i].id} scene={scenes[i]} first={i === 0}
+            state={i === index ? "current" : i === prev ? "previous" : "waiting"}
+            onReady={() => setReadyNext((r) => (i === next ? i : r))}
+            onFail={() => setFailed((f) => new Set(f).add(i))} />
+        ))}
+      </div>
 
-      {/* One even, neutral scrim: the photographs keep their true colours and the white text
-          stays readable over the brightest frame (at least 4.5:1). */}
-      <div className="absolute inset-0 bg-black/70" />
+      {/* One even, neutral scrim: natural colours, white text readable over every photograph. */}
+      <div className="pointer-events-none absolute inset-0 bg-black/60" />
 
-      {credit && (
-        <p className="absolute bottom-3 end-14 z-[1] max-w-[18rem] text-end text-[0.6875rem] leading-tight text-ink-inverse-muted">
-          {lang === "ar" ? "الخلفية: " : lang === "fr" ? "Image de fond : " : "Background: "}{credit}
+      {current.credit && (
+        <p className="absolute bottom-3 end-14 z-[1] max-w-[20rem] text-end text-[0.6875rem] leading-tight text-ink-inverse-muted">
+          {current.source
+            ? <a href={current.source} target="_blank" rel="noopener noreferrer" className="pointer-events-auto underline decoration-white/30 underline-offset-2 hover:text-ivory">
+                {current.place[lang]} · {current.credit} · {current.licence[lang]}
+                <span className="sr-only">{lang === "ar" ? " (تُفتح في علامة تبويب جديدة)" : lang === "fr" ? " (nouvel onglet)" : " (opens in a new tab)"}</span>
+              </a>
+            : <>{current.place[lang]} · {current.credit}</>}
         </p>
       )}
       {moving && (
         <button type="button" aria-pressed={paused} onClick={() => setPaused((p) => !p)}
-          className="pointer-events-auto absolute bottom-2 end-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
+          className="absolute bottom-2 end-3 z-[1] grid size-9 place-items-center rounded-full border border-line-inverse bg-canopy/60 text-ivory backdrop-blur transition-colors hover:bg-canopy">
           {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
           <span className="sr-only">{lang === "ar" ? "إيقاف صور الخلفية مؤقتًا" : lang === "fr" ? "Mettre en pause les images d'arrière-plan" : "Pause the background images"}</span>
         </button>
@@ -87,43 +124,40 @@ export function HeroMedia() {
   );
 }
 
-function Slide({ scene, first, active, play, wide, allowVideo }: { scene: Scene; first: boolean; active: boolean; play: boolean; wide: boolean; allowVideo: boolean }) {
+function Slide({ scene, first, state, onReady, onFail }: {
+  scene: Scene; first: boolean; state: "current" | "previous" | "waiting"; onReady: () => void; onFail: () => void;
+}) {
   const p = scene.poster;
   const large = p.large ?? 1600;
-  const v = scene.video;
-  const [failed, setFailed] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const showVideo = !!v && allowVideo && !failed && (wide || !!v.mobileMp4);
+  const ref = useRef<HTMLImageElement>(null);
 
+  // Report the photograph ready only once it is decoded, so it can appear without a blank frame.
   useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (play) el.play().catch(() => setFailed(true)); else el.pause();
-  }, [play, showVideo]);
+    const img = ref.current;
+    if (!img) return;
+    let off = false;
+    const done = () => { if (!off) img.decode().then(() => { if (!off) onReady(); }, () => { if (!off) onReady(); }); };
+    if (img.complete && img.naturalWidth > 0) done();
+    else { img.addEventListener("load", done, { once: true }); img.addEventListener("error", () => { if (!off) onFail(); }, { once: true }); }
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-[1600ms] ease-in-out motion-reduce:transition-none", active ? "opacity-100" : "opacity-0")}>
+    <div data-state={state} className={cn("absolute inset-0",
+      state === "current" ? "z-[2] opacity-100 transition-opacity duration-[1500ms] ease-in-out motion-reduce:transition-none"
+        : state === "previous" ? "z-[1] opacity-100" : "z-0 opacity-0")}>
       <img
+        ref={ref}
         src={asset(`${p.file}-${large}.webp`)}
         srcSet={photoSrcSet(p.file, large)}
-        // Under a 70% scrim: on phones the 800 px file looks the same at any density.
-        sizes="(max-width: 767px) 400px, 100vw"
+        sizes="100vw"
         alt="" width={p.width} height={p.height}
-        loading={first ? "eager" : "lazy"} decoding="async"
+        loading="eager" decoding="async"
         {...(first ? { fetchpriority: "high" } : {})}
-        style={{ objectPosition: scene.focus }}
-        className={cn("absolute inset-0 h-full w-full object-cover", active && !showVideo && "backdrop-drift")}
+        style={{ "--fp": scene.focus, "--fpm": scene.mobileFocus ?? scene.focus } as CSSProperties}
+        className="hero-kenburns absolute inset-0 h-full w-full object-cover object-[var(--fpm)] md:object-[var(--fp)]"
       />
-      {showVideo && v && (
-        <video ref={videoRef} muted loop playsInline preload={active ? "auto" : "metadata"} disablePictureInPicture
-          poster={asset(`${p.file}-${wide ? large : 800}.webp`)} onError={() => setFailed(true)}
-          style={{ objectPosition: scene.focus }} className="absolute inset-0 h-full w-full object-cover">
-          {!wide && v.mobileMp4 ? <source src={asset(v.mobileMp4)} type="video/mp4" /> : <>
-            {v.webm && <source src={asset(v.webm)} type="video/webm" />}
-            <source src={asset(v.mp4)} type="video/mp4" />
-          </>}
-        </video>
-      )}
     </div>
   );
 }

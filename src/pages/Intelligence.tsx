@@ -4,7 +4,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { CLASS_LABEL, COVERAGE_STAGES, INDICATORS, THEME_LABEL, type IndicatorClass, type Theme } from "@/content/indicators";
 import { PILLARS } from "@/content/pillars";
 import { Photo } from "@/components/Photo";
-import { PHOTOS } from "@/content/photos";
+import { CHAD_PHOTOS, THIRD_PARTY_PHOTOS } from "@/content/photos";
 import { DefinitionRow, EmptyState, Notice, PageHeader, Section, StatusPill, Tag } from "@/components/ui";
 import { AfricaMap } from "@/components/viz/AfricaMap";
 import { EmissionsDashboard } from "@/components/viz/EmissionsDashboard";
@@ -82,14 +82,14 @@ export default function Intelligence() {
 
       <Section className="border-t hairline" labelledBy="space-title">
         <div className="mb-8 max-w-3xl space-y-2">
-          <h2 id="space-title" className="text-h2">{lang === "ar" ? "الإقليم كما يُرى من الفضاء" : lang === "fr" ? "Le territoire vu depuis l'espace" : "The territory seen from space"}</h2>
-          <p className="text-ink-secondary">{lang === "ar" ? "صور من NASA منشورة مع مصدرها. تُظهر ما يمكن أن يكشفه رصد الأرض في تشاد؛ أما المؤشرات الإقليمية الخاصة بـ AGAC Intelligence فلا تزال مُخطَّطة." : lang === "fr"
-            ? "Images de la NASA, publiées avec leur source. Elles illustrent ce que l'observation de la Terre permet de lire au Tchad ; les indicateurs territoriaux propres à AGAC Intelligence sont encore prévus."
-            : "NASA images, published with their source. They show what Earth observation can reveal in Chad; AGAC Intelligence's own territorial indicators are still planned."}</p>
+          <h2 id="space-title" className="text-h2">{lang === "ar" ? "الماء، مورد يجب رصده" : lang === "fr" ? "L'eau, une ressource à suivre" : "Water, a resource to monitor"}</h2>
+          <p className="text-ink-secondary">{lang === "ar" ? "في المناطق الجافة، يعتمد السكان على نقاط مياه هشّة. أما المؤشرات الإقليمية الخاصة بـ AGAC Intelligence فلا تزال مُخطَّطة." : lang === "fr"
+            ? "Dans les zones arides, les populations dépendent de points d'eau fragiles. Les indicateurs territoriaux propres à AGAC Intelligence sont encore prévus."
+            : "In arid areas, people depend on fragile water points. AGAC Intelligence's own territorial indicators are still planned."}</p>
         </div>
         <div className="grid gap-10 lg:grid-cols-2">
-          <Photo photo={PHOTOS.lakeChadLandsat2017} sizes="(min-width: 1024px) 600px, 100vw" />
-          <Photo photo={PHOTOS.lakeIroIss2024} sizes="(min-width: 1024px) 600px, 100vw" />
+          <Photo photo={THIRD_PARTY_PHOTOS.oasisLake} crop sizes="(min-width: 1024px) 600px, 100vw" />
+          <Photo photo={CHAD_PHOTOS.gueltaMaya} crop sizes="(min-width: 1024px) 600px, 100vw" />
         </div>
       </Section>
 

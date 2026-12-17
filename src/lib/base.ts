@@ -18,4 +18,4 @@ export const PREVIEW = import.meta.env.VITE_PREVIEW === "1";
  * that (mobile screens at 2x to 3x pick it instead of the full file), and the large file.
  */
 export const photoSrcSet = (file: string, large: number) =>
-  [800, ...(large > 1200 ? [1200] : []), large].map((w) => `${asset(`${file}-${w}.webp`)} ${w}w`).join(", ");
+  [...new Set([800, ...(large > 1200 ? [1200] : []), large])].filter((w) => w <= large).map((w) => `${asset(`${file}-${w}.webp`)} ${w}w`).join(", ");
