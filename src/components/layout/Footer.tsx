@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useLocale } from "@/i18n/LocaleContext";
 import { NAV, UI } from "@/content/ui";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
-import { TopoField } from "@/components/viz/Topo";
 import { LangSwitch } from "./LangSwitch";
 
 export function Footer() {
@@ -20,7 +19,6 @@ export function Footer() {
   return (
     <footer className="on-dark relative overflow-hidden bg-canopy text-ink-inverse">
       <CinematicBackdrop scene="futures" credit="top-right" />
-      <TopoField className="opacity-60" />
       <div className="container relative py-16">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="space-y-5">
