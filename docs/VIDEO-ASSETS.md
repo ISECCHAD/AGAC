@@ -8,8 +8,8 @@ photographie reste affichée, avec un lent mouvement de caméra.
 
 | Scène | Thème | Où | Photographie actuelle |
 |---|---|---|---|
-| `sahel` | A. Le Sahel : savane, acacias, lac Tchad, vues aériennes | Accueil (bannière), À propos | Lac Tchad depuis l'ISS, NASA, domaine public |
-| `challenges` | B. Défis climatiques : sécheresse, eau, dégradation des terres | Intelligence climatique, Data Lab | Lac Tchad, Landsat 8, NASA, domaine public |
+| `sahel` | A. Le Sahel : savane, acacias, lac Tchad, vues aériennes | Accueil (bannière), À propos | Lac Tchad vu d'avion (avec autorisation) |
+| `challenges` | B. Défis climatiques : sécheresse, eau, dégradation des terres | Intelligence climatique, Data Lab | Rive asséchée, sol craquelé (avec autorisation) |
 | `youth` | C. La jeunesse en action : formation, plantation, engagement | Accueil (AGAC 2025 en chiffres), Formation, AGAC 2025 | Forum AGAC 2025, Mahamat Araiya |
 | `solutions` | D. Solutions : reboisement, agriculture durable, énergie, innovation locale | Innovation, Connect | Forum AGAC 2025, ISEC CHAD |
 | `futures` | E. Avenirs climatiques africains : paysages, villes, coopération | Pied de page, Partenaires, Explorer | Lac Iro depuis l'ISS, NASA, domaine public |

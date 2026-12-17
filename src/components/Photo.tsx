@@ -9,8 +9,8 @@ import type { PhotoRecord } from "@/content/photos";
  * A captioned photograph. Credit and licence are always shown: a photo cannot be placed
  * without them. Lazy-loaded, responsive WebP (800 / 1200 / 1600 px).
  */
-export function Photo({ photo, className, sizes = "100vw", priority = false, dark = false }: {
-  photo: PhotoRecord; className?: string; sizes?: string; priority?: boolean; dark?: boolean;
+export function Photo({ photo, className, sizes = "100vw", priority = false, dark = false, crop = false }: {
+  photo: PhotoRecord; className?: string; sizes?: string; priority?: boolean; dark?: boolean; /** crop to 3:2 so photos side by side line up */ crop?: boolean;
 }) {
   const { t, lang } = useLocale();
   const loc = intlLocale(lang);
@@ -28,7 +28,7 @@ export function Photo({ photo, className, sizes = "100vw", priority = false, dar
           srcSet={photoSrcSet(photo.file, large)}
           sizes={sizes} width={photo.width} height={photo.height}
           alt={t(photo.alt)} loading={priority ? "eager" : "lazy"} decoding="async"
-          className="block h-auto w-full"
+          className={cn("block w-full", crop ? "aspect-[3/2] object-cover" : "h-auto")}
         />
       </Reveal>
       <figcaption className={cn("max-w-prose space-y-1 text-caption", dark ? "text-ink-inverse-muted" : "text-ink-secondary")}>

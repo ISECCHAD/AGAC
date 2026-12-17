@@ -20,7 +20,7 @@ import { Counter, HeroHeadline, Reveal, Stagger, Typewriter } from "@/components
 import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { HeroMedia } from "@/components/HeroMedia";
-import { PHOTOS } from "@/content/photos";
+import { THIRD_PARTY_PHOTOS } from "@/content/photos";
 
 const H = {
   heroTitle: {
@@ -104,13 +104,13 @@ export default function Home() {
         <HeroMedia />
         <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
           <div className={cn("hero-type space-y-5 md:space-y-7", lang === "fr" && "hero-type-fr")}>
-            <p className="hero-eyebrow max-w-[36rem] font-semibold md:max-w-none uppercase text-leaf fade-in">{t(H.heroEyebrow)}</p>
+            <p className="hero-eyebrow max-w-[36rem] font-semibold md:max-w-none uppercase text-lime fade-in">{t(H.heroEyebrow)}</p>
             <HeroHeadline id="hero-title" lines={t(H.heroTitle).split("\n")} paused={textPaused} className="text-ivory" />
             <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
               <Typewriter phrases={H.heroPhrases[lang]} paused={textPaused} onPausedChange={setTextPaused} className="hero-sub font-display font-semibold text-lime"
                 labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
             </div>
-            <p className="font-editorial max-w-[38rem] text-small leading-relaxed text-ink-inverse-muted sm:text-body md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
+            <p className="font-editorial max-w-[38rem] text-small leading-relaxed text-ivory sm:text-body md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
             <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
               <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
               <ButtonLink to={to("formation")} variant="inverse-outline" size="lg">{t(H.programmes)}</ButtonLink>
@@ -144,9 +144,12 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* 2b — The territory, seen from space (public-domain NASA photograph, credited) */}
+      {/* 2b — Two landscapes side by side: a receding shore and an oasis lake */}
       <Section tone="dark" className="!py-12 md:!py-16">
-        <Photo photo={PHOTOS.lakeChadIss2025} dark sizes="(min-width: 1280px) 1200px, 100vw" />
+        <div className="grid gap-8 md:grid-cols-2">
+          <Photo photo={THIRD_PARTY_PHOTOS.dryShore} crop dark sizes="(min-width: 768px) 50vw, 100vw" />
+          <Photo photo={THIRD_PARTY_PHOTOS.oasisLake} crop dark sizes="(min-width: 768px) 50vw, 100vw" />
+        </div>
       </Section>
 
       {/* 2c — INTEGRATED ARCHITECTURE: five components in a closed loop */}

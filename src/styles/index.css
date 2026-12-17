@@ -89,6 +89,10 @@
 
 /* Cinematic backgrounds: slow drift of the poster photo, fade-in of a licensed video */
 @media (prefers-reduced-motion: no-preference) {
+  /* Hero: a very slow, slight zoom that starts when a slide is mounted, so it never restarts. */
+  .hero-kenburns { animation: hero-kenburns 30s ease-in-out infinite alternate; transform-origin: 50% 50%; will-change: transform; }
+  @keyframes hero-kenburns { from { transform: scale(1.01); } to { transform: scale(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .hero-kenburns { animation: none; } }
   .backdrop-drift { animation: backdrop-drift 48s ease-in-out infinite alternate; transform-origin: 60% 45%; will-change: transform; }
   .backdrop-fade-in { animation: backdrop-fade-in 1.6s var(--ease-emph, ease) both; }
   @keyframes backdrop-drift { from { transform: scale(1.06) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
@@ -105,7 +109,7 @@
 
 /* Home hero headline: one message at a time, in the same place (HeroHeadline in motion.tsx). */
 @layer components {
-  .hero-type { --hero-fs: clamp(2rem, 8vw, 3rem); }
+  .hero-type { --hero-fs: clamp(2rem, 8vw, 3rem); text-shadow: 0 1px 3px rgb(0 0 0 / 0.45); }
   @media (min-width: 768px) { .hero-type { --hero-fs: clamp(2.5rem, 5.5vw, 4rem); } }
   @media (min-width: 1024px) { .hero-type { --hero-fs: clamp(2.8rem, 5.2vw, 5.2rem); } }
   /* French messages run longer: a slightly smaller size keeps them on one line on wide screens. */

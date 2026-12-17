@@ -99,7 +99,7 @@ every editorial table. Foundation SQL: `supabase/migrations/0001_foundation.sql`
 | 4 | Content migration | Not needed (content already in the platform) |
 | 5 | Responsive layout and touch targets (320 to 1440 px) | **Delivered** |
 | 6 | Final audits: links, languages, headers, accessibility, slow-phone loading | **Delivered** (`AUDIT-PLATEFORME-2026-12.md`) |
-| Hero | Three-line headline, cinematic sequence of ISEC CHAD and NASA photographs, pause control | **Delivered** (licensed video still to be supplied, `VIDEO-ASSETS.md`) |
+| Hero | Three-line headline, crossfading sequence of photographs of Chad (Ounianga, Ennedi, Zakouma, Lake Chad), photographs only, pause control | **Delivered** |
 | 7 | Final documentation | **Delivered** (this file, `DEPLOIEMENT.md`, README, checklist) |
 
 ## 6. Technical architecture
@@ -130,10 +130,12 @@ the language switch swaps the slug and keeps the sub-path. Copy lives in `src/co
 
 **Media.** Photos are WebP at 800, 1200 and sometimes 1600 px in `public/photos/`, each
 listed in `src/content/photos.ts` with credit, licence and the date the licence was checked.
-The home banner (`src/components/HeroMedia.tsx`) plays the scenes of `HERO_SEQUENCE`
-(`src/content/backdrops.ts`): only the first image loads with the page, motion starts after
-four seconds on the client, and never with reduced motion or data saving. A scene plays a
-video only when a licensed file is listed for it.
+The home banner (`src/components/HeroMedia.tsx`) shows the photographs of `HERO_SEQUENCE`
+(`src/content/backdrops.ts`), photographs of Chad only, never video: one at a time for seven
+seconds, with a 1.5 s crossfade. The next photograph is loaded and decoded before it may
+appear, the outgoing one stays opaque until it is covered, and a photograph that fails to load
+is skipped. Only the first image loads with the page; nothing moves with reduced motion or data
+saving. The home hero no longer uses the video slots described in `VIDEO-ASSETS.md`.
 
 **Assistant.** `supabase/functions/assistant/` (Deno). It searches published content with the
 member's own rights, sends cited excerpts to the Claude API, and records only counts. The API

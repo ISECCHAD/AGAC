@@ -118,10 +118,16 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     ok(await p.waitForFunction(() => document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent !== "De l'intelligence collective à l'action climatique.", null, { timeout: 6000 }).then(() => true, () => false), 'phrases under the headline scroll');
     const pause = p.getByRole('button', { name: "Mettre en pause les images d'arrière-plan" });
     ok(await pause.getAttribute('aria-pressed') === 'false', 'background sequence pause button present, not pressed');
-    const active = () => p.evaluate(() => [...document.querySelectorAll('#hero-title')].map((h) => h.closest('section').querySelector('.opacity-100 img')?.getAttribute('src'))[0]);
+    const active = () => p.evaluate(() => [...document.querySelectorAll('#hero-title')].map((h) => h.closest('section').querySelector('[data-state=current] img')?.getAttribute('src'))[0]);
     const first = await active();
-    ok(await p.waitForFunction((f) => document.querySelector('#hero-title').closest('section').querySelector('.opacity-100 img')?.getAttribute('src') !== f, first, { timeout: 16000 }).then(() => true, () => false), 'background sequence moves to the next scene');
-    ok(await p.waitForFunction(() => { const v = document.querySelector('#hero-title').closest('section').querySelector('.opacity-100 video'); return v && !v.paused && v.currentTime > 0.5; }, null, { timeout: 12000 }).then(() => true, () => false), 'NASA footage plays in its scene');
+    ok(await p.waitForFunction((f) => document.querySelector('#hero-title').closest('section').querySelector('[data-state=current] img')?.getAttribute('src') !== f, first, { timeout: 16000 }).then(() => true, () => false), 'background sequence moves to the next scene');
+    ok(await p.locator('#hero-title').locator('xpath=ancestor::section').locator('video').count() === 0, 'hero background: photographs only, no video');
+    { // through the next crossfade, one photograph is always fully opaque: never a dark frame
+      const before = await active(); let dark = 0, n = 0; const end = Date.now() + 11000;
+      while (Date.now() < end && (await active()) === before) await p.waitForTimeout(100);
+      for (let k = 0; k < 20; k++) { n++; if (!(await p.evaluate(() => [...document.querySelectorAll('[data-state]')].some((e) => +getComputedStyle(e).opacity > 0.999)))) dark++; await p.waitForTimeout(80); }
+      ok(dark === 0 && n === 20, 'hero crossfade never shows an empty frame');
+    }
     await pause.click(); ok(await pause.getAttribute('aria-pressed') === 'true', 'pause button toggles aria-pressed');
     const still = await active(); await p.waitForTimeout(9000); ok(still === await active(), 'sequence stops while paused');
     await p.evaluate(() => window.scrollTo(0, 0));
