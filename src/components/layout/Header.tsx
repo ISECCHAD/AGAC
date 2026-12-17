@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, Search, X } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { NAV, UI } from "@/content/ui";
+import { INITIATIVE_OF, ISEC } from "@/content/institution";
 import { cn } from "@/lib/cn";
 import { btn } from "@/components/ui";
 import { LangSwitch } from "./LangSwitch";
@@ -58,7 +59,7 @@ export function Header() {
       {/* Utility bar — institution + account (desktop) */}
       <section aria-label={t(UI.institution)} className="hidden border-b hairline bg-canopy text-ink-inverse on-dark lg:block">
         <div className="container flex h-9 items-center justify-between text-caption">
-          <p className="text-ink-inverse-muted">{t(UI.institution)}</p>
+          <p className="text-ink-inverse-muted">{t(UI.institution)} · <a href={ISEC.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center hover:text-lime">{t(INITIATIVE_OF)}<span className="sr-only">{ar ? " (تُفتح في علامة تبويب جديدة)" : fr ? " (nouvel onglet)" : " (opens in a new tab)"}</span></a></p>
           <nav aria-label={t(UI.footerInstitution)} className="flex items-center gap-5">
             {INSTITUTION_KEYS.map((k) => (
               <NavLink key={k} to={to(k)} className={({ isActive }) => cn("inline-flex min-h-6 items-center hover:text-lime", isActive ? "text-lime" : "text-ink-inverse-muted")}>{label(k)}</NavLink>

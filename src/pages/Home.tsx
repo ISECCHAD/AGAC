@@ -21,6 +21,7 @@ import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { HeroMedia } from "@/components/HeroMedia";
 import { THIRD_PARTY_PHOTOS } from "@/content/photos";
+import { STATEMENT } from "@/content/institution";
 
 const H = {
   heroTitle: {
@@ -49,8 +50,8 @@ const H = {
   missionEyebrow: { fr: "Mission institutionnelle", en: "Institutional mission", ar: "الرسالة المؤسسية" },
   missionTitle: { fr: "De la donnée à l'action, sur une seule infrastructure.", en: "From evidence to action, on a single infrastructure.", ar: "من الأدلة إلى العمل، على بنية تحتية واحدة." },
   missionLead: {
-    fr: "L'AGAC forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence réunit sur une même infrastructure les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
-    en: "AGAC trains a new generation of African climate leaders. AGAC Intelligence brings climate evidence, knowledge production, capacity development and collective action together on one infrastructure.", ar: "تدرّب AGAC جيلًا جديدًا من القادة المناخيين الأفارقة. وتجمع AGAC Intelligence الأدلة المناخية وإنتاج المعرفة وتنمية القدرات والعمل الجماعي في بنية تحتية واحدة.",
+    fr: "L'AGAC, initiative d'ISEC CHAD, forme une nouvelle génération de leaders climatiques africains. AGAC Intelligence, son infrastructure numérique, réunit les preuves climatiques, la production de connaissances, le renforcement des capacités et l'action collective.",
+    en: "AGAC, an initiative of ISEC CHAD, trains a new generation of African climate leaders. AGAC Intelligence, its digital infrastructure, brings climate evidence, knowledge production, capacity development and collective action together.", ar: "تدرّب AGAC، وهي مبادرة من ISEC CHAD، جيلًا جديدًا من القادة المناخيين الأفارقة. وتجمع AGAC Intelligence، بنيتها التحتية الرقمية، الأدلة المناخية وإنتاج المعرفة وتنمية القدرات والعمل الجماعي في بنية تحتية واحدة.",
   },
   intelEyebrow: { fr: "Aperçu de l'intelligence climatique", en: "Climate Intelligence preview", ar: "لمحة عن الذكاء المناخي" },
   intelTitle: { fr: "Chaque indicateur porte sa source, sa méthode et ses limites.", en: "Every indicator carries its source, method and limitations.", ar: "يحمل كل مؤشر مصدره ومنهجيته وحدوده." },
@@ -97,7 +98,7 @@ export default function Home() {
 
   return (
     <>
-      <Seo title="" description={t(UI.positioning)} />
+      <Seo title="" description={t(STATEMENT)} />
 
       {/* 1 — HERO: full-bleed cinematic sequence, the navigation floats over it, text anchored bottom left */}
       <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex min-h-[calc(100svh-2.25rem)] flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse">

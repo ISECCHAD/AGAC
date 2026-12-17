@@ -45,7 +45,7 @@ export const UI = {
     fr: "Une infrastructure panafricaine d'intelligence climatique, de gouvernance et de transformation des systèmes.",
     en: "A Pan-African Climate Intelligence & Governance Infrastructure.", ar: "بنية أفريقية للذكاء والحوكمة المناخية.",
   },
-  institution: { fr: "Académie de Gouvernance et d'Activisme Climatique", en: "Academy of Climate Governance and Activism", ar: "أكاديمية الحوكمة والنضال المناخي" },
+  institution: { fr: "Académie de Gouvernance et d'Activisme Climatique", en: "Académie de Gouvernance et d'Activisme Climatique", ar: "أكاديمية الحوكمة والنضال المناخي" },
   footerPlatform: { fr: "Infrastructure", en: "Infrastructure", ar: "البنية التحتية" },
   footerInstitution: { fr: "Institution", en: "Institution", ar: "المؤسسة" },
   footerResources: { fr: "Ressources", en: "Resources", ar: "الموارد" },
