@@ -123,18 +123,19 @@ export function SectionHeader({ id, eyebrow, title, lead, action, dark, classNam
   );
 }
 
-export function PageHeader({ eyebrow, title, lead, children, scene }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode; /** photograph framed on the right from 1024 px */ scene?: SceneId }) {
+export function PageHeader({ eyebrow, title, lead, children, scene, aside }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode; /** photograph framed on the right from 1024 px */ scene?: SceneId; /** content shown whole beside the text from 1024 px, below it on smaller screens (e.g. a poster that must not be cropped) */ aside?: ReactNode }) {
   return (
     <header className="relative overflow-hidden border-b hairline bg-surface">
       {scene && <CinematicBackdrop scene={scene} variant="light" priority />}
       {!scene && <TopoField tone="light" className="opacity-70 [mask-image:linear-gradient(to_left,black,transparent_75%)]" />}
-      <div className="container relative py-14 md:py-20">
+      <div className={cn("container relative py-14 md:py-20", aside != null && "grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-14")}>
         <div className={cn("max-w-3xl space-y-4", scene && "lg:max-w-[56%]")}>
           {eyebrow && <p className="eyebrow fade-in">{eyebrow}</p>}
           <h1 className="text-h1 md:text-[clamp(2.25rem,1.5rem+2.2vw,3.25rem)]">{typeof title === "string" ? <SplitWords text={title} start={80} step={45} /> : title}</h1>
           {lead && <p className="font-editorial max-w-measure text-body-lg text-ink-secondary fade-in" style={{ "--fade-delay": "350ms" } as CSSProperties}>{lead}</p>}
           {children && <div className="fade-in" style={{ "--fade-delay": "500ms" } as CSSProperties}>{children}</div>}
         </div>
+        {aside}
       </div>
     </header>
   );
