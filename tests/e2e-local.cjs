@@ -111,7 +111,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await p.setViewportSize({ width: 1440, height: 900 }); await p.goto(U + '/fr');
     const hdr = p.locator('header').first();
     ok(/bg-transparent/.test(await hdr.getAttribute('class')), 'header is transparent over the home hero');
-    ok(await p.locator('#hero-title > span').count() === 3, 'hero headline in three separate units');
+    ok(await p.evaluate(() => +getComputedStyle(document.querySelector('#hero-title .hero-msg')).opacity === 1), 'hero headline: first message visible on arrival');
     const typed = () => p.evaluate(() => document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent);
     ok(await typed() === "De l'intelligence collective à l'action climatique.", 'hero supporting statement shown whole on arrival');
     ok(await p.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 1, 'scrolling phrases have their own pause button');
@@ -124,12 +124,32 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     ok(await p.waitForFunction(() => { const v = document.querySelector('#hero-title').closest('section').querySelector('.opacity-100 video'); return v && !v.paused && v.currentTime > 0.5; }, null, { timeout: 12000 }).then(() => true, () => false), 'NASA footage plays in its scene');
     await pause.click(); ok(await pause.getAttribute('aria-pressed') === 'true', 'pause button toggles aria-pressed');
     const still = await active(); await p.waitForTimeout(9000); ok(still === await active(), 'sequence stops while paused');
+    await p.evaluate(() => window.scrollTo(0, 0));
+    // Headline: three messages in one place, one visible at a time, whole statement read once by screen readers.
+    const msgs = () => p.evaluate(() => [...document.querySelectorAll('#hero-title .hero-msg')].map((m) => +getComputedStyle(m).opacity));
+    ok((await p.locator('#hero-title .hero-msg').count()) === 3 && (await p.locator('#hero-title .hero-rotator').getAttribute('aria-hidden')) === 'true', 'hero headline: three messages, animated copy hidden from screen readers');
+    ok((await p.locator('#hero-title .sr-only').textContent()) === "Relier les esprits africains. Faire avancer l'intelligence climatique. Transformer les avenirs.", 'hero headline: full statement available to screen readers');
+    const h0 = await p.locator('#hero-title').boundingBox();
+    let both = 0; for (let k = 0; k < 60; k++) { if ((await msgs()).filter((o) => o > 0.05).length > 1) both++; await p.waitForTimeout(80); }
+    ok(both === 0, 'hero headline: never two messages visible at once');
+    const curI = (await msgs()).findIndex((o) => o > 0.5);
+    ok(await p.waitForFunction((c) => [...document.querySelectorAll('#hero-title .hero-msg')].findIndex((m) => +getComputedStyle(m).opacity === 1) === (c + 1) % 3, curI, { timeout: 6000 }).then(() => true, () => false), 'hero headline: the next message takes over, in order');
+    const h1 = await p.locator('#hero-title').boundingBox();
+    ok(Math.abs(h0.height - h1.height) < 1 && Math.abs(h0.y - h1.y) < 1, 'hero headline: no layout shift between messages (' + [h0.y, h0.height, h1.y, h1.height].map(Math.round).join(',') + ')');
+    {
+      const tp = p.getByRole('button', { name: "Mettre en pause l'animation du texte" });
+      await tp.click();
+      const cur = (await msgs()).findIndex((o) => o > 0.5); await p.waitForTimeout(5500);
+      ok((await msgs()).findIndex((o) => o > 0.5) === cur, 'text pause button also stops the headline');
+      await tp.click();
+    }
     await p.mouse.wheel(0, 800); ok(await p.waitForFunction(() => !/bg-transparent/.test(document.querySelector('header').className), null, { timeout: 3000 }).then(() => true, () => false), 'header turns solid after scrolling');
     const rc = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } }); const r = await rc.newPage();
     await r.goto(U + '/fr');
     await r.waitForTimeout(500);
     ok(await r.locator('#hero-title').locator('xpath=ancestor::section').locator('img').count() === 1 && await r.getByRole('button', { name: "Mettre en pause les images d'arrière-plan" }).count() === 0, 'reduced motion: one still photograph, no sequence, no pause button');
     ok(await r.getByText("De l'intelligence collective à l'action climatique.", { exact: true }).isVisible() && await r.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 0, 'reduced motion: the statement is static text');
+    ok(await r.evaluate(() => [...document.querySelectorAll('#hero-title .hero-msg')].every((m) => getComputedStyle(m).opacity === '1')), 'reduced motion: the three headline messages are shown together, still');
     const hidden = await r.evaluate(() => [...document.querySelectorAll('.reveal, .word, .fade-in')].filter((e) => getComputedStyle(e).opacity !== '1').length);
     ok(hidden === 0, 'reduced motion: no content starts hidden (' + hidden + ' elements below opacity 1)');
     const counter = await r.getByText('16', { exact: true }).count(); ok(counter > 0, 'reduced motion: counters show the final value');
