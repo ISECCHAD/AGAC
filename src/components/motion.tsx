@@ -121,9 +121,11 @@ export function Counter({ value, display, locale, duration = 1400, className }: 
  * - Reduced motion: the first phrase, static, no caret, no button.
  * - The longest phrase reserves the space, so the layout never jumps.
  */
-export function Typewriter({ phrases, className, labels }: { phrases: string[]; className?: string; labels: { pause: string } }) {
+export function Typewriter({ phrases, className, labels, paused: pausedProp, onPausedChange }: { phrases: string[]; className?: string; labels: { pause: string }; /** Controlled pause, shared with other hero animations. */ paused?: boolean; onPausedChange?: (paused: boolean) => void }) {
   const reduce = usePrefersReducedMotion();
-  const [paused, setPaused] = useState(false);
+  const [pausedState, setPausedState] = useState(false);
+  const paused = pausedProp ?? pausedState;
+  const setPaused = (f: (p: boolean) => boolean) => { const v = f(paused); setPausedState(v); onPausedChange?.(v); };
   // The first phrase is shown whole on arrival (readable at once, stable LCP); the cycle starts by erasing it.
   const [state, setState] = useState(() => ({ i: 0, n: phrases[0].length, deleting: false }));
   const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
@@ -156,6 +158,42 @@ export function Typewriter({ phrases, className, labels }: { phrases: string[]; 
         <span className="sr-only">{labels.pause}</span>
       </button>
     </div>
+  );
+}
+
+/**
+ * Hero headline: the messages take turns in one place. Each rises in (opacity and a short lift), holds,
+ * then leaves upward before the next one enters, so only one is ever visible. All messages share one
+ * grid cell, so the block is as tall as the longest message at every width: no layout shift, even when
+ * a message wraps on a phone. The first message is in the server HTML, already visible. Screen readers
+ * get the whole statement once (visually hidden text); the animated copy is hidden from them.
+ * Under reduced motion the messages are shown together, still.
+ */
+const HEADLINE_TIMING = { enter: 900, hold: 2800, exit: 650, prepare: 250 };
+export function HeroHeadline({ id, lines, className, paused = false }: { id?: string; lines: string[]; className?: string; paused?: boolean }) {
+  const reduce = usePrefersReducedMotion();
+  const [state, setState] = useState<{ i: number; phase: "in" | "out" | "pre" }>({ i: 0, phase: "in" });
+  useEffect(() => {
+    if (reduce || paused || lines.length < 2) return;
+    const { enter, hold, exit, prepare } = HEADLINE_TIMING;
+    const delay = state.phase === "in" ? enter + hold : state.phase === "out" ? exit : prepare;
+    const next = state.phase === "in" ? { i: state.i, phase: "out" as const }
+      : state.phase === "out" ? { i: (state.i + 1) % lines.length, phase: "pre" as const }
+      : { i: state.i, phase: "in" as const };
+    // In a background tab, wait on the visible message instead of advancing.
+    const id = window.setTimeout(() => setState(document.hidden && state.phase === "in" ? { ...state } : next), delay);
+    return () => window.clearTimeout(id);
+  }, [state, paused, reduce, lines.length]);
+
+  return (
+    <h1 id={id} className={cn("hero-headline", reduce && "is-still", className)}>
+      <span className="sr-only">{lines.join(" ")}</span>
+      <span aria-hidden className="hero-rotator">
+        {lines.map((l, j) => (
+          <span key={j} className={cn("hero-msg", reduce ? "is-in" : j === state.i ? `is-${state.phase}` : "is-idle")}>{l}</span>
+        ))}
+      </span>
+    </h1>
   );
 }
 

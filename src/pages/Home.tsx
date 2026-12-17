@@ -16,7 +16,7 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
-import { Counter, Reveal, SplitWords, Stagger, Typewriter } from "@/components/motion";
+import { Counter, HeroHeadline, Reveal, Stagger, Typewriter } from "@/components/motion";
 import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { HeroMedia } from "@/components/HeroMedia";
@@ -89,6 +89,8 @@ const COLLAB = [
 
 export default function Home() {
   const { t, to, lang } = useLocale();
+  // One pause control stops both text animations of the hero (the headline and the phrase below it).
+  const [textPaused, setTextPaused] = useState(false);
   const store = usePartners();
   const partners = partnerStore.publishedFor("2025");
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
@@ -101,15 +103,11 @@ export default function Home() {
       <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex min-h-[calc(100svh-2.25rem)] flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse">
         <HeroMedia />
         <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
-          <div className={cn("hero-type space-y-5 md:space-y-7", lang === "ar" ? "hero-type-ar" : lang === "fr" ? "hero-type-fr" : "hero-type-en")}>
+          <div className={cn("hero-type space-y-5 md:space-y-7", lang === "fr" && "hero-type-fr")}>
             <p className="hero-eyebrow max-w-[36rem] font-semibold md:max-w-none uppercase text-leaf fade-in">{t(H.heroEyebrow)}</p>
-            <h1 id="hero-title" className="hero-lines text-ivory">
-              {t(H.heroTitle).split("\n").map((line, i) => (
-                <span key={i} className="block"><SplitWords text={line} start={150 + i * 260} /></span>
-              ))}
-            </h1>
+            <HeroHeadline id="hero-title" lines={t(H.heroTitle).split("\n")} paused={textPaused} className="text-ivory" />
             <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
-              <Typewriter phrases={H.heroPhrases[lang]} className="hero-sub font-display font-semibold text-lime"
+              <Typewriter phrases={H.heroPhrases[lang]} paused={textPaused} onPausedChange={setTextPaused} className="hero-sub font-display font-semibold text-lime"
                 labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
             </div>
             <p className="font-editorial max-w-[38rem] text-small leading-relaxed text-ink-inverse-muted sm:text-body md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
