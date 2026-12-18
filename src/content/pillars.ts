@@ -75,7 +75,7 @@ export const PILLARS: Pillar[] = [
     users: { fr: "Chercheurs, analystes, décideurs", en: "Researchers, analysts, decision-makers", ar: "الباحثون والمحللون وصنّاع القرار" },
     capabilities: [
       c("Bibliothèque de publications avec métadonnées vérifiées", "Publications library with verified metadata", "مكتبة منشورات ببيانات وصفية مُتحقَّق منها", "live"),
-      c("Recherche et filtres (type, thème, géographie, langue)", "Search and filters (type, theme, geography, language)", "البحث والمرشّحات (النوع، الموضوع، النطاق الجغرافي، اللغة)", "live"),
+      c("Recherche et filtres (type, thème, pays ou région, langue, année, institution ou auteur)", "Search and filters (type, theme, country or region, language, year, institution or author)", "البحث والمرشّحات (النوع، الموضوع، البلد أو المنطقة، اللغة، السنة، المؤسسة أو المؤلف)", "live"),
       c("Collections thématiques et références croisées", "Thematic collections and cross-references", "مجموعات موضوعية وإحالات متقاطعة", "planned"),
       c("Assistant documentaire IA, avec citations (membres connectés)", "AI document assistant with citations (signed-in members)", "مساعد وثائق بالذكاء الاصطناعي مع ذكر المصادر (للأعضاء المسجّلين)", "preview"),
     ],

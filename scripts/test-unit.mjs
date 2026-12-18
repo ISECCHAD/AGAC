@@ -18,7 +18,7 @@ for (const src of ["src/content/photos.ts", "src/content/backdrops.ts"]) {
   const text = readFileSync(src, "utf8");
   for (const m of text.matchAll(/file: "(\/photos\/[^"]+)"(?:, large: (\d+))?/g)) {
     const large = Number(m[2] ?? 1600);
-    const widths = [800, ...(large > 1200 ? [1200] : []), large];
+    const widths = [...(large > 800 ? [800] : []), ...(large > 1200 ? [1200] : []), large]; // never upscaled: a photo smaller than 800 px has only its own width
     const missing = widths.filter((w) => !existsSync(`public${m[1]}-${w}.webp`));
     ok(!missing.length, `${m[1]} has ${widths.join("/")} px files${missing.length ? ` (missing ${missing})` : ""}`);
   }

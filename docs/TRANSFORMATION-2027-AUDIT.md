@@ -189,7 +189,7 @@ Seule la déclaration d'accessibilité peut être rédigée tout de suite à par
 | 1 (fait) | Hero synchronisé et cet audit | – |
 | 2 | Centre de gouvernance (dix politiques avec état réel), déclaration d'accessibilité, mécanisme de retour et de réclamation par le formulaire de contact | Liste des politiques déjà adoptées par ISEC CHAD |
 | 3 (fait) | Intelligence climatique : carte du Tchad (23 provinces, lac Tchad, cours d'eau), fiches sécheresse, inondations et dégradation des terres, section « Sources et méthodologie ». Zones écologiques reportées : voir 6. | – |
-| 4 | Data Lab, ou dépôt de connaissances : nouveaux types, filtres pays et institution | Aucune |
+| 4 (fait) | Data Lab, ou dépôt de connaissances : nouveaux types, filtres année et institution ou auteur, référence permanente | – |
 | 5 | Climate Solutions Lab et suivi des projets, avec statut de vérification | Aucune pour la structure ; projets réels pour le contenu |
 | 6 | À propos : théorie du changement, objectifs, gouvernance et redevabilité | Documents officiels d'ISEC CHAD |
 | 7 | Cadre de résultats (suivi et évaluation) | Cibles et responsables validés |
@@ -258,3 +258,44 @@ La section `#sources-methodologie` contient :
 **Zones écologiques.** La source de référence (RESOLVE Ecoregions 2017, CC BY 4.0) est un fichier mondial lourd. Il faut le découper et le simplifier pour le Tchad, puis vérifier le résultat. Ce sera un lot à part.
 
 **Couches de données sur la carte** (pluie, NDVI, eau de surface). Elles demandent une chaîne de traitement côté serveur : extraction depuis les sources, puis moyenne par province. Elles arriveront quand cette chaîne existera.
+
+## 7. Lot 4 : réalisé (branche `data-lab-depot`)
+
+### Types de documents
+
+La migration `0012_publication_types.sql` ajoute six valeurs à l'énum `publication_type`. Elle ne modifie aucune table, aucune ligne et aucune valeur existante.
+
+Les six nouveaux types :
+- document technique ;
+- évaluation climatique ;
+- étude environnementale ;
+- rapport institutionnel ;
+- rapport de consultation des jeunes ;
+- ressource éducative libre.
+
+Les notes de politique et les documents de travail existaient déjà. Le libellé « Rapport » est conservé pour les documents déjà classés ainsi. Le type « Article de recherche » s'affiche désormais « Article scientifique ».
+
+### Filtres
+
+| Filtre | État |
+|---|---|
+| Recherche, type, thème, langue | Existants |
+| Pays ou région | Existant, renommé. Ajouts : bassin du lac Tchad, Cameroun, Niger, Nigeria, République centrafricaine, Soudan. |
+| Année de publication | Nouveau |
+| Institution ou auteur | Nouveau : une liste regroupée, avec les éditeurs d'un côté et les auteurs de l'autre |
+
+Un bouton « Effacer les filtres » apparaît dès qu'un filtre est actif.
+
+La section s'intitule désormais « Dépôt de connaissances climatiques ».
+
+### Référence permanente
+
+La fiche de chaque document affiche son adresse sur AGAC Intelligence, sous la citation.
+
+### Correction
+
+Le test unitaire des photos exigeait une version de 800 px même pour des photos plus petites, que le site n'agrandit jamais. C'était le cas des deux photos d'illustration ajoutées en décembre. Le test est corrigé.
+
+### Non fait
+
+Le téléversement de PDF dans la bibliothèque n'est pas fait : les documents pointent vers leur adresse d'origine. Un stockage de fichiers demande une politique de droits d'auteur et des contrôles de sécurité sur les fichiers déposés.

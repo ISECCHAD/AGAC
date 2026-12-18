@@ -496,9 +496,22 @@ async function mock(page, log) {
   await page.getByPlaceholder('Titre, auteur, source, résumé…').fill('');
   await page.getByLabel('Langue du document').selectOption('fr');
   ok(!(await page.getByRole('link', { name: 'Water policy brief' }).count()), 'language filter works');
+  await page.getByRole('button', { name: 'Effacer les filtres' }).click();
+  ok(await wait(page.getByRole('link', { name: 'Water policy brief' })) && await page.getByLabel('Langue du document').inputValue() === '' && !(await page.getByRole('button', { name: 'Effacer les filtres' }).count()), 'clear filters restores the full list');
+  ok(JSON.stringify(await page.getByLabel('Année de publication').locator('option').allTextContents()) === JSON.stringify(['Toutes les années', '2025', '2024']), 'year filter lists publication years, newest first');
+  await page.getByLabel('Année de publication').selectOption('2024');
+  ok(await wait(page.getByRole('link', { name: 'Water policy brief' })) && !(await page.getByRole('link', { name: 'Rapport Lac Tchad' }).count()), 'year filter works');
+  await page.getByRole('button', { name: 'Effacer les filtres' }).click();
+  await page.getByLabel('Institution ou auteur').selectOption({ label: 'Institut X' });
+  ok(await wait(page.getByRole('link', { name: 'Rapport Lac Tchad' })) && !(await page.getByRole('link', { name: 'Water policy brief' }).count()), 'institution filter works');
+  await page.getByLabel('Institution ou auteur').selectOption({ label: 'Roe, R.' });
+  ok(await wait(page.getByRole('link', { name: 'Water policy brief' })) && !(await page.getByRole('link', { name: 'Rapport Lac Tchad' }).count()), 'author filter works');
+  ok(await page.getByLabel('Pays ou région').count() === 1 && await page.getByRole('heading', { name: 'Dépôt de connaissances climatiques' }).count() === 1, 'repository heading and country filter label');
+  await page.getByRole('button', { name: 'Effacer les filtres' }).click();
   await page.getByRole('link', { name: 'Rapport Lac Tchad' }).click();
   ok(await wait(page.getByText('Citer ce document')), 'publication page shows citation');
   ok(await wait(page.getByText('Doe, J.').first()), 'publication page shows authors');
+  ok(await wait(page.getByText(/\/fr\/data-lab\/rapport-lac-tchad$/)), 'publication page shows its permanent reference');
   await axeOk('publication page');
 
   // ── Phase 4: AGAC Formation catalogue (public)
