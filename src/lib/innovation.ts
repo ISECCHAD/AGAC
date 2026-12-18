@@ -58,6 +58,46 @@ export const innovationApi = {
   async unsave(opportunityId: string, userId: string) { const sb = await getSupabase(); must(await sb.from("saved_opportunities").delete().eq("opportunity_id", opportunityId).eq("user_id", userId)); },
 };
 
+// ---------- Climate Solutions Lab: Youth Climate Solutions Tracker (0013) ----------
+export type ProjectStage = "proposed" | "active" | "completed";
+export type ProjectVerification = "self_reported" | "independently_verified";
+export type ClimateProject = {
+  id: string; slug: string; title_fr: string; title_en: string; title_ar?: string | null;
+  summary_fr: string | null; summary_en: string | null; summary_ar?: string | null;
+  team_name: string; project_url: string | null; country: string | null; location: string | null; themes: string[];
+  stage: ProjectStage; started_on: string | null; ended_on: string | null;
+  expected_outcomes_fr: string | null; expected_outcomes_en: string | null; expected_outcomes_ar?: string | null;
+  verification: ProjectVerification; verified_by: string | null; verified_on: string | null; evidence_url: string | null;
+  verified_results_fr: string | null; verified_results_en: string | null; verified_results_ar?: string | null;
+  consent_on: string | null; status: EditorialStatus; published_at: string | null; updated_at: string;
+};
+const PCOLS = "id, slug, title_fr, title_en, title_ar, summary_fr, summary_en, summary_ar, team_name, project_url, country, location, themes, stage, started_on, ended_on, expected_outcomes_fr, expected_outcomes_en, expected_outcomes_ar, verification, verified_by, verified_on, evidence_url, verified_results_fr, verified_results_en, verified_results_ar, consent_on, status, published_at, updated_at";
+/** Public columns: the consent date is an internal record and is not sent to visitors. */
+const PCOLS_PUBLIC = PCOLS.replace(" consent_on,", "");
+
+/** A project counts as verified only when the evidence is recorded, whatever the flag says. */
+export const isVerified = (p: Pick<ClimateProject, "verification" | "verified_by" | "verified_on" | "evidence_url">) =>
+  p.verification === "independently_verified" && !!p.verified_by?.trim() && !!p.verified_on && !!p.evidence_url;
+
+export const projectsApi = {
+  async publicProjects() {
+    const sb = await getSupabase();
+    return must(await sb.from("climate_projects").select(PCOLS_PUBLIC).eq("status", "published").order("published_at", { ascending: false })) as unknown as ClimateProject[];
+  },
+  async staffProjects() {
+    const sb = await getSupabase();
+    return must(await sb.from("climate_projects").select(PCOLS).order("updated_at", { ascending: false })) as ClimateProject[];
+  },
+  async save(p: Partial<ClimateProject>) {
+    const sb = await getSupabase();
+    const { id, status: _s, updated_at: _u, published_at: _p, ...row } = p;
+    if (id) { must(await sb.from("climate_projects").update(row).eq("id", id)); return id; }
+    return (must(await sb.from("climate_projects").insert({ ...row, status: "draft" }).select("id").single()) as { id: string }).id;
+  },
+  async setStatus(id: string, status: EditorialStatus) { const sb = await getSupabase(); must(await sb.from("climate_projects").update({ status }).eq("id", id)); },
+  async remove(id: string) { const sb = await getSupabase(); must(await sb.from("climate_projects").delete().eq("id", id)); },
+};
+
 // ---------- AGAC assistant (Edge Function `assistant`) ----------
 export type AssistantSource = { n: number; kind: "article" | "publication" | "course" | "opportunity"; slug: string; title: string; lang: string };
 export type AssistantReply = {

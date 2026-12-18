@@ -12,6 +12,7 @@ import { pick } from "@/lib/learning";
 import { useAuth } from "@/lib/auth";
 import { EmptyState, Notice, PageHeader, Section, StatusPill, Tag, btn } from "@/components/ui";
 import { Seo } from "@/components/layout/Seo";
+import { SolutionsLabSection } from "@/components/SolutionsTracker";
 import { ListSkeleton, LoadError } from "./News";
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -100,11 +101,12 @@ export default function Innovation() {
           <article aria-labelledby="market-title" className="flex flex-col gap-3 rounded-lg border hairline bg-surface-elevated p-6">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="eyebrow">{ar ? "منظومة الابتكار" : fr ? "Écosystème d'innovation" : "Innovation ecosystem"}</p><StatusPill status="preview" /></div>
             <h2 id="market-title" className="text-h3">{ar ? "الابتكارات والفرص والسوق" : fr ? "Innovations, opportunités et market place" : "Innovations, opportunities and market place"}</h2>
-            <p className="text-small text-ink-secondary">{ar ? "يعمل اليوم دليل الفرص المُتحقَّق منها (دعوات، جوائز، منح دراسية، مساعدة تقنية). وستضاف لاحقًا واجهة لعرض الحلول المناخية التي يقودها الشباب." : fr ? "Aujourd'hui, l'annuaire des opportunités vérifiées est en ligne (appels, prix, bourses, assistance technique). Une vitrine des solutions climatiques portées par les jeunes viendra ensuite." : "Today, the directory of verified opportunities is live (calls, awards, scholarships, technical assistance). A showcase of youth-led climate solutions will follow."}</p>
-            <a href="#opportunities-title" className="link mt-auto inline-flex min-h-6 items-center text-small font-medium">{ar ? "تصفّح الفرص" : fr ? "Parcourir les opportunités" : "Browse opportunities"}</a>
+            <p className="text-small text-ink-secondary">{ar ? "دليل الفرص المُتحقَّق منها (دعوات، جوائز، منح دراسية، مساعدة تقنية)، ومختبر AGAC للحلول المناخية الذي يرصد المشاريع المناخية التي يقودها الشباب، مع التمييز بين ما يُفيد به الفريق وما تحقّقت منه جهة مستقلة." : fr ? "L'annuaire des opportunités vérifiées (appels, prix, bourses, assistance technique) et l'AGAC Climate Solutions Lab, qui recense les projets climatiques portés par des jeunes en distinguant ce que déclare l'équipe de ce qu'un organisme indépendant a vérifié." : "The directory of verified opportunities (calls, awards, scholarships, technical assistance) and the AGAC Climate Solutions Lab, which lists youth-led climate projects and keeps what the team reports apart from what an independent organisation has verified."}</p>
+            <div className="mt-auto flex flex-wrap gap-x-5 gap-y-1"><a href="#solutions-lab" className="link inline-flex min-h-6 items-center text-small font-medium">{ar ? "مختبر الحلول المناخية" : fr ? "Climate Solutions Lab" : "Climate Solutions Lab"}</a><a href="#opportunities-title" className="link inline-flex min-h-6 items-center text-small font-medium">{ar ? "تصفّح الفرص" : fr ? "Parcourir les opportunités" : "Browse opportunities"}</a></div>
           </article>
         </div>
-        <div className="mb-8 max-w-3xl"><FundStatusNotice /></div>
+        <div className="mb-12 max-w-3xl"><FundStatusNotice /></div>
+        <SolutionsLabSection />
         <h2 id="opportunities-title" className="mb-6 scroll-mt-24 text-h2">{ar ? "فرص مُتحقَّق منها" : fr ? "Opportunités vérifiées" : "Verified opportunities"}</h2>
         {res.status === "unavailable" ? (
           <EmptyState icon={Lightbulb} title={ar ? "الدليل غير متصل" : fr ? "Annuaire non connecté" : "Directory not connected"}>

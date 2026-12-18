@@ -484,5 +484,44 @@ ok((auditAnon.error || auditAnon.rows[0].n === 0) && auditLearner.rows?.[0]?.n =
   ok(qa?.prompt_ar === "سؤال؟" && qa.l[0] === "نعم" && qa.l[1] === null, "0011: Arabic prompt trimmed, empty Arabic option stored as null");
 }
 
+// ================= Climate Solutions Lab tracker (0013) =================
+{
+  const PA = await mk("p13-admin@example.org"), PE = await mk("p13-editor@example.org"), PL = await mk("p13-learner@example.org");
+  await db.query(`insert into public.user_roles (user_id, role) values ($1, 'admin'), ($2, 'editor')`, [PA, PE]);
+  const AD = (sql, p) => as("authenticated", PA, sql, p);
+  const ED = (sql, p) => as("authenticated", PE, sql, p);
+  const pub = (id) => AD(`update climate_projects set status = 'published' where id = '${id}'`);
+  const r = await ED(`insert into climate_projects (slug, title_fr, title_en, team_name) values ('foyers-ameliores', 'Foyers améliorés', 'Improved cookstoves', 'Club climat de Moundou') returning id, status`);
+  const P = r.rows?.[0]?.id;
+  ok(!!P && r.rows[0].status === "draft", "0013: editor creates a project draft");
+  ok(/Only administrators can publish/i.test((await ED(`update climate_projects set status = 'published' where id = '${P}'`)).error ?? ""), "0013: editor cannot publish a project");
+  ok(/summaries are required/.test((await pub(P)).error ?? ""), "0013: publish blocked without FR+EN summaries");
+  await ED(`update climate_projects set summary_fr = 'Fabrication locale de foyers économes.', summary_en = 'Local production of efficient stoves.', themes = '{energie}', country = 'TD' where id = '${P}'`);
+  ok(/agreed to the listing/.test((await pub(P)).error ?? ""), "0013: publish blocked until the team's agreement is recorded");
+  await ED(`update climate_projects set consent_on = current_date where id = '${P}'`);
+  ok(!!(await ED(`update climate_projects set project_url = 'http://example.org' where id = '${P}'`)).error, "0013: project page must be https");
+  ok(!!(await ED(`update climate_projects set started_on = current_date, ended_on = current_date - 1 where id = '${P}'`)).error, "0013: end date cannot precede start date");
+  await ED(`update climate_projects set verified_results_fr = '1 200 foyers distribués.' where id = '${P}'`);
+  ok(/independently verified/.test((await pub(P)).error ?? ""), "0013: self-reported results cannot be published as results");
+  await ED(`update climate_projects set verified_results_fr = null, verification = 'independently_verified' where id = '${P}'`);
+  ok(/verifying organisation/.test((await pub(P)).error ?? ""), "0013: verified badge needs organisation, date and evidence");
+  await ED(`update climate_projects set verified_by = 'Bureau d''études X', verified_on = current_date, evidence_url = 'https://example.org/rapport' where id = '${P}'`);
+  ok(/proposed project has no results/.test((await pub(P)).error ?? ""), "0013: a proposed project cannot be marked verified");
+  await ED(`update climate_projects set stage = 'completed' where id = '${P}'`);
+  ok(/end date/.test((await pub(P)).error ?? ""), "0013: a completed project needs its end date");
+  await ED(`update climate_projects set started_on = current_date - 200, ended_on = current_date - 10, verified_results_fr = '1 200 foyers distribués.', verified_results_en = '1,200 stoves distributed.' where id = '${P}'`);
+  const ok1 = await pub(P);
+  ok(!ok1.error, "0013: admin publishes a complete, verified project" + (ok1.error ? ": " + ok1.error : ""));
+  const D = (await ED(`insert into climate_projects (slug, title_fr, team_name) values ('brouillon-projet', 'Brouillon', 'Equipe') returning id`)).rows?.[0]?.id;
+  ok((await anon(`select slug from climate_projects`)).rows?.map((x) => x.slug).join() === "foyers-ameliores", "0013: visitors see only published projects");
+  ok((await as("authenticated", PL, `select id from climate_projects where id = '${D}'`)).rows?.length === 0, "0013: learners cannot read draft projects");
+  ok(!!(await anon(`insert into climate_projects (slug, title_fr) values ('anon-proj', 'x')`)).error, "0013: visitors cannot add projects");
+  ok(!!(await as("authenticated", PL, `insert into climate_projects (slug, title_fr) values ('learner-proj', 'x')`)).error, "0013: learners cannot add projects");
+  await ED(`delete from climate_projects where id = '${D}'`);
+  ok((await one(`select count(*)::int n from climate_projects where id = '${D}'`)).n === 1, "0013: editors cannot delete projects");
+  ok(!(await AD(`delete from climate_projects where id = '${D}'`)).error && (await one(`select count(*)::int n from climate_projects where id = '${D}'`)).n === 0, "0013: admin deletes a project");
+  ok((await one(`select count(*)::int n from audit_logs where table_name = 'climate_projects'`)).n > 0, "0013: project changes are audited");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

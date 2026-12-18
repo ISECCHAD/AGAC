@@ -14,6 +14,7 @@ const Intelligence = lazy(() => import("@/pages/Intelligence"));
 const Innovation = lazy(() => import("@/pages/Innovation"));
 const Opportunity = lazy(() => import("@/pages/Opportunity"));
 const AdminOpportunities = lazy(() => import("@/pages/AdminOpportunities"));
+const AdminProjects = lazy(() => import("@/pages/AdminProjects"));
 const Assistant = lazy(() => import("@/pages/Assistant"));
 const Partners = lazy(() => import("@/pages/Partners"));
 const PartnerProfile = lazy(() => import("@/pages/PartnerProfile"));
@@ -103,6 +104,7 @@ export function AppRoutes() {
             {both("adminCourses", <AdminCourses />)}
             {both("adminCommunities", <AdminCommunities />)}
             {both("adminOpportunities", <AdminOpportunities />)}
+            {both("adminProjects", <AdminProjects />)}
             {both("explore", <Explore />)}
             {both("design", <DesignSystem />)}
             {both("admin", <AdminPartners />)}

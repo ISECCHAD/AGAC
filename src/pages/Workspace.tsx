@@ -3,7 +3,7 @@ import { intlLocale } from "@/i18n/locale";
 import { BASE } from "@/lib/base";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Sprout, Users } from "lucide-react";
 import { innovationApi, type Opportunity } from "@/lib/innovation";
 import { DeadlineBadge } from "./Innovation";
 import { LANG_NAME, THEMES, labelOf } from "@/content/library";
@@ -38,6 +38,7 @@ function WorkspaceInner() {
     { href: to("adminLibrary"), icon: BookOpen, label: ar ? "المكتبة (CMS)" : fr ? "Bibliothèque (CMS)" : "Library (CMS)", show: auth.isStaff },
     { href: to("adminCourses"), icon: GraduationCap, label: ar ? "الدورات (CMS)" : fr ? "Formations (CMS)" : "Courses (CMS)", show: auth.isStaff },
     { href: to("adminOpportunities"), icon: Lightbulb, label: ar ? "الفرص (CMS)" : fr ? "Opportunités (CMS)" : "Opportunities (CMS)", show: auth.isStaff },
+    { href: to("adminProjects"), icon: Sprout, label: ar ? "مختبر الحلول (CMS)" : fr ? "Solutions Lab (CMS)" : "Solutions Lab (CMS)", show: auth.isStaff },
     { href: to("assistant"), icon: Sparkles, label: ar ? "مساعد الوثائق" : fr ? "Assistant documentaire" : "Document assistant", show: true },
     { href: to("adminCommunities"), icon: MessagesSquare, label: ar ? "المجتمعات (CMS)" : fr ? "Communautés (CMS)" : "Communities (CMS)", show: auth.isStaff },
     { href: to("connect"), icon: MessagesSquare, label: "AGAC Connect", show: !auth.isStaff },
