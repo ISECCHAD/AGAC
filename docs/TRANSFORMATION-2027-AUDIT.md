@@ -299,3 +299,41 @@ Le test unitaire des photos exigeait une version de 800 px même pour des photos
 ### Non fait
 
 Le téléversement de PDF dans la bibliothèque n'est pas fait : les documents pointent vers leur adresse d'origine. Un stockage de fichiers demande une politique de droits d'auteur et des contrôles de sécurité sur les fichiers déposés.
+
+## 8. Lot 5 : réalisé (branche `solutions-lab`)
+
+Climate Solutions Lab et Youth Climate Solutions Tracker, intégrés à l'espace 5 (`#solutions-lab`), sans nouvelle entrée de menu ni nouvelle adresse publique.
+
+### Base de données
+
+Migration `0013_climate_projects.sql`, non destructive : deux types (`project_stage`, `project_verification`) et une table `climate_projects`. Aucune table existante n'est modifiée.
+
+Règles appliquées par le serveur au moment de la publication :
+
+| Règle | Contrôle |
+|---|---|
+| Titres et résumés FR et EN | Obligatoires |
+| Équipe ou organisation, pays ou région, thème | Obligatoires |
+| Étape | Proposé, en cours ou achevé. Un projet achevé a une date de fin, un projet proposé n'en a pas. |
+| Accord de l'équipe | Date obligatoire, jamais dans le futur. Elle n'est pas envoyée aux visiteurs. |
+| Vérification indépendante | Organisme, date passée et document public en https. Impossible pour un projet proposé. |
+| Résultats | Publiables seulement avec une vérification indépendante complète |
+| Publication | Administrateurs seulement. Toutes les modifications sont journalisées. |
+
+Lecture publique limitée aux projets publiés. Écriture réservée à l'équipe éditoriale, suppression aux administrateurs. Aucune coordonnée personnelle n'est stockée.
+
+### Page publique
+
+Explication des trois étapes, règles de publication, lien « Proposer un projet » vers la page de contact, puis le suivi : filtres par étape, vérification, thème et pays, fiches dépliables.
+
+L'interface applique les mêmes règles une seconde fois : un projet marqué « vérifié » sans preuve est affiché comme « déclaré par l'équipe », et un texte de résultat non vérifié n'est jamais affiché. Les résultats attendus sont présentés comme les objectifs de l'équipe.
+
+Sans serveur, la section l'indique et n'affiche aucun projet fictif.
+
+### Administration
+
+Page `/fr/admin/projets` (CMS), accessible à l'équipe éditoriale, avec la liste des éléments manquants avant publication.
+
+### À faire côté production
+
+Appliquer la migration `0013` sur le projet Supabase.

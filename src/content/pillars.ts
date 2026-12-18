@@ -115,7 +115,7 @@ export const PILLARS: Pillar[] = [
     capabilities: [
       c("Marketplace : annuaire d'opportunités vérifiées (page officielle contrôlée)", "Marketplace: directory of verified opportunities (official page checked)", "السوق: دليل فرص مُتحقَّق منها (مع فحص الصفحة الرسمية)", "live"),
       c("Marketplace : appels à projets, prix et bourses, avec dates limites et favoris", "Marketplace: calls, awards and scholarships, with deadlines and saved items", "السوق: دعوات وجوائز ومنح دراسية، مع آجال ومفضّلات", "live"),
-      c("Marketplace : vitrine des solutions climatiques portées par les jeunes", "Marketplace: showcase of youth-led climate solutions", "السوق: واجهة لعرض الحلول المناخية التي يقودها الشباب", "planned"),
+      c("Climate Solutions Lab : suivi des projets climatiques portés par des jeunes (proposés, en cours, achevés ; résultats vérifiés séparés)", "Climate Solutions Lab: tracker of youth-led climate projects (proposed, active, completed; verified results kept apart)", "مختبر الحلول المناخية: متابعة المشاريع المناخية التي يقودها الشباب (مقترحة، قيد التنفيذ، مكتملة؛ مع فصل النتائج المُتحقَّق منها)", "preview"),
       c("Financement : micro-subventions pour tester des solutions locales", "Financing: micro-grants to test local solutions", "التمويل: منح صغيرة لاختبار الحلول المحلية", "planned"),
       c("Financement : financement catalytique pour la mise en œuvre et le passage à l'échelle", "Financing: catalytic financing for implementation and scale", "التمويل: تمويل تحفيزي للتنفيذ والتوسّع", "planned"),
       c("Mise en relation avec les institutions et partenaires de développement", "Matchmaking with institutions and development partners", "الربط مع المؤسسات وشركاء التنمية", "planned"),

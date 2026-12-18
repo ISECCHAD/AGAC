@@ -78,6 +78,19 @@ const OPPS = [
   OPP('o3', 'appel-en-revue', 'Appel en revue', 'Call under review', 'pending_validation', { summary_en: null, source_checked_on: null }),
 ];
 const SAVED = []; const ASKED = [];
+// ── Lot 5: Climate Solutions Lab tracker
+const PRJ = (id, slug, fr, en, status, extra = {}) => ({ id, slug, title_fr: fr, title_en: en, title_ar: null, summary_fr: 'Résumé ' + fr, summary_en: 'Summary ' + en, summary_ar: null,
+  team_name: 'Club climat de Moundou', project_url: null, country: 'TD', location: 'Moundou', themes: ['attenuation'], stage: 'active', started_on: '2026-03-01', ended_on: null,
+  expected_outcomes_fr: 'Former 40 jeunes.', expected_outcomes_en: 'Train 40 young people.', expected_outcomes_ar: null, verification: 'self_reported', verified_by: null, verified_on: null, evidence_url: null,
+  verified_results_fr: null, verified_results_en: null, verified_results_ar: null, consent_on: '2026-11-02', status, published_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01', ...extra });
+const PROJECTS = [
+  PRJ('p1', 'foyers-ameliores', 'Foyers améliorés', 'Improved cookstoves', 'published', { stage: 'completed', ended_on: '2026-10-30', verification: 'independently_verified',
+    verified_by: 'Bureau Exemple', verified_on: '2026-11-20', evidence_url: 'https://example.org/rapport-foyers', verified_results_fr: '310 foyers en service.', verified_results_en: '310 stoves in use.' }),
+  PRJ('p2', 'jardins-scolaires', 'Jardins scolaires', 'School gardens', 'published', { themes: ['agriculture'], verified_results_fr: 'Chiffre non vérifié 999.' }),
+  PRJ('p3', 'drapeau-sans-preuve', 'Reboisement sans preuve', 'Reforestation without evidence', 'published', { stage: 'completed', ended_on: '2026-09-01', verification: 'independently_verified', verified_by: 'Org', verified_on: '2026-10-01', evidence_url: null, verified_results_fr: 'Chiffre sans preuve 777.' }),
+  PRJ('p4', 'projet-en-revue', 'Projet en revue', 'Project under review', 'pending_validation', { stage: 'proposed', consent_on: null, summary_en: null }),
+];
+const PRJ_SELECTS = [];
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -285,6 +298,16 @@ async function mock(page, log) {
       if (method === 'PATCH') { const b2 = body(); filt(vis, url).filter((r) => canMod(cidOf(r.post_id))).forEach((r) => Object.assign(r, b2)); log.push('RESOLVE ' + url.search); return route.fulfill({ status: 204 }); }
     }
     // ── Phase 6
+    if (path === '/rest/v1/climate_projects') {
+      if (method === 'GET') PRJ_SELECTS.push(url.searchParams.get('select') || '');
+      const vis = isStaff ? PROJECTS : PROJECTS.filter((o) => o.status === 'published');
+      if (method === 'GET') return rows(filt(vis, url));
+      if (!isStaff) return denied();
+      if (method === 'POST') { const b2 = body(); const row = { ...PRJ('p' + (PROJECTS.length + 1), '', '', '', 'draft'), ...b2 }; PROJECTS.unshift(row); log.push('INSERT climate_projects ' + JSON.stringify(b2)); return json(201, wantsObject ? { id: row.id } : [{ id: row.id }]); }
+      if (method === 'PATCH') { const b2 = body(); if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        filt(PROJECTS, url).forEach((o) => Object.assign(o, b2)); log.push('PATCH climate_projects ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { if (!isAdmin) return denied(); filt(PROJECTS, url).forEach((o) => PROJECTS.splice(PROJECTS.indexOf(o), 1)); return route.fulfill({ status: 204 }); }
+    }
     if (path === '/rest/v1/opportunities') {
       const vis = isStaff ? OPPS : OPPS.filter((o) => o.status === 'published');
       if (method === 'GET') return rows(filt(vis, url));
@@ -862,6 +885,36 @@ async function mock(page, log) {
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (connect)');
 
+  // ── Lot 5: Climate Solutions Lab tracker (signed out)
+  await page.goto(U + '/fr/innovations-opportunites-marketplace');
+  const lab = page.locator('#solutions-lab');
+  ok(await wait(lab.getByRole('heading', { name: 'AGAC Climate Solutions Lab' })), 'Solutions Lab section shown');
+  ok(await wait(lab.getByRole('heading', { name: 'Foyers améliorés' })) && await wait(lab.getByRole('heading', { name: 'Jardins scolaires' })), 'published projects listed');
+  ok(!(await lab.getByText('Projet en revue').count()), 'project under review not listed');
+  ok(PRJ_SELECTS.length > 0 && PRJ_SELECTS.every((s) => !s.includes('consent_on')), 'consent date never requested by the public page');
+  const verifiedCard = lab.locator('li[data-project="foyers-ameliores"]');
+  ok(await wait(verifiedCard.getByText('Vérifié de façon indépendante', { exact: true })) && await wait(verifiedCard.getByText('Achevé', { exact: true })), 'verified badge and stage shown as text');
+  await verifiedCard.getByText('Détails du projet').click();
+  ok(await wait(verifiedCard.getByText('310 foyers en service.')) && (await verifiedCard.getByRole('link', { name: /Consulter la preuve/ }).getAttribute('href')) === 'https://example.org/rapport-foyers', 'verified results shown with the verifier and evidence link');
+  const selfCard = lab.locator('li[data-project="jardins-scolaires"]');
+  ok(await wait(selfCard.getByText("Déclaré par l'équipe", { exact: true })), 'self-reported project labelled as such');
+  await selfCard.getByText('Détails du projet').click();
+  ok(await wait(selfCard.getByText(/objectifs de l'équipe, non vérifiés/)) && await wait(selfCard.getByText('Former 40 jeunes.')), 'expected outcomes labelled as unverified aims');
+  ok(!(await page.getByText('Chiffre non vérifié 999.').count()), 'unverified result text never displayed');
+  const flagCard = lab.locator('li[data-project="drapeau-sans-preuve"]');
+  ok(await wait(flagCard.getByText("Déclaré par l'équipe", { exact: true })) && !(await flagCard.getByText('Vérifié de façon indépendante', { exact: true }).count()) && !(await page.getByText('Chiffre sans preuve 777.').count()), 'verified flag without evidence is not shown as verified');
+  await axeOk('solutions lab tracker');
+  await lab.getByLabel('Vérification des résultats').selectOption('verified');
+  ok(await wait(lab.getByText(/^1$/).first()) && !(await lab.getByRole('heading', { name: 'Jardins scolaires' }).count()), 'verification filter keeps only verified projects');
+  await lab.getByLabel('Vérification des résultats').selectOption('');
+  await lab.getByLabel('Étape du projet').selectOption('proposed');
+  ok(await wait(lab.getByText('Aucun projet ne correspond')), 'empty filter result explained');
+  await page.goto(U + '/en/innovations-opportunities-marketplace');
+  ok(await wait(page.locator('#solutions-lab').getByRole('heading', { name: 'Improved cookstoves' })) && await wait(page.locator('li[data-project="foyers-ameliores"]').getByText('Independently verified', { exact: true })), 'tracker in English');
+  await page.goto(U + '/ar/innovations-opportunities-marketplace');
+  ok(await wait(page.locator('li[data-project="foyers-ameliores"]').getByText('مُتحقَّق منه بصورة مستقلة', { exact: true })), 'tracker in Arabic');
+  await axeOk('solutions lab tracker (ar)');
+
   // ── Phase 6: opportunities (signed out)
   await page.goto(U + '/fr/innovations-opportunites-marketplace');
   ok(await wait(page.getByRole('link', { name: 'Bourse hydrologie' })), 'published, open opportunity listed');
@@ -966,6 +1019,36 @@ async function mock(page, log) {
   ok(await page.getByRole('row', { name: /Appel en revue/ }).getByRole('button', { name: /Valider & publier/ }).isDisabled(), 'admin publish disabled while incomplete');
   await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'admin signed out (phase 6)');
+
+  // ── Lot 5: editor and admin manage projects
+  await page.goto(U + '/fr/connexion?next=/fr/admin/projets');
+  await page.getByLabel('Adresse e-mail').fill('editor@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-2');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/admin/projets');
+  ok(await wait(page.getByRole('row', { name: /Projet en revue/ }).getByText(/Manque : .*résumés FR et EN.*accord de l'équipe/)), 'projects CMS lists missing summary and team agreement');
+  ok(await wait(page.getByRole('row', { name: /Reboisement sans preuve/ }).getByText(/organisme vérificateur, date et preuve/)), 'projects CMS flags verification without evidence');
+  await axeOk('projects CMS');
+  await page.getByRole('button', { name: 'Nouveau projet' }).click();
+  await page.getByLabel('Titre (FR)').fill('Briques compressées');
+  await page.getByLabel(/Page publique de l'équipe/).fill('http://insecure.example');
+  await page.getByRole('button', { name: 'Enregistrer le projet' }).click();
+  ok(await wait(page.getByRole('dialog').getByText('Les liens doivent commencer par https://')), 'project links must be https');
+  await page.getByLabel(/Page publique de l'équipe/).fill('');
+  ok(!(await page.getByRole('dialog').getByLabel('Résultats vérifiés (FR)').count()), 'no results field until independent verification is chosen');
+  await page.getByRole('dialog').getByLabel('Nature des résultats').selectOption('independently_verified');
+  ok(await wait(page.getByRole('dialog').getByLabel('Résultats vérifiés (FR)')), 'results field appears with verification details');
+  await page.getByRole('dialog').getByLabel('Nature des résultats').selectOption('self_reported');
+  await page.getByRole('button', { name: "Reçu aujourd'hui" }).click();
+  await axeOk('project editor drawer');
+  await page.getByRole('button', { name: 'Enregistrer le projet' }).click();
+  ok(await wait(page.getByText('Projet enregistré.')), 'project saved');
+  ok(log.some((l) => l.startsWith('INSERT climate_projects') && l.includes('"slug":"briques-compressees"') && l.includes('"status":"draft"') && l.includes('"consent_on":"20') && l.includes('"verified_results_fr":null')), 'project inserted as draft with consent date and no results');
+  ok(!(await page.getByRole('button', { name: /Valider & publier/ }).count()), 'editor has no project publish button');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'editor signed out (lot 5)');
+  await page.goto(U + '/fr/admin/projets');
+  ok(await wait(page.getByRole('heading', { name: 'Connexion requise' })) && !(await page.getByRole('button', { name: 'Nouveau projet' }).count()), 'projects CMS requires sign-in');
 
   // ── Phase 7: sign-in never redirects off-site (backslash / protocol-relative tricks)
   for (const evil of ['/\\evil.example', '//evil.example', 'https://evil.example', '/fr/../../evil']) {

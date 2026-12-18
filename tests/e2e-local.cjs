@@ -210,6 +210,8 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await p.goto(U + '/fr/innovations-opportunites-marketplace');
   ok(await p.getByRole('heading', { level: 1, name: 'AGAC Innovations, Opportunities and Market Place' }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'space 5 heading');
   ok(await p.getByText('Financement en préparation').isVisible() && await p.getByRole('link', { name: /candidat|postuler|faire un don/i }).count() === 0, 'fund shown in preparation, no application or donation link');
+  ok(await p.locator('#solutions-lab').getByText('Suivi non connecté').isVisible() && await p.locator('li[data-project]').count() === 0, 'Solutions Lab without a server: no placeholder project shown');
+  ok((await p.locator('#solutions-lab').getByRole('link', { name: 'Proposer un projet' }).getAttribute('href')) === '/fr/contact', 'Solutions Lab submission goes to the contact page');
   await p.goto(U + '/fr/connect');
   ok(await p.getByRole('heading', { level: 2, name: "L'intelligence artificielle au service de la gouvernance publique" }).waitFor({ timeout: 8000 }).then(() => true, () => false), 'Connect shows the AI for public governance sub-part');
   ok(await p.locator('#ia-gouvernance h3').count() === 4 && await p.locator('#ia-gouvernance li').filter({ hasText: 'Opérationnel' }).count() === 0, 'four AI governance components, none presented as operational');
