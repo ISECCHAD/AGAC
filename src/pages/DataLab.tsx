@@ -19,15 +19,27 @@ export default function DataLab() {
   const p = PILLARS.find((x) => x.id === "datalab")!;
   const res = useAsync(() => contentApi.publicPublications(), []);
   const [q, setQ] = useState(""); const [type, setType] = useState(""); const [theme, setTheme] = useState(""); const [geo, setGeo] = useState(""); const [doclang, setDoclang] = useState("");
+  const [year, setYear] = useState(""); const [who, setWho] = useState("");
+  const active = !!(q || type || theme || geo || doclang || year || who);
+  const reset = () => { setQ(""); setType(""); setTheme(""); setGeo(""); setDoclang(""); setYear(""); setWho(""); };
   const all = res.data ?? [];
-  const facets = useMemo(() => ({
-    types: [...new Set(all.map((x) => x.doc_type))], themes: [...new Set(all.flatMap((x) => x.themes))],
-    geos: [...new Set(all.flatMap((x) => x.geographies))], langs: [...new Set(all.map((x) => x.language))],
-  }), [all]);
+  const facets = useMemo(() => {
+    const typeOrder = Object.keys(PUBLICATION_TYPE);
+    const collator = new Intl.Collator(lang);
+    return {
+      types: [...new Set(all.map((x) => x.doc_type))].sort((a, b) => typeOrder.indexOf(a) - typeOrder.indexOf(b)),
+      themes: [...new Set(all.flatMap((x) => x.themes))], geos: [...new Set(all.flatMap((x) => x.geographies))], langs: [...new Set(all.map((x) => x.language))],
+      years: [...new Set(all.map((x) => x.published_on?.slice(0, 4)).filter((y): y is string => !!y))].sort().reverse(),
+      publishers: [...new Set(all.map((x) => x.publisher?.trim()).filter((v): v is string => !!v))].sort(collator.compare),
+      authors: [...new Set(all.flatMap((x) => x.authors.map((a) => a.trim())).filter(Boolean))].sort(collator.compare),
+    };
+  }, [all, lang]);
   const list = all.filter((x) =>
     (!type || x.doc_type === type) && (!theme || x.themes.includes(theme)) && (!geo || x.geographies.includes(geo)) && (!doclang || x.language === doclang) &&
+    (!year || x.published_on?.startsWith(year)) &&
+    (!who || (who.startsWith("p:") ? x.publisher?.trim() === who.slice(2) : x.authors.some((a) => a.trim() === who.slice(2)))) &&
     (!q.trim() || norm([x.title, x.authors.join(" "), x.publisher ?? "", x.abstract_fr ?? "", x.abstract_en ?? "", x.abstract_ar ?? ""].join(" ")).includes(norm(q.trim()))));
-  const select = "h-10 rounded-md border border-line-strong bg-surface-elevated px-2 text-small";
+  const select = "h-10 w-full min-w-0 rounded-md border border-line-strong bg-surface-elevated px-2 text-small";
 
   return (
     <>
@@ -42,23 +54,33 @@ export default function DataLab() {
             <span className="mt-1 block text-small text-ink-secondary">{ar ? "اطرح سؤالًا: تُستمد الإجابة من المحتوى المنشور على البنية التحتية فقط، مع مصادر مرقَّمة." : fr ? "Posez une question : réponse fondée uniquement sur les contenus publiés de l'infrastructure, avec sources numérotées." : "Ask a question: answered only from the infrastructure's published content, with numbered sources."}</span></span>
           <ArrowRight aria-hidden className="ms-auto mt-1 size-5 shrink-0 text-ink-secondary group-hover:text-canopy" />
         </Link>
-        <h2 className="mb-6 text-h2">{ar ? "المكتبة البحثية" : fr ? "Bibliothèque de recherche" : "Research library"}</h2>
+        <div className="mb-6 max-w-3xl space-y-2">
+          <h2 className="text-h2">{ar ? "مستودع المعرفة المناخية" : fr ? "Dépôt de connaissances climatiques" : "Climate Knowledge Repository"}</h2>
+          <p className="text-ink-secondary">{ar ? "تقارير وموجزات سياسات وأوراق تقنية وتقييمات مناخية ودراسات وتقارير استشارة الشباب وموارد تعليمية مفتوحة. لكل وثيقة سجل بيانات وصفية مُتحقَّق منه وعنوان دائم." : fr ? "Rapports, notes de politique, documents techniques, évaluations climatiques, études, rapports de consultation des jeunes et ressources éducatives libres. Chaque document a une fiche de métadonnées vérifiée et une adresse permanente." : "Reports, policy briefs, technical papers, climate assessments, studies, youth consultation reports and open educational resources. Every document has a verified metadata record and a permanent address."}</p>
+        </div>
         {res.status === "unavailable" ? (
           <EmptyState icon={BookOpenText} title={ar ? "المكتبة غير متصلة" : fr ? "Bibliothèque non connectée" : "Library not connected"}>
             {ar ? "ستظهر المكتبة حين يعمل خادم البنية التحتية. لا تُعرض أي وثائق وهمية." : fr ? "La bibliothèque s'affichera lorsque le serveur de l'infrastructure sera en service. Aucun document fictif n'est présenté." : "The library will appear once the infrastructure server is live. No placeholder documents are shown."}
           </EmptyState>
         ) : (
           <>
-            <div className="mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto_auto]">
-              <label className="relative block"><span className="sr-only">{ar ? "البحث في المكتبة" : fr ? "Rechercher dans la bibliothèque" : "Search the library"}</span>
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="relative block sm:col-span-2 lg:col-span-3"><span className="sr-only">{ar ? "البحث في المكتبة" : fr ? "Rechercher dans la bibliothèque" : "Search the library"}</span>
                 <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-secondary" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ar ? "العنوان، المؤلف، المصدر، الملخص…" : fr ? "Titre, auteur, source, résumé…" : "Title, author, source, abstract…"} className="h-10 w-full rounded-md border border-line-strong bg-surface-elevated ps-9 pe-3 text-small" />
               </label>
               <select aria-label={ar ? "النوع" : fr ? "Type" : "Type"} value={type} onChange={(e) => setType(e.target.value)} className={select}><option value="">{ar ? "جميع الأنواع" : fr ? "Tous les types" : "All types"}</option>{facets.types.map((k) => <option key={k} value={k}>{t(PUBLICATION_TYPE[k as PublicationType])}</option>)}</select>
               <select aria-label={ar ? "الموضوع" : fr ? "Thème" : "Theme"} value={theme} onChange={(e) => setTheme(e.target.value)} className={select}><option value="">{ar ? "جميع المواضيع" : fr ? "Tous les thèmes" : "All themes"}</option>{facets.themes.map((k) => <option key={k} value={k}>{labelOf(THEMES, k, lang)}</option>)}</select>
-              <select aria-label={ar ? "النطاق الجغرافي" : fr ? "Géographie" : "Geography"} value={geo} onChange={(e) => setGeo(e.target.value)} className={select}><option value="">{ar ? "جميع المناطق" : fr ? "Toutes zones" : "All regions"}</option>{facets.geos.map((k) => <option key={k} value={k}>{labelOf(GEO, k, lang)}</option>)}</select>
+              <select aria-label={ar ? "البلد أو المنطقة" : fr ? "Pays ou région" : "Country or region"} value={geo} onChange={(e) => setGeo(e.target.value)} className={select}><option value="">{ar ? "جميع البلدان والمناطق" : fr ? "Tous les pays et régions" : "All countries and regions"}</option>{facets.geos.map((k) => <option key={k} value={k}>{labelOf(GEO, k, lang)}</option>)}</select>
               <select aria-label={ar ? "لغة الوثيقة" : fr ? "Langue du document" : "Document language"} value={doclang} onChange={(e) => setDoclang(e.target.value)} className={select}><option value="">{ar ? "جميع اللغات" : fr ? "Toutes langues" : "All languages"}</option>{facets.langs.map((k) => <option key={k} value={k}>{labelOf(LANG_NAME, k, lang)}</option>)}</select>
+              <select aria-label={ar ? "سنة النشر" : fr ? "Année de publication" : "Publication year"} value={year} onChange={(e) => setYear(e.target.value)} className={select}><option value="">{ar ? "جميع السنوات" : fr ? "Toutes les années" : "All years"}</option>{facets.years.map((y) => <option key={y} value={y}>{y}</option>)}</select>
+              <select aria-label={ar ? "المؤسسة أو المؤلف" : fr ? "Institution ou auteur" : "Institution or author"} value={who} onChange={(e) => setWho(e.target.value)} className={select}>
+                <option value="">{ar ? "جميع المؤسسات والمؤلفين" : fr ? "Toutes institutions et auteurs" : "All institutions and authors"}</option>
+                {facets.publishers.length > 0 && <optgroup label={ar ? "المؤسسات" : fr ? "Institutions" : "Institutions"}>{facets.publishers.map((v) => <option key={"p" + v} value={"p:" + v}>{v}</option>)}</optgroup>}
+                {facets.authors.length > 0 && <optgroup label={ar ? "المؤلفون" : fr ? "Auteurs" : "Authors"}>{facets.authors.map((v) => <option key={"a" + v} value={"a:" + v}>{v}</option>)}</optgroup>}
+              </select>
             </div>
+            {active && <button type="button" onClick={reset} className="link -mt-3 mb-6 inline-flex min-h-6 items-center text-small font-medium">{ar ? "مسح المرشّحات" : fr ? "Effacer les filtres" : "Clear filters"}</button>}
             {res.status === "loading" && <ListSkeleton />}
             {res.status === "error" && <LoadError error={res.error} onRetry={res.reload} />}
             {res.status === "ready" && (

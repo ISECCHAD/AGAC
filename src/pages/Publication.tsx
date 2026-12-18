@@ -8,6 +8,7 @@ import { contentApi, useAsync } from "@/lib/content";
 import { ButtonLink, DefinitionRow, EmptyState, Section, Tag } from "@/components/ui";
 import { Seo } from "@/components/layout/Seo";
 import { LoadError } from "./News";
+import { SITE } from "@/config/site";
 import { PageLoading } from "./PageLoading";
 
 export default function PublicationPage() {
@@ -24,6 +25,8 @@ export default function PublicationPage() {
   const abstract = field(p, "abstract", lang).text;
   const abstractLang = field(p, "abstract", lang).lang;
   const year = p.published_on?.slice(0, 4) ?? "s.d.";
+  // The record's own address on AGAC Intelligence (slugs are unique; it stays valid while the slug is not edited).
+  const permalink = SITE.url ? SITE.url + to("datalab", p.slug) : typeof window !== "undefined" ? window.location.href.split(/[?#]/)[0] : "";
   const citation = `${p.authors.join(", ")} (${year}). ${p.title}. ${p.publisher ?? ""}.${p.url ? ` ${p.url}` : ""}`;
   return (
     <>
@@ -51,6 +54,10 @@ export default function PublicationPage() {
           <section className="mt-10 rounded-lg border hairline bg-surface-elevated p-5">
             <h2 className="mb-2 text-meta font-semibold uppercase text-ink-secondary">{ar ? "الاستشهاد بهذه الوثيقة" : fr ? "Citer ce document" : "Cite this document"}</h2>
             <p className="select-all font-mono text-caption">{citation}</p>
+            {permalink && <>
+              <h2 className="mb-2 mt-5 text-meta font-semibold uppercase text-ink-secondary">{ar ? "المرجع الدائم في AGAC Intelligence" : fr ? "Référence permanente sur AGAC Intelligence" : "Permanent reference on AGAC Intelligence"}</h2>
+              <p className="select-all break-all font-mono text-caption">{permalink}</p>
+            </>}
           </section>
         </div>
       </Section>

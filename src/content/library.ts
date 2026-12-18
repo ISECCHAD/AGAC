@@ -12,13 +12,21 @@ export const ARTICLE_CATEGORY: Record<ArticleCategory, L> = {
   event: { fr: "Événements", en: "Events", ar: "فعاليات" },
 };
 
-export type PublicationType = "report" | "policy_brief" | "strategic_note" | "research_article" | "working_paper" | "guide" | "other";
+export type PublicationType = "report" | "policy_brief" | "strategic_note" | "research_article" | "working_paper" | "guide" | "other"
+  | "technical_paper" | "climate_assessment" | "environmental_study" | "institutional_report" | "youth_consultation" | "open_educational_resource";
+/** Document types, in the order shown in lists (the database enum order does not matter). */
 export const PUBLICATION_TYPE: Record<PublicationType, L> = {
   report: { fr: "Rapport", en: "Report", ar: "تقرير" },
   policy_brief: { fr: "Note de politique", en: "Policy brief", ar: "موجز سياسات" },
-  strategic_note: { fr: "Note stratégique", en: "Strategic note", ar: "مذكرة استراتيجية" },
-  research_article: { fr: "Article de recherche", en: "Research article", ar: "مقال بحثي" },
+  technical_paper: { fr: "Document technique", en: "Technical paper", ar: "ورقة تقنية" },
+  climate_assessment: { fr: "Évaluation climatique", en: "Climate assessment", ar: "تقييم مناخي" },
+  environmental_study: { fr: "Étude environnementale", en: "Environmental study", ar: "دراسة بيئية" },
   working_paper: { fr: "Document de travail", en: "Working paper", ar: "ورقة عمل" },
+  institutional_report: { fr: "Rapport institutionnel", en: "Institutional report", ar: "تقرير مؤسسي" },
+  youth_consultation: { fr: "Rapport de consultation des jeunes", en: "Youth consultation report", ar: "تقرير استشارة الشباب" },
+  research_article: { fr: "Article scientifique", en: "Scientific article", ar: "مقال علمي" },
+  open_educational_resource: { fr: "Ressource éducative libre", en: "Open educational resource", ar: "مورد تعليمي مفتوح" },
+  strategic_note: { fr: "Note stratégique", en: "Strategic note", ar: "مذكرة استراتيجية" },
   guide: { fr: "Guide", en: "Guide", ar: "دليل" },
   other: { fr: "Autre", en: "Other", ar: "أخرى" },
 };
@@ -39,6 +47,12 @@ export const THEMES: Record<string, L> = {
 
 export const GEO: Record<string, L> = {
   TD: { fr: "Tchad", en: "Chad", ar: "تشاد" },
+  lake_chad_basin: { fr: "Bassin du lac Tchad", en: "Lake Chad basin", ar: "حوض بحيرة تشاد" },
+  CM: { fr: "Cameroun", en: "Cameroon", ar: "الكاميرون" },
+  NE: { fr: "Niger", en: "Niger", ar: "النيجر" },
+  NG: { fr: "Nigeria", en: "Nigeria", ar: "نيجيريا" },
+  CF: { fr: "République centrafricaine", en: "Central African Republic", ar: "جمهورية أفريقيا الوسطى" },
+  SD: { fr: "Soudan", en: "Sudan", ar: "السودان" },
   sahel: { fr: "Sahel", en: "Sahel", ar: "الساحل" },
   francophone: { fr: "Afrique francophone", en: "Francophone Africa", ar: "أفريقيا الناطقة بالفرنسية" },
   africa: { fr: "Afrique", en: "Africa", ar: "أفريقيا" },
