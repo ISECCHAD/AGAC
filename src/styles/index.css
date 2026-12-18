@@ -131,7 +131,7 @@
   .hero-eyebrow { font-size: 0.6875rem; line-height: 1.5; letter-spacing: 0.1em; }
   @media (min-width: 768px) { .hero-eyebrow { font-size: 0.75rem; letter-spacing: 0.12em; } }
   .hero-sub { font-size: min(1.125rem, calc(var(--hero-fs) * 0.8)); line-height: 1.3; letter-spacing: -0.01em; }
-  @media (min-width: 768px) { .hero-sub { font-size: min(1.75rem, calc(var(--hero-fs) * 0.55)); } }
+  @media (min-width: 768px) { .hero-sub { font-size: min(1.375rem, calc(var(--hero-fs) * 0.45)); line-height: 1.35; } }
 }
 
 /* Arabic (right to left). Letter-spacing breaks the joins between Arabic letters, and Arabic

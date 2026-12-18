@@ -197,6 +197,68 @@ export function HeroHeadline({ id, lines, className, paused = false }: { id?: st
   );
 }
 
+/**
+ * Hero sequence: each headline comes with its own subtitle, in step.
+ * The headline uses the HeroHeadline motion (rise in, hold, leave upward; one grid cell, no layout shift);
+ * the subtitle uses the Typewriter motion (typed letter by letter with a caret, then erased).
+ * One clock drives both: headline i rises, subtitle i is typed, held long enough to read, erased,
+ * then headline i leaves and pair i + 1 begins. The first pair is in the server HTML, already whole.
+ * - Screen readers get every headline (in the h1) and every subtitle once, as plain text.
+ * - The pause button stops both (WCAG 2.2.2); a hidden tab waits instead of advancing.
+ * - Reduced motion: all headlines and all subtitles, still, no caret, no button.
+ */
+const SEQUENCE_TIMING = { type: 34, erase: 16, read: 3800, typeDelay: 950, beforeExit: 150, exit: 650, prepare: 250 };
+export function HeroSequence({ id, lines, subtitles, className, subtitleClassName, subtitleStyle, labels }: { id?: string; lines: string[]; subtitles: string[]; className?: string; subtitleClassName?: string; subtitleStyle?: CSSProperties; labels: { pause: string } }) {
+  const reduce = usePrefersReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [state, setState] = useState<{ i: number; phase: "in" | "out" | "pre"; n: number; erasing: boolean }>(() => ({ i: 0, phase: "in", n: subtitles[0].length, erasing: false }));
+  const longest = subtitles.reduce((a, b) => (b.length > a.length ? b : a), "");
+  useEffect(() => {
+    if (reduce || paused || lines.length < 2) return;
+    const T = SEQUENCE_TIMING;
+    const sub = subtitles[state.i] ?? "";
+    let delay: number; let next = state;
+    if (state.phase === "pre") { delay = T.prepare; next = { ...state, phase: "in" }; }
+    else if (state.phase === "out") { delay = T.exit; next = { i: (state.i + 1) % lines.length, phase: "pre", n: 0, erasing: false }; }
+    else if (!state.erasing && state.n < sub.length) { delay = state.n === 0 ? T.typeDelay : T.type; next = { ...state, n: state.n + 1 }; }
+    else if (!state.erasing) { delay = T.read; next = { ...state, erasing: true }; }
+    else if (state.n > 0) { delay = T.erase; next = { ...state, n: state.n - 1 }; }
+    else { delay = T.beforeExit; next = { ...state, phase: "out" }; }
+    // In a background tab, re-arm with the same position instead of advancing.
+    const t = window.setTimeout(() => setState(document.hidden ? { ...state } : next), delay);
+    return () => window.clearTimeout(t);
+  }, [state, paused, reduce, lines.length, subtitles]);
+
+  return (
+    <>
+      <h1 id={id} className={cn("hero-headline", reduce && "is-still", className)}>
+        <span className="sr-only">{lines.join(" ")}</span>
+        <span aria-hidden className="hero-rotator">
+          {lines.map((l, j) => (
+            <span key={j} className={cn("hero-msg", reduce ? "is-in" : j === state.i ? `is-${state.phase}` : "is-idle")}>{l}</span>
+          ))}
+        </span>
+      </h1>
+      {reduce ? (
+        <div className={cn("space-y-2", subtitleClassName)} style={subtitleStyle}>{subtitles.map((s) => <p key={s}>{s}</p>)}</div>
+      ) : (
+        <div className={cn("flex items-start gap-3", subtitleClassName)} style={subtitleStyle}>
+          <p className="stack min-w-0 flex-1">
+            <span className="sr-only">{subtitles.join(" ")}</span>
+            <span aria-hidden className="invisible">{longest}</span>
+            <span aria-hidden>{(subtitles[state.i] ?? "").slice(0, state.n)}<span className={cn("caret", paused && "caret-paused")} /></span>
+          </p>
+          <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}
+            className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-current/30 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100">
+            {paused ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
+            <span className="sr-only">{labels.pause}</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Thin reading-progress bar at the top of the viewport (decorative). */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
