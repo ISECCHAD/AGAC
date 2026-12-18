@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build && node scripts/prerender.mjs --optional",
     "preview": "vite preview",
     "gen:geo": "node scripts/gen-geo.mjs",
+    "gen:chad": "node scripts/gen-chad.mjs",
     "data:emissions": "node scripts/fetch-owid.mjs",
     "gen:seed": "node scripts/gen-seed-sql.mjs",
     "test:db": "node scripts/test-db.mjs",

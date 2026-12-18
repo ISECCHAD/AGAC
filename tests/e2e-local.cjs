@@ -50,6 +50,24 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   ok(await p.getByRole('alert').first().isVisible(), 'contact form validation errors');
   ok(await p.evaluate(() => document.activeElement.name) === 'name', 'focus moves to first invalid field');
   await p.goto(U + '/fr/nimporte-quoi'); ok(await p.getByText('Page introuvable').waitFor({timeout:5000}).then(()=>true,()=>false), '404');
+  { // Map of Chad: 23 provinces from open data, chosen on the map or from the list; no climate value shown
+    await p.goto(U + '/fr/intelligence-climatique');
+    const map = p.locator('#carte-tchad');
+    ok(await map.locator('svg path[data-iso]').first().waitFor({ timeout: 8000 }).then(() => true, () => false) && await map.locator('svg path[data-iso]').count() === 23, 'Chad map: 23 provinces drawn');
+    ok(await p.evaluate(() => { const s = document.querySelector('#carte-tchad svg[role=img]').getBoundingClientRect(); return [...document.querySelectorAll('#carte-tchad path[data-iso]')].every((e) => { const r = e.getBoundingClientRect(); return r.width < s.width * 0.75 || r.height < s.height * 0.75; }); }), 'Chad map: no province drawn as the whole frame (polygon winding)');
+    await map.locator('path[data-iso="TD-LC"]').click();
+    ok(await map.getByRole('heading', { name: 'Lac', exact: true }).isVisible() && await map.getByText('TD-LC', { exact: true }).first().isVisible(), 'Chad map: clicking a province shows its card');
+    await map.getByRole('combobox', { name: 'Province' }).selectOption('TD-ND');
+    ok(await map.getByRole('heading', { name: "N'Djamena", exact: true }).isVisible() && await map.getByText('Aucune donnée connectée pour cette province', { exact: false }).isVisible(), 'Chad map: choosing from the list works, and no climate value is shown');
+    ok(await map.locator('svg path[stroke-linecap]').count() > 0, 'Chad map: rivers shown by default');
+    await map.getByLabel("Lac Tchad et cours d'eau principaux").uncheck();
+    ok(await map.locator('svg path[stroke-linecap]').count() === 0, 'Chad map: water layer can be hidden');
+    await map.getByText('Afficher le tableau des provinces').click();
+    ok(await map.locator('table tbody tr').count() === 23, 'Chad map: table view lists the 23 provinces');
+    ok(await map.getByRole('link', { name: /geoBoundaries/ }).count() === 1 && await map.getByText(/ODbL 1\.0/).count() > 0, 'Chad map: boundary source and licence cited');
+    ok(await p.locator('#catalogue details').count() === 9 && await p.locator('#spi-drought').count() === 1 && await p.locator('#flood-extent').count() === 1 && await p.locator('#land-degradation').count() === 1, 'indicator catalogue: nine sheets, including drought, floods and land degradation');
+    ok(await p.locator('#sources-methodologie table tbody tr').count() === 4, 'sources and methodology: datasets listed');
+  }
   // ── Phase 5: emissions dashboard (real, pinned dataset — works without a backend)
   await p.goto(U + '/fr/intelligence-climatique');
   const dash = (loc) => loc.waitFor({ timeout: 8000 }).then(() => true, () => false);
