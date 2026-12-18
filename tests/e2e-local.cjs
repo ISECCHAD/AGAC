@@ -124,9 +124,19 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     ok(/bg-transparent/.test(await hdr.getAttribute('class')), 'header is transparent over the home hero');
     ok(await p.evaluate(() => +getComputedStyle(document.querySelector('#hero-title .hero-msg')).opacity === 1), 'hero headline: first message visible on arrival');
     const typed = () => p.evaluate(() => document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent);
-    ok(await typed() === "De l'intelligence collective à l'action climatique.", 'hero supporting statement shown whole on arrival');
+    ok(await typed() === "Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", 'hero subtitle 1 shown whole on arrival, with headline 1');
     ok(await p.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 1, 'scrolling phrases have their own pause button');
-    ok(await p.waitForFunction(() => document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent !== "De l'intelligence collective à l'action climatique.", null, { timeout: 6000 }).then(() => true, () => false), 'phrases under the headline scroll');
+    ok(await p.waitForFunction(() => document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent !== "Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", null, { timeout: 9000 }).then(() => true, () => false), 'subtitles under the headline move on');
+    { // each subtitle is typed only while its own headline is shown
+      const SUBS = ["Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", "Transformer les données environnementales, le savoir scientifique et une IA responsable en analyses climatiques utiles à l'action.", "Renforcer la gouvernance climatique, la coopération institutionnelle et les solutions durables à travers l'Afrique."];
+      let seen = new Set(), wrong = 0;
+      for (let k = 0; k < 90; k++) {
+        const st = await p.evaluate(() => ({ i: [...document.querySelectorAll('#hero-title .hero-msg')].findIndex((m) => +getComputedStyle(m).opacity > 0.95), t: document.querySelector('#hero-title').parentElement.querySelector('.stack > span[aria-hidden]:not(.invisible)')?.textContent || '' }));
+        if (st.t) { if (st.i < 0 || !SUBS[st.i].startsWith(st.t)) wrong++; else seen.add(st.i); }
+        await p.waitForTimeout(150);
+      }
+      ok(wrong === 0 && seen.size >= 2, 'hero: subtitle i always belongs to headline i (pairs seen: ' + [...seen].join(',') + ', mismatches: ' + wrong + ')');
+    }
     const pause = p.getByRole('button', { name: "Mettre en pause les images d'arrière-plan" });
     ok(await pause.getAttribute('aria-pressed') === 'false', 'background sequence pause button present, not pressed');
     const active = () => p.evaluate(() => [...document.querySelectorAll('#hero-title')].map((h) => h.closest('section').querySelector('[data-state=current] img')?.getAttribute('src'))[0]);
@@ -150,7 +160,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     let both = 0; for (let k = 0; k < 60; k++) { if ((await msgs()).filter((o) => o > 0.05).length > 1) both++; await p.waitForTimeout(80); }
     ok(both === 0, 'hero headline: never two messages visible at once');
     const curI = (await msgs()).findIndex((o) => o > 0.5);
-    ok(await p.waitForFunction((c) => [...document.querySelectorAll('#hero-title .hero-msg')].findIndex((m) => +getComputedStyle(m).opacity === 1) === (c + 1) % 3, curI, { timeout: 6000 }).then(() => true, () => false), 'hero headline: the next message takes over, in order');
+    ok(await p.waitForFunction((c) => [...document.querySelectorAll('#hero-title .hero-msg')].findIndex((m) => +getComputedStyle(m).opacity === 1) === (c + 1) % 3, curI, { timeout: 14000 }).then(() => true, () => false), 'hero headline: the next message takes over, in order');
     const h1 = await p.locator('#hero-title').boundingBox();
     ok(Math.abs(h0.height - h1.height) < 1 && Math.abs(h0.y - h1.y) < 1, 'hero headline: no layout shift between messages (' + [h0.y, h0.height, h1.y, h1.height].map(Math.round).join(',') + ')');
     {
@@ -165,7 +175,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await r.goto(U + '/fr');
     await r.waitForTimeout(500);
     ok(await r.locator('#hero-title').locator('xpath=ancestor::section').locator('img').count() === 1 && await r.getByRole('button', { name: "Mettre en pause les images d'arrière-plan" }).count() === 0, 'reduced motion: one still photograph, no sequence, no pause button');
-    ok(await r.getByText("De l'intelligence collective à l'action climatique.", { exact: true }).isVisible() && await r.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 0, 'reduced motion: the statement is static text');
+    ok(await r.getByText("Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", { exact: true }).isVisible() && await r.getByText("Renforcer la gouvernance climatique, la coopération institutionnelle et les solutions durables à travers l'Afrique.", { exact: true }).isVisible() && await r.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 0, 'reduced motion: the three subtitles are static text');
     ok(await r.evaluate(() => [...document.querySelectorAll('#hero-title .hero-msg')].every((m) => getComputedStyle(m).opacity === '1')), 'reduced motion: the three headline messages are shown together, still');
     const hidden = await r.evaluate(() => [...document.querySelectorAll('.reveal, .word, .fade-in')].filter((e) => getComputedStyle(e).opacity !== '1').length);
     ok(hidden === 0, 'reduced motion: no content starts hidden (' + hidden + ' elements below opacity 1)');

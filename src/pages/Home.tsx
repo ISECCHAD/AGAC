@@ -16,7 +16,7 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { Seo } from "@/components/layout/Seo";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 import { cn } from "@/lib/cn";
-import { Counter, HeroHeadline, Reveal, Stagger, Typewriter } from "@/components/motion";
+import { Counter, HeroSequence, Reveal, Stagger } from "@/components/motion";
 import { Photo } from "@/components/Photo";
 import { CinematicBackdrop } from "@/components/CinematicBackdrop";
 import { HeroMedia } from "@/components/HeroMedia";
@@ -35,14 +35,11 @@ const H = {
   spacesLead: { fr: "La recherche couvre toute l'infrastructure. Pour chaque espace, nous indiquons ce qui fonctionne déjà et ce qui est encore en préparation.", en: "Search covers the whole infrastructure. For each space, we show what already works and what is still in preparation.", ar: "يشمل البحث البنية التحتية كلها. نعرض لكل فضاء ما يعمل بالفعل وما لا يزال قيد الإعداد." },
   enterSpace: { fr: "Entrer dans l'espace", en: "Enter the space", ar: "ادخل الفضاء" },
   heroEyebrow: { fr: "Une infrastructure panafricaine d'intelligence et de gouvernance climatiques", en: "A Pan-African Climate Intelligence and Governance Infrastructure", ar: "بنية تحتية أفريقية للذكاء والحوكمة المناخيين" },
-  // Phrases that scroll under the headline, as in the previous hero; the supporting statement comes first.
-  heroPhrases: {
-    fr: ["De l'intelligence collective à l'action climatique.", "Apprendre. Comprendre. Transformer.", "Du savoir à l'action climatique.", "Former la prochaine génération de leaders climatiques africains."],
-    en: ["From Collective Intelligence to Climate Action.", "Learn. Understand. Transform.", "Knowledge into Climate Action.", "Empowering Africa's Next Climate Leaders."], ar: ["من الذكاء الجماعي إلى العمل المناخي.", "تعلّم. افهم. غيّر.", "من المعرفة إلى العمل المناخي.", "تمكين الجيل القادم من القادة المناخيين في أفريقيا."],
-  },
-  heroLead: {
-    fr: "Une infrastructure panafricaine qui relie savoirs, personnes, institutions et innovation pour faire progresser la gouvernance climatique et accélérer la transformation durable.",
-    en: "A Pan-African infrastructure connecting knowledge, people, institutions and innovation to advance climate governance and accelerate sustainable transformation.", ar: "بنية تحتية أفريقية تربط المعرفة والناس والمؤسسات والابتكار للنهوض بالحوكمة المناخية وتسريع التحول المستدام.",
+  // One subtitle per headline, shown in step with it (same order as heroTitle).
+  heroSubtitles: {
+    fr: ["Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", "Transformer les données environnementales, le savoir scientifique et une IA responsable en analyses climatiques utiles à l'action.", "Renforcer la gouvernance climatique, la coopération institutionnelle et les solutions durables à travers l'Afrique."],
+    en: ["Empowering a new generation of climate leaders through knowledge, education and collective action.", "Turning environmental data, scientific knowledge and responsible AI into actionable climate insights.", "Strengthening climate governance, institutional cooperation and sustainable solutions across Africa."],
+    ar: ["تمكين جيل جديد من القادة المناخيين عبر المعرفة والتعليم والعمل الجماعي.", "تحويل البيانات البيئية والمعرفة العلمية والذكاء الاصطناعي المسؤول إلى رؤى مناخية قابلة للتطبيق.", "تعزيز الحوكمة المناخية والتعاون المؤسسي والحلول المستدامة في أنحاء أفريقيا."],
   },
   mapLabel: { fr: "Carte de l'Afrique. Le Tchad, territoire de référence, est mis en évidence.", en: "Map of Africa. Chad, the reference territory, is highlighted.", ar: "خريطة أفريقيا. تشاد، الإقليم المرجعي، مُبرَزة." },
   coverage: { fr: "Couverture géographique", en: "Geographic coverage", ar: "النطاق الجغرافي" },
@@ -90,8 +87,6 @@ const COLLAB = [
 
 export default function Home() {
   const { t, to, lang } = useLocale();
-  // One pause control stops both text animations of the hero (the headline and the phrase below it).
-  const [textPaused, setTextPaused] = useState(false);
   const store = usePartners();
   const partners = partnerStore.publishedFor("2025");
   const keyFigures = ARCHIVE_FIGURES.filter((f) => ["weeks", "modules", "participants", "experts"].includes(f.id));
@@ -106,12 +101,9 @@ export default function Home() {
         <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
           <div className={cn("hero-type space-y-5 md:space-y-7", lang === "fr" && "hero-type-fr")}>
             <p className="hero-eyebrow max-w-[36rem] font-semibold md:max-w-none uppercase text-lime fade-in">{t(H.heroEyebrow)}</p>
-            <HeroHeadline id="hero-title" lines={t(H.heroTitle).split("\n")} paused={textPaused} className="text-ivory" />
-            <div className="fade-in" style={{ "--fade-delay": "650ms" } as CSSProperties}>
-              <Typewriter phrases={H.heroPhrases[lang]} paused={textPaused} onPausedChange={setTextPaused} className="hero-sub font-display font-semibold text-lime"
-                labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
-            </div>
-            <p className="font-editorial max-w-[38rem] text-small leading-relaxed text-ivory sm:text-body md:text-body-lg fade-in" style={{ "--fade-delay": "750ms" } as CSSProperties}>{t(H.heroLead)}</p>
+            <HeroSequence id="hero-title" lines={t(H.heroTitle).split("\n")} subtitles={H.heroSubtitles[lang]} className="text-ivory"
+              subtitleClassName="hero-sub max-w-[40rem] font-display font-medium text-lime fade-in" subtitleStyle={{ "--fade-delay": "650ms" } as CSSProperties}
+              labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
             <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
               <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
               <ButtonLink to={to("formation")} variant="inverse-outline" size="lg">{t(H.programmes)}</ButtonLink>
