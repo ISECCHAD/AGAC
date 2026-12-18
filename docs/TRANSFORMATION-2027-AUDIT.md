@@ -188,7 +188,7 @@ Seule la déclaration d'accessibilité peut être rédigée tout de suite à par
 |---|---|---|
 | 1 (fait) | Hero synchronisé et cet audit | – |
 | 2 | Centre de gouvernance (dix politiques avec état réel), déclaration d'accessibilité, mécanisme de retour et de réclamation par le formulaire de contact | Liste des politiques déjà adoptées par ISEC CHAD |
-| 3 | Intelligence climatique : carte du Tchad (provinces, zones écologiques), fiches d'observatoire supplémentaires, page « Sources et méthodologie » | Aucune (données ouvertes) |
+| 3 (fait) | Intelligence climatique : carte du Tchad (23 provinces, lac Tchad, cours d'eau), fiches sécheresse, inondations et dégradation des terres, section « Sources et méthodologie ». Zones écologiques reportées : voir 6. | – |
 | 4 | Data Lab, ou dépôt de connaissances : nouveaux types, filtres pays et institution | Aucune |
 | 5 | Climate Solutions Lab et suivi des projets, avec statut de vérification | Aucune pour la structure ; projets réels pour le contenu |
 | 6 | À propos : théorie du changement, objectifs, gouvernance et redevabilité | Documents officiels d'ISEC CHAD |
@@ -204,3 +204,57 @@ Chaque lot fait l'objet d'une PR séparée et testée. Elle est publiée seuleme
 - Laisser entendre un soutien de la Banque mondiale, du PNUD, de l'UNICEF, de l'OIM, du HCR, de l'AFD ou de l'Union européenne sans accord documenté.
 - Publier une politique comme adoptée sans validation.
 - Exposer des données personnelles de participants.
+
+## 6. Lot 3 : réalisé (branche `carte-tchad`)
+
+### Carte du Tchad
+
+La carte se trouve sur la page Intelligence climatique, section `#carte-tchad`.
+
+**Données**
+- **Provinces** : geoBoundaries `TCD-ADM1-23847190`, 23 provinces, construit le 12 décembre 2023. Les données viennent d'OpenStreetMap, sous licence ODbL 1.0.
+- **Lac Tchad et cours d'eau** (Chari, Logone, Ouham, Bahr Aouk) : Natural Earth 1:10m, domaine public.
+- **Pays voisins** : Natural Earth 1:50m.
+- Les fichiers sources sont gardés dans `scripts/data/`. La commande `npm run gen:chad` régénère `src/data/chad.generated.ts`.
+
+**Technique**
+- Les tracés sont des chemins SVG calculés une fois, au moment de la construction du site.
+- Aucune bibliothèque de cartographie et aucun service de tuiles.
+- Les données (24 Ko compressés) se chargent après l'affichage de la page. Le HTML pré-rendu reste léger.
+
+**Usage**
+- On choisit une province en cliquant sur la carte ou dans une liste déroulante, accessible au clavier et au lecteur d'écran.
+- Deux couches peuvent être masquées : l'eau et les noms des provinces.
+- Un tableau des 23 provinces donne la même information sans la carte.
+
+**Contenu affiché par province**
+- Nom et code ISO 3166-2.
+- Superficie calculée à partir des limites. Elle est signalée comme approximative et concorde avec les métadonnées geoBoundaries : 387 à 217 185 km².
+- La mention « aucune donnée connectée » pour les indicateurs climatiques.
+- Aucune valeur climatique n'est affichée.
+
+**Mention sur les frontières** : les limites n'impliquent aucune prise de position. L'étendue du lac Tchad est une référence cartographique.
+
+**Correction technique** : d3 lit le sens des polygones à l'inverse de la norme GeoJSON. Le script réoriente les polygones concernés, et un test vérifie qu'aucune province n'occupe tout le cadre.
+
+### Catalogue
+
+Trois fiches s'ajoutent. Elles n'ont pas de valeurs, comme les six autres.
+
+| Fiche | Source |
+|---|---|
+| Indice de sécheresse (SPI) | CHIRPS v2.0, méthode McKee et al. 1993, classes de l'OMM |
+| Surfaces inondées observées | Global Flood Database, Tellman et al., *Nature* 2021, période 2000 à 2018 |
+| Proportion des terres dégradées (ODD 15.3.1) | Trends.Earth, méthode de la CNULCD |
+
+### Sources et méthodologie
+
+La section `#sources-methodologie` contient :
+- quatre règles : nature de chaque donnée, aucune valeur sans source connectée, citation de chaque jeu de données, publication des limites ;
+- le tableau des jeux de données utilisés, avec leur licence et leur état.
+
+### Reporté
+
+**Zones écologiques.** La source de référence (RESOLVE Ecoregions 2017, CC BY 4.0) est un fichier mondial lourd. Il faut le découper et le simplifier pour le Tchad, puis vérifier le résultat. Ce sera un lot à part.
+
+**Couches de données sur la carte** (pluie, NDVI, eau de surface). Elles demandent une chaîne de traitement côté serveur : extraction depuis les sources, puis moyenne par province. Elles arriveront quand cette chaîne existera.
