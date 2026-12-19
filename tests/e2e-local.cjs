@@ -186,7 +186,25 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
       await tp.click();
       const cur = (await msgs()).findIndex((o) => o > 0.5); await p.waitForTimeout(5500);
       ok((await msgs()).findIndex((o) => o > 0.5) === cur, 'text pause button also stops the headline');
-      await tp.click();
+      const resume = p.getByRole('button', { name: "Reprendre l'animation du texte" });
+      ok(await resume.isVisible() && await tp.count() === 0, 'pause control says it will resume, in visible text, once paused');
+      await resume.focus(); await p.keyboard.press('Enter');
+      ok(await p.getByRole('button', { name: "Mettre en pause l'animation du texte" }).isVisible(), 'text animation resumes from the keyboard');
+    }
+    { // Hero layout: descriptor, headline, subtitle, control and actions in order, apart, never overlapping.
+      const box = async (sel) => (await p.locator(sel).first().boundingBox());
+      const hero = '#hero-title';
+      const parts = [await box('.hero-eyebrow'), await box(hero), await box('.hero-sub'), await box('.hero-control'), await box('section:has(#hero-title) a[href="/fr/explorer"]')];
+      const gaps = parts.slice(1).map((b2, k) => Math.round(b2.y - (parts[k].y + parts[k].height)));
+      ok(gaps.every((g) => g >= 16), 'hero: each element has its own space, 16 px or more (' + gaps.join(',') + ')');
+      const fs = await p.evaluate(() => [parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize), parseFloat(getComputedStyle(document.querySelector('.hero-sub')).fontSize)]);
+      ok(fs[0] >= fs[1] * 2.5, 'hero: headline clearly dominates the subtitle (' + fs.map(Math.round).join(' / ') + ' px)');
+      ok((await box('.hero-sub')).width <= 34 * 16 + 1, 'hero: subtitle keeps an editorial width');
+      ok((await p.locator('section:has(#hero-title) a[href="/fr/explorer"]').getAttribute('href')) === '/fr/explorer' && (await p.locator('section:has(#hero-title) a[href="/fr/formation"]').count()) === 1, 'hero actions keep their destinations');
+      await p.setViewportSize({ width: 375, height: 812 });
+      const [e1, e2] = [await box('section:has(#hero-title) a[href="/fr/explorer"]'), await box('section:has(#hero-title) a[href="/fr/formation"]')];
+      ok(e2.y >= e1.y + e1.height && Math.abs(e1.width - e2.width) < 1, 'hero actions stack, same width, on a phone');
+      await p.setViewportSize({ width: 1440, height: 900 });
     }
     await p.mouse.wheel(0, 800); ok(await p.waitForFunction(() => !/bg-transparent/.test(document.querySelector('header').className), null, { timeout: 3000 }).then(() => true, () => false), 'header turns solid after scrolling');
     const rc = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } }); const r = await rc.newPage();
@@ -195,6 +213,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     ok(await r.locator('#hero-title').locator('xpath=ancestor::section').locator('img').count() === 1 && await r.getByRole('button', { name: "Mettre en pause les images d'arrière-plan" }).count() === 0, 'reduced motion: one still photograph, no sequence, no pause button');
     ok(await r.getByText("Former une nouvelle génération de leaders climatiques par le savoir, l'éducation et l'action collective.", { exact: true }).isVisible() && await r.getByText("Renforcer la gouvernance climatique, la coopération institutionnelle et les solutions durables à travers l'Afrique.", { exact: true }).isVisible() && await r.getByRole('button', { name: "Mettre en pause l'animation du texte" }).count() === 0, 'reduced motion: the three subtitles are static text');
     ok(await r.evaluate(() => [...document.querySelectorAll('#hero-title .hero-msg')].every((m) => getComputedStyle(m).opacity === '1')), 'reduced motion: the three headline messages are shown together, still');
+    ok(await r.locator('.hero-control').count() === 0, 'reduced motion: nothing moves, so no pause control');
     const hidden = await r.evaluate(() => [...document.querySelectorAll('.reveal, .word, .fade-in')].filter((e) => getComputedStyle(e).opacity !== '1').length);
     ok(hidden === 0, 'reduced motion: no content starts hidden (' + hidden + ' elements below opacity 1)');
     const counter = await r.getByText('16', { exact: true }).count(); ok(counter > 0, 'reduced motion: counters show the final value');

@@ -204,11 +204,12 @@ export function HeroHeadline({ id, lines, className, paused = false }: { id?: st
  * One clock drives both: headline i rises, subtitle i is typed, held long enough to read, erased,
  * then headline i leaves and pair i + 1 begins. The first pair is in the server HTML, already whole.
  * - Screen readers get every headline (in the h1) and every subtitle once, as plain text.
- * - The pause button stops both (WCAG 2.2.2); a hidden tab waits instead of advancing.
+ * - The pause control, on its own row, stops both (WCAG 2.2.2). Its visible text says what it will do
+ *   (pause or resume), and is its accessible name. A hidden tab waits instead of advancing.
  * - Reduced motion: all headlines and all subtitles, still, no caret, no button.
  */
 const SEQUENCE_TIMING = { type: 34, erase: 16, read: 3800, typeDelay: 950, beforeExit: 150, exit: 650, prepare: 250 };
-export function HeroSequence({ id, lines, subtitles, className, subtitleClassName, subtitleStyle, labels }: { id?: string; lines: string[]; subtitles: string[]; className?: string; subtitleClassName?: string; subtitleStyle?: CSSProperties; labels: { pause: string } }) {
+export function HeroSequence({ id, lines, subtitles, className, subtitleClassName, subtitleStyle, controlClassName, controlStyle, labels }: { id?: string; lines: string[]; subtitles: string[]; className?: string; subtitleClassName?: string; subtitleStyle?: CSSProperties; controlClassName?: string; controlStyle?: CSSProperties; labels: { pause: string; resume: string } }) {
   const reduce = usePrefersReducedMotion();
   const [paused, setPaused] = useState(false);
   const [state, setState] = useState<{ i: number; phase: "in" | "out" | "pre"; n: number; erasing: boolean }>(() => ({ i: 0, phase: "in", n: subtitles[0].length, erasing: false }));
@@ -242,18 +243,21 @@ export function HeroSequence({ id, lines, subtitles, className, subtitleClassNam
       {reduce ? (
         <div className={cn("space-y-2", subtitleClassName)} style={subtitleStyle}>{subtitles.map((s) => <p key={s}>{s}</p>)}</div>
       ) : (
-        <div className={cn("flex items-start gap-3", subtitleClassName)} style={subtitleStyle}>
-          <p className="stack min-w-0 flex-1">
-            <span className="sr-only">{subtitles.join(" ")}</span>
-            <span aria-hidden className="invisible">{longest}</span>
-            <span aria-hidden>{(subtitles[state.i] ?? "").slice(0, state.n)}<span className={cn("caret", paused && "caret-paused")} /></span>
-          </p>
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}
-            className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border border-current/30 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100">
-            {paused ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}
-            <span className="sr-only">{labels.pause}</span>
-          </button>
-        </div>
+        <>
+          <div className={subtitleClassName} style={subtitleStyle}>
+            <p className="stack">
+              <span className="sr-only">{subtitles.join(" ")}</span>
+              <span aria-hidden className="invisible">{longest}</span>
+              <span aria-hidden key={state.i} className="hero-sub-enter">{(subtitles[state.i] ?? "").slice(0, state.n)}<span className={cn("caret", paused && "caret-paused")} /></span>
+            </p>
+          </div>
+          <div className={controlClassName} style={controlStyle}>
+            <button type="button" onClick={() => setPaused((p) => !p)} className="hero-control">
+              <span aria-hidden className="hero-control-icon">{paused ? <Play className="size-3" /> : <Pause className="size-3" />}</span>
+              <span>{paused ? labels.resume : labels.pause}</span>
+            </button>
+          </div>
+        </>
       )}
     </>
   );

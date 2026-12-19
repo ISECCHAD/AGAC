@@ -98,15 +98,17 @@ export default function Home() {
       {/* 1 — HERO: full-bleed cinematic sequence, the navigation floats over it, text anchored bottom left */}
       <section aria-labelledby="hero-title" className="on-dark relative -mt-16 flex min-h-[calc(100svh-2.25rem)] flex-col overflow-hidden bg-canopy pt-16 text-ink-inverse">
         <HeroMedia />
-        <div className="container relative flex flex-1 flex-col justify-end pb-14 pt-20 md:pb-20 lg:pb-16">
-          <div className={cn("hero-type space-y-5 md:space-y-7", lang === "fr" && "hero-type-fr")}>
-            <p className="hero-eyebrow max-w-[36rem] font-semibold md:max-w-none uppercase text-lime fade-in">{t(H.heroEyebrow)}</p>
+        <div className="container relative flex flex-1 flex-col justify-end pb-16 pt-24 md:pb-24 lg:pb-20">
+          <div className={cn("hero-type max-w-[72rem]", lang === "fr" && "hero-type-fr")}>
+            {/* 8 px scale: descriptor +32/40, headline, subtitle +24/32, control +16/24, actions +40/48 */}
+            <p className="hero-eyebrow mb-8 max-w-[40rem] font-semibold uppercase text-lime fade-in md:mb-10 md:max-w-none">{t(H.heroEyebrow)}</p>
             <HeroSequence id="hero-title" lines={t(H.heroTitle).split("\n")} subtitles={H.heroSubtitles[lang]} className="text-ivory"
-              subtitleClassName="hero-sub max-w-[40rem] font-display font-medium text-lime fade-in" subtitleStyle={{ "--fade-delay": "650ms" } as CSSProperties}
-              labels={{ pause: lang === "ar" ? "إيقاف حركة النص مؤقتًا" : lang === "fr" ? "Mettre en pause l'animation du texte" : "Pause the text animation" }} />
-            <div className="flex flex-wrap gap-3 pt-1 fade-in" style={{ "--fade-delay": "850ms" } as CSSProperties}>
-              <ButtonLink to={to("explore")} variant="inverse" size="lg">{t(UI.explore)}<ArrowRight aria-hidden className="size-4" /></ButtonLink>
-              <ButtonLink to={to("formation")} variant="inverse-outline" size="lg">{t(H.programmes)}</ButtonLink>
+              subtitleClassName="hero-sub mt-6 font-medium text-ivory/90 fade-in md:mt-8" subtitleStyle={{ "--fade-delay": "650ms" } as CSSProperties}
+              controlClassName="mt-4 fade-in md:mt-6" controlStyle={{ "--fade-delay": "800ms" } as CSSProperties}
+              labels={lang === "ar" ? { pause: "إيقاف حركة النص مؤقتًا", resume: "استئناف حركة النص" } : lang === "fr" ? { pause: "Mettre en pause l'animation du texte", resume: "Reprendre l'animation du texte" } : { pause: "Pause the text animation", resume: "Resume the text animation" }} />
+            <div className="mt-10 flex flex-col gap-3 fade-in sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 md:mt-12" style={{ "--fade-delay": "950ms" } as CSSProperties}>
+              <ButtonLink to={to("explore")} variant="inverse" size="lg" className="group">{t(UI.explore)}<ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" /></ButtonLink>
+              <ButtonLink to={to("formation")} variant="inverse-outline" size="lg" className="hover:bg-white/[0.06]">{t(H.programmes)}</ButtonLink>
             </div>
           </div>
         </div>
