@@ -1,0 +1,219 @@
+{
+ "note": "Share of each province's area in each RESOLVE 2017 ecoregion (percent, shares under 0.5 % dropped). Derived by intersecting the two simplified layers in scripts/data; see scripts/gen-chad.mjs.",
+ "provinces": {
+  "TD-BA": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-BG": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-BO": [
+   {
+    "eco": 53,
+    "share": 71.6
+   },
+   {
+    "eco": 842,
+    "share": 28.4
+   }
+  ],
+  "TD-CB": [
+   {
+    "eco": 53,
+    "share": 70.8
+   },
+   {
+    "eco": 43,
+    "share": 29.2
+   }
+  ],
+  "TD-EE": [
+   {
+    "eco": 842,
+    "share": 54.6
+   },
+   {
+    "eco": 823,
+    "share": 23.5
+   },
+   {
+    "eco": 53,
+    "share": 21.9
+   }
+  ],
+  "TD-EO": [
+   {
+    "eco": 842,
+    "share": 75.8
+   },
+   {
+    "eco": 53,
+    "share": 22.4
+   },
+   {
+    "eco": 823,
+    "share": 1.8
+   }
+  ],
+  "TD-GR": [
+   {
+    "eco": 53,
+    "share": 55.9
+   },
+   {
+    "eco": 43,
+    "share": 44.1
+   }
+  ],
+  "TD-HL": [
+   {
+    "eco": 53,
+    "share": 94.2
+   },
+   {
+    "eco": 72,
+    "share": 5.8
+   }
+  ],
+  "TD-KA": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-LC": [
+   {
+    "eco": 72,
+    "share": 62.8
+   },
+   {
+    "eco": 53,
+    "share": 37.2
+   }
+  ],
+  "TD-LO": [
+   {
+    "eco": 43,
+    "share": 98.2
+   },
+   {
+    "eco": 53,
+    "share": 1.8
+   }
+  ],
+  "TD-LR": [
+   {
+    "eco": 43,
+    "share": 91.8
+   },
+   {
+    "eco": 53,
+    "share": 8.2
+   }
+  ],
+  "TD-MA": [
+   {
+    "eco": 43,
+    "share": 93.1
+   },
+   {
+    "eco": 53,
+    "share": 6.9
+   }
+  ],
+  "TD-MC": [
+   {
+    "eco": 43,
+    "share": 96.4
+   },
+   {
+    "eco": 53,
+    "share": 3.6
+   }
+  ],
+  "TD-ME": [
+   {
+    "eco": 43,
+    "share": 51.9
+   },
+   {
+    "eco": 53,
+    "share": 48.1
+   }
+  ],
+  "TD-MO": [
+   {
+    "eco": 43,
+    "share": 100
+   }
+  ],
+  "TD-ND": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-OD": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-SA": [
+   {
+    "eco": 53,
+    "share": 74.4
+   },
+   {
+    "eco": 43,
+    "share": 25.6
+   }
+  ],
+  "TD-SI": [
+   {
+    "eco": 53,
+    "share": 100
+   }
+  ],
+  "TD-TA": [
+   {
+    "eco": 53,
+    "share": 69.2
+   },
+   {
+    "eco": 43,
+    "share": 30.8
+   }
+  ],
+  "TD-TI": [
+   {
+    "eco": 842,
+    "share": 48.5
+   },
+   {
+    "eco": 844,
+    "share": 33.9
+   },
+   {
+    "eco": 822,
+    "share": 17.1
+   }
+  ],
+  "TD-WF": [
+   {
+    "eco": 53,
+    "share": 91.6
+   },
+   {
+    "eco": 823,
+    "share": 8.4
+   }
+  ]
+ }
+}
