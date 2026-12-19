@@ -337,3 +337,19 @@ Page `/fr/admin/projets` (CMS), accessible à l'équipe éditoriale, avec la lis
 ### À faire côté production
 
 Appliquer la migration `0013` sur le projet Supabase.
+
+## 9. Zones écologiques : réalisé (branche `zones-ecologiques`)
+
+### Source
+
+RESOLVE Ecoregions 2017 (Dinerstein et al. 2017, *BioScience*, doi:10.1093/biosci/bix014), licence CC BY 4.0, vérifiée sur la fiche STAC du catalogue Earth Engine (`scripts/data/resolve-ecoregions-2017-stac.json`). Le fichier mondial a été découpé sur le Tchad et simplifié avec mapshaper (outil utilisé une fois, pas ajouté aux dépendances). Les commandes exactes sont en tête de `scripts/gen-chad.mjs`.
+
+### Contenu
+
+Sept écorégions couvrent le Tchad : Sahara oriental, Sahara méridional, Tibesti et Djebel Uweinat, montagnes du Sahara oriental, savane sahélienne à acacias, savane soudanienne orientale, savane inondée du lac Tchad. Les superficies et les parts par province sont calculées à partir des limites simplifiées et affichées comme approximatives. Les noms officiels anglais restent affichés dans le tableau, les noms français et arabes sont des traductions descriptives.
+
+### Carte
+
+Sur la carte du Tchad, un choix « Fond de carte » bascule entre provinces et écorégions. En mode écorégions : couleurs par biome (sable pour les déserts, vert pour les savanes, bleu pour la savane inondée), écorégions numérotées sur la carte, légende groupée par biome, limites des provinces toujours cliquables. La fiche d'une province indique sa répartition par écorégion. Un tableau donne numéro, nom, nom officiel, biome, superficie et part du Tchad. La palette a été contrôlée avec le validateur de couleurs (séparation pour les daltoniens ≥ 8,4 entre écorégions voisines) ; comme les teintes claires ont un faible contraste sur fond blanc, l'identification ne repose jamais sur la couleur seule (numéros, légende, tableau).
+
+La source est citée sous la carte et dans « Sources et méthodologie ».

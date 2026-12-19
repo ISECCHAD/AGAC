@@ -63,10 +63,24 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await map.getByLabel("Lac Tchad et cours d'eau principaux").uncheck();
     ok(await map.locator('svg path[stroke-linecap]').count() === 0, 'Chad map: water layer can be hidden');
     await map.getByText('Afficher le tableau des provinces').click();
-    ok(await map.locator('table tbody tr').count() === 23, 'Chad map: table view lists the 23 provinces');
+    ok(await map.locator('details:not([data-eco-table]) table tbody tr').count() === 23, 'Chad map: table view lists the 23 provinces');
     ok(await map.getByRole('link', { name: /geoBoundaries/ }).count() === 1 && await map.getByText(/ODbL 1\.0/).count() > 0, 'Chad map: boundary source and licence cited');
     ok(await p.locator('#catalogue details').count() === 9 && await p.locator('#spi-drought').count() === 1 && await p.locator('#flood-extent').count() === 1 && await p.locator('#land-degradation').count() === 1, 'indicator catalogue: nine sheets, including drought, floods and land degradation');
-    ok(await p.locator('#sources-methodologie table tbody tr').count() === 4, 'sources and methodology: datasets listed');
+    ok(await map.locator('svg path[data-eco]').count() === 0, 'Chad map: provinces base by default, no ecoregion drawn');
+    await map.getByLabel('Écorégions (RESOLVE 2017)').check();
+    ok(await map.locator('svg path[data-eco]').count() === 7 && await map.locator('svg [data-eco-label]').count() === 7, 'ecoregion base: 7 ecoregions drawn and numbered');
+    ok(await map.locator('svg path[data-iso]').count() === 23 && /écorégions/.test(await map.locator('svg[role=img]').getAttribute('aria-label')), 'ecoregion base: provinces stay drawn and the map label says ecoregions');
+    ok(await map.locator('[data-eco-legend] li').count() === 7 && await map.locator('[data-eco-legend]').getByText('Prairies et savanes inondées').isVisible(), 'ecoregion base: legend lists the 7 ecoregions by biome');
+    await map.locator('path[data-iso="TD-MO"]').click();
+    ok(await map.locator('[data-eco-shares]').getByText('Savane soudanienne orientale', { exact: false }).isVisible() && await map.locator('[data-eco-shares] li').count() === 1, 'ecoregion base: province card gives its ecoregion breakdown');
+    await map.getByRole('combobox', { name: 'Province' }).selectOption('TD-LC');
+    ok(await map.locator('[data-eco-shares] li').count() === 2 && await map.locator('[data-eco-shares]').getByText('Savane inondée du lac Tchad', { exact: false }).isVisible(), 'ecoregion base: Lac province shows its flooded savanna share');
+    await map.getByText('Afficher le tableau des écorégions').click();
+    ok(await map.locator('[data-eco-table] tbody tr').count() === 7 && await map.locator('[data-eco-table]').getByText('Lake Chad flooded savanna').isVisible(), 'ecoregion table: 7 rows with official names');
+    ok(await map.getByRole('link', { name: /RESOLVE Ecoregions 2017/ }).count() === 1 && await map.getByText(/CC BY 4\.0/).count() > 0, 'ecoregion source and licence cited');
+    await map.getByLabel('Provinces', { exact: true }).check();
+    ok(await map.locator('svg path[data-eco]').count() === 0, 'ecoregion base: switching back to provinces removes ecoregion fills');
+    ok(await p.locator('#sources-methodologie table tbody tr').count() === 5, 'sources and methodology: datasets listed, including RESOLVE Ecoregions 2017');
   }
   // ── Phase 5: emissions dashboard (real, pinned dataset — works without a backend)
   await p.goto(U + '/fr/intelligence-climatique');

@@ -1,0 +1,9 @@
+{"type":"FeatureCollection", "features": [
+{"type":"Feature","geometry":{"type":"Point","coordinates":[18.626,14.378]},"properties":{"ECO_ID":53}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[20.735,19.216]},"properties":{"ECO_ID":842}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[18.134,9.387]},"properties":{"ECO_ID":43}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[17.772,20.898]},"properties":{"ECO_ID":844}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[16.771,22.623]},"properties":{"ECO_ID":822}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[22.981,16.983]},"properties":{"ECO_ID":823}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[14.738,13.241]},"properties":{"ECO_ID":72}}
+]}

@@ -6,6 +6,18 @@
 //   Underlying data: OpenStreetMap contributors, via Wambacher. Licence: ODbL 1.0.
 // - Lake Chad and rivers: Natural Earth 1:10m (public domain), subset to the area of Chad.
 // - Neighbouring countries: Natural Earth 1:50m (public domain) via the world-atlas package.
+// - Ecoregions: RESOLVE Ecoregions 2017 (Dinerstein et al. 2017, BioScience, doi:10.1093/biosci/bix014),
+//   licence CC BY 4.0 (scripts/data/resolve-ecoregions-2017-stac.json, Earth Engine catalogue record).
+//   Prepared once from https://storage.googleapis.com/teow2016/Ecoregions2017.zip with mapshaper 0.6
+//   (not a project dependency):
+//     outline:  mapshaper geoBoundaries-TCD-ADM1_simplified.geojson -dissolve -o chad-outline.json
+//     clip:     mapshaper Ecoregions2017.shp -clip chad-outline.json -filter-fields ECO_NAME,BIOME_NAME,BIOME_NUM,ECO_ID,REALM
+//               -simplify 4% keep-shapes -clean -clip chad-outline.json -o precision=0.0001 resolve-ecoregions-2017-chad.geojson
+//     labels:   mapshaper resolve-ecoregions-2017-chad.geojson -explode -each 'A=this.area' -sort A descending
+//               -uniq ECO_ID -points inner -filter-fields ECO_ID -o resolve-ecoregions-2017-chad-labels.geojson
+//     shares:   mapshaper resolve-ecoregions-2017-chad.geojson geoBoundaries-TCD-ADM1_simplified.geojson combine-files
+//               -union target=* fields=ECO_ID,shapeISO, then the area of each (province, ecoregion) piece,
+//               as a percentage of the province (under 0.5 % dropped) → resolve-ecoregions-2017-chad-provinces.json
 import { readFileSync, writeFileSync } from "node:fs";
 import { feature } from "topojson-client";
 import { geoArea, geoCentroid, geoMercator, geoPath } from "d3-geo";
@@ -16,6 +28,9 @@ const meta = read("scripts/data/geoBoundaries-TCD-ADM1-metaData.json");
 const lakes = read("scripts/data/naturalearth-lakes-chad.geojson");
 const rivers = read("scripts/data/naturalearth-rivers-chad.geojson");
 const topo = read("node_modules/world-atlas/countries-50m.json");
+const eco = read("scripts/data/resolve-ecoregions-2017-chad.geojson");
+const ecoLabels = read("scripts/data/resolve-ecoregions-2017-chad-labels.geojson");
+const ecoShares = read("scripts/data/resolve-ecoregions-2017-chad-provinces.json").provinces;
 
 // d3 reads polygon rings by winding order (clockwise = inside, on the sphere); RFC 7946 files wind the
 // other way, which d3 reads as "the whole world minus the polygon". Rewind any polygon that d3 sees
@@ -32,6 +47,7 @@ const rewind = (f) => {
 };
 adm1.features.forEach(rewind);
 lakes.features.forEach(rewind);
+eco.features.forEach(rewind);
 
 const W = 560, H = 760, PAD = 18;
 const proj = geoMercator().fitExtent([[PAD, PAD], [W - PAD, H - PAD]], adm1);
@@ -57,6 +73,12 @@ const out = {
   lakes: lakes.features.map((f) => ({ name: f.properties.name, d: framed(f) })),
   rivers: rivers.features.filter((f) => KEEP_RIVERS.has(f.properties.name)).map((f) => ({ name: f.properties.name, d: framed(f) })),
   neighbours: countries.filter((f) => NEIGHBOURS.has(f.properties.name)).map((f) => ({ name: f.properties.name, d: framed(f) })),
+  ecoregions: eco.features.map((f) => {
+    const p = f.properties; const at = ecoLabels.features.find((l) => l.properties.ECO_ID === p.ECO_ID);
+    const [lx, ly] = proj(at.geometry.coordinates);
+    return { id: p.ECO_ID, name: p.ECO_NAME, biome: p.BIOME_NAME, d: path(f), areaKm2: areaKm2(f), lx: +lx.toFixed(1), ly: +ly.toFixed(1) };
+  }).sort((a, b) => b.areaKm2 - a.areaKm2),
+  ecoShares,
   source: { boundaryID: meta.boundaryID, year: meta.boundaryYear, build: meta.buildDate, licence: meta.boundaryLicense, units: +meta.admUnitCount },
 };
 
@@ -70,7 +92,12 @@ export const CHAD_LAKES: { name: string; d: string }[] = ${JSON.stringify(out.la
 export const CHAD_RIVERS: { name: string; d: string }[] = ${JSON.stringify(out.rivers)};
 export const CHAD_NEIGHBOURS: { name: string; d: string }[] = ${JSON.stringify(out.neighbours)};
 export const CHAD_BOUNDARY_SOURCE = ${JSON.stringify(out.source)};
+// Ecoregions: RESOLVE Ecoregions 2017 (CC BY 4.0), clipped to the boundaries above.
+export type ChadEcoregion = { id: number; name: string; biome: string; d: string; areaKm2: number; lx: number; ly: number };
+export const CHAD_ECOREGIONS: ChadEcoregion[] = ${JSON.stringify(out.ecoregions)};
+export const CHAD_ECO_SHARES: Record<string, { eco: number; share: number }[]> = ${JSON.stringify(out.ecoShares)};
 `;
 writeFileSync("src/data/chad.generated.ts", ts);
-console.log(`Wrote ${provinces.length} provinces, ${out.rivers.length} rivers, ${out.neighbours.length} neighbours, ${(ts.length / 1024).toFixed(0)} KB`);
+console.log(out.ecoregions.map((e) => `${e.id} ${e.name} ${e.areaKm2}`).join("\n"));
+console.log(`Wrote ${provinces.length} provinces, ${out.ecoregions.length} ecoregions, ${out.rivers.length} rivers, ${out.neighbours.length} neighbours, ${(ts.length / 1024).toFixed(0)} KB`);
 console.log(provinces.map((p) => `${p.name} ${p.areaKm2}`).join(", "));
