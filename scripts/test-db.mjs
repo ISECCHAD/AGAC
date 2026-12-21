@@ -523,5 +523,58 @@ ok((auditAnon.error || auditAnon.rows[0].n === 0) && auditLearner.rows?.[0]?.n =
   ok((await one(`select count(*)::int n from audit_logs where table_name = 'climate_projects'`)).n > 0, "0013: project changes are audited");
 }
 
+// ================= Results framework (0014) =================
+{
+  const RA = await mk("r14-admin@example.org"), RE = await mk("r14-editor@example.org"), RL = await mk("r14-learner@example.org");
+  await db.query(`insert into public.user_roles (user_id, role) values ($1, 'admin'), ($2, 'editor')`, [RA, RE]);
+  const AD = (sql, p) => as("authenticated", RA, sql, p);
+  const ED = (sql, p) => as("authenticated", RE, sql, p);
+  const pub = (id) => AD(`update results_indicators set status = 'published' where id = '${id}'`);
+  const r = await ED(`insert into results_indicators (code, level, name_fr, name_en) values ('R1.1', 'output', 'Sessions de formation organisées', 'Training sessions held') returning id, status`);
+  const I = r.rows?.[0]?.id;
+  ok(!!I && r.rows[0].status === "draft", "0014: editor creates an indicator draft");
+  ok(/Only administrators can publish/i.test((await ED(`update results_indicators set status = 'published' where id = '${I}'`)).error ?? ""), "0014: editor cannot publish an indicator");
+  ok(/definitions are required/.test((await pub(I)).error ?? ""), "0014: publish blocked without FR+EN definitions");
+  await ED(`update results_indicators set definition_fr = 'Nombre de sessions tenues.', definition_en = 'Number of sessions held.', unit_fr = 'sessions', unit_en = 'sessions' where id = '${I}'`);
+  ok(/means of verification/.test((await pub(I)).error ?? ""), "0014: publish blocked without the calculation and means of verification");
+  await ED(`update results_indicators set method_fr = 'Décompte à partir du programme et des listes de présence.', method_en = 'Count from the programme and attendance lists.' where id = '${I}'`);
+  ok(/responsible team/.test((await pub(I)).error ?? ""), "0014: publish blocked without the responsible team");
+  ok(!!(await ED(`update results_indicators set owner = 'contact@example.org' where id = '${I}'`)).error, "0014: the responsible party cannot be an email address");
+  await ED(`update results_indicators set owner = 'Équipe suivi et évaluation' where id = '${I}'`);
+  ok(!(await pub(I)).error, "0014: an indicator without baseline, target or value can be published (shown as to be set)");
+  await AD(`update results_indicators set status = 'draft' where id = '${I}'`);
+  await ED(`update results_indicators set target_value = 12, target_year = 2027 where id = '${I}'`);
+  ok(/validated it/.test((await pub(I)).error ?? ""), "0014: a target is not published until it is validated");
+  await ED(`update results_indicators set target_validated_by = 'Direction exécutive', target_validated_on = current_date + 1 where id = '${I}'`);
+  ok(/validated it/.test((await pub(I)).error ?? ""), "0014: a target validation date cannot be in the future");
+  await ED(`update results_indicators set target_validated_on = current_date where id = '${I}'`);
+  await ED(`update results_indicators set baseline_value = 3 where id = '${I}'`);
+  ok(/baseline needs/.test((await pub(I)).error ?? ""), "0014: a baseline needs its year and source");
+  await ED(`update results_indicators set baseline_year = 2025, baseline_source = 'Programme AGAC 2025' where id = '${I}'`);
+  ok(!!(await ED(`update results_indicators set target_year = 2024 where id = '${I}'`)).error, "0014: the target year cannot precede the baseline year");
+  await ED(`update results_indicators set latest_value = 5, value_period_start = current_date - 30, value_period_end = current_date + 5 where id = '${I}'`);
+  ok(/completed period/.test((await pub(I)).error ?? ""), "0014: a value needs a completed period, a status and a source");
+  await ED(`update results_indicators set value_period_end = current_date - 1, value_status = 'declared', value_source = 'Rapport d''activité' where id = '${I}'`);
+  ok(!(await pub(I)).error, "0014: admin publishes an output with a declared value");
+  const O = (await ED(`insert into results_indicators (code, level, name_fr, name_en, definition_fr, definition_en, unit_fr, unit_en, method_fr, method_en, owner, latest_value, value_period_start, value_period_end, value_status, value_source)
+    values ('R2.1', 'outcome', 'Part des participants', 'Share of participants', 'd', 'd', '%', '%', 'Enquête', 'Survey', 'Équipe', 40, current_date - 200, current_date - 20, 'declared', 'Enquête de suivi') returning id`)).rows?.[0]?.id;
+  ok(/independently verified/.test((await pub(O)).error ?? ""), "0014: an outcome value cannot be published as declared");
+  await ED(`update results_indicators set value_status = 'verified' where id = '${O}'`);
+  ok(/verifying organisation/.test((await pub(O)).error ?? ""), "0014: a verified value needs organisation, date and evidence");
+  ok(!!(await ED(`update results_indicators set evidence_url = 'http://example.org' where id = '${O}'`)).error, "0014: evidence page must be https");
+  await ED(`update results_indicators set verified_by = 'Cabinet indépendant', verified_on = current_date - 5, evidence_url = 'https://example.org/rapport' where id = '${O}'`);
+  ok(!(await pub(O)).error, "0014: admin publishes a verified outcome value");
+  const D = (await ED(`insert into results_indicators (code, name_fr) values ('R9.9', 'Brouillon') returning id`)).rows?.[0]?.id;
+  ok((await anon(`select code from results_indicators order by code`)).rows?.map((x) => x.code).join() === "R1.1,R2.1", "0014: visitors see only published indicators");
+  ok((await as("authenticated", RL, `select id from results_indicators where id = '${D}'`)).rows?.length === 0, "0014: learners cannot read draft indicators");
+  ok(!!(await anon(`insert into results_indicators (code, name_fr) values ('X1', 'x')`)).error, "0014: visitors cannot add indicators");
+  ok(!!(await as("authenticated", RL, `insert into results_indicators (code, name_fr) values ('X2', 'x')`)).error, "0014: learners cannot add indicators");
+  ok(!!(await ED(`insert into results_indicators (code, name_fr) values ('bad code', 'x')`)).error, "0014: indicator code format is checked");
+  await ED(`delete from results_indicators where id = '${D}'`);
+  ok((await one(`select count(*)::int n from results_indicators where id = '${D}'`)).n === 1, "0014: editors cannot delete indicators");
+  ok(!(await AD(`delete from results_indicators where id = '${D}'`)).error && (await one(`select count(*)::int n from results_indicators where id = '${D}'`)).n === 0, "0014: admin deletes an indicator");
+  ok((await one(`select count(*)::int n from audit_logs where table_name = 'results_indicators'`)).n > 0, "0014: indicator changes are audited");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

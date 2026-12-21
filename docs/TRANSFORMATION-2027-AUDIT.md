@@ -192,7 +192,7 @@ Seule la déclaration d'accessibilité peut être rédigée tout de suite à par
 | 4 (fait) | Data Lab, ou dépôt de connaissances : nouveaux types, filtres année et institution ou auteur, référence permanente | – |
 | 5 | Climate Solutions Lab et suivi des projets, avec statut de vérification | Aucune pour la structure ; projets réels pour le contenu |
 | 6 | À propos : théorie du changement, objectifs, gouvernance et redevabilité | Documents officiels d'ISEC CHAD |
-| 7 | Cadre de résultats (suivi et évaluation) | Cibles et responsables validés |
+| 7 (fait, structure) | Cadre de résultats (suivi et évaluation) | Cibles et responsables validés pour le contenu |
 | 8 | Anciens et mentorat | Politique de consentement et de protection de l'enfance validée |
 
 Chaque lot fait l'objet d'une PR séparée et testée. Elle est publiée seulement après accord.
@@ -353,3 +353,35 @@ Sept écorégions couvrent le Tchad : Sahara oriental, Sahara méridional, Tibes
 Sur la carte du Tchad, un choix « Fond de carte » bascule entre provinces et écorégions. En mode écorégions : couleurs par biome (sable pour les déserts, vert pour les savanes, bleu pour la savane inondée), écorégions numérotées sur la carte, légende groupée par biome, limites des provinces toujours cliquables. La fiche d'une province indique sa répartition par écorégion. Un tableau donne numéro, nom, nom officiel, biome, superficie et part du Tchad. La palette a été contrôlée avec le validateur de couleurs (séparation pour les daltoniens ≥ 8,4 entre écorégions voisines) ; comme les teintes claires ont un faible contraste sur fond blanc, l'identification ne repose jamais sur la couleur seule (numéros, légende, tableau).
 
 La source est citée sous la carte et dans « Sources et méthodologie ».
+
+## 10. Lot 7 : réalisé (branche `cadre-resultats`)
+
+### Base de données
+
+Migration `0014_results_framework.sql`, additive : une table `results_indicators` (un indicateur par ligne).
+
+| Champ | Règle de publication |
+|---|---|
+| Code, niveau (réalisation, effet, impact), noms, définitions, unité, calcul et vérification FR et EN | Obligatoires |
+| Équipe ou fonction responsable | Obligatoire, jamais une adresse e-mail |
+| Base de référence | Avec son année et sa source |
+| Cible | Publiée seulement avec l'instance d'ISEC CHAD qui l'a validée et une date passée |
+| Dernière valeur | Avec une période achevée, un statut et une source |
+| Valeur d'un effet ou d'un impact | Seulement vérifiée de façon indépendante : organisme, date passée, document public en https |
+| Valeur d'une réalisation | Peut être « déclarée », et elle est affichée comme telle |
+| Publication | Administrateurs seulement. Toutes les modifications sont journalisées. |
+
+### Page publique
+
+Section « Cadre de résultats » sur la page Archive AGAC 2025 (`#cadre-resultats`) : la chaîne de résultats (réalisations, effets, impact), les règles de publication, puis les indicateurs publiés par niveau, avec une fiche dépliable (définition, unité, calcul et vérification, source, fréquence, responsable, base de référence, cible, dernière valeur et sa vérification).
+
+L'interface applique les règles une seconde fois : une cible non validée s'affiche « à définir », une valeur d'effet ou d'impact non vérifiée n'est jamais affichée. Sans serveur, la section l'indique et n'affiche aucun indicateur fictif.
+
+### Administration
+
+Page `/fr/admin/resultats` (CMS), accessible à l'équipe éditoriale, avec la liste des éléments manquants avant publication.
+
+### À faire
+
+- Côté production : appliquer la migration `0014` sur le projet Supabase.
+- Côté ISEC CHAD : fournir la liste des indicateurs retenus, leurs cibles validées et les équipes responsables. Aucun indicateur n'a été saisi à leur place.

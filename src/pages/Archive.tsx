@@ -9,6 +9,7 @@ import { FigureStat, ValidationBadge } from "@/components/archive";
 import { PartnerListState, PartnerLogo } from "@/components/partners";
 import { TopoField } from "@/components/viz/Topo";
 import { Seo } from "@/components/layout/Seo";
+import { ResultsFrameworkSection } from "@/components/ResultsFramework";
 import { partnerStore, usePartners } from "@/lib/partnerStore";
 
 export default function Archive() {
@@ -87,6 +88,15 @@ export default function Archive() {
             <ul className="space-y-3">{AMBITIONS.map((a, i) => <li key={i} className="flex gap-3 rounded-md border border-dashed border-line-strong/60 p-4 text-small"><ArrowRight aria-hidden className="mt-0.5 size-4 shrink-0 text-moss-ink" />{t(a)}</li>)}</ul>
           </div>
         </div>
+      </Section>
+      <Section id="cadre-resultats" className="border-t hairline">
+        <p className="eyebrow">{lang === "ar" ? "المتابعة والتقييم" : lang === "fr" ? "Suivi et évaluation" : "Monitoring and evaluation"}</p>
+        <h2 className="text-h2">{lang === "ar" ? "إطار النتائج" : lang === "fr" ? "Cadre de résultats" : "Results framework"}</h2>
+        <p className="mb-10 mt-3 max-w-prose text-body text-ink-secondary">{lang === "ar"
+          ? "كيف تتابع AGAC نتائجها حتى 2027: لكل مؤشر تعريف وخط أساس وهدف وقيمة وفترة وطريقة تحقق ومصدر وجهة مسؤولة. يُميَّز بين المخرجات والنتائج المباشرة والأثر."
+          : lang === "fr" ? "Comment l'AGAC suit ses résultats jusqu'en 2027 : chaque indicateur a une définition, une base de référence, une cible, une valeur, une période, une méthode de vérification, une source et une équipe responsable. Les réalisations, les effets et l'impact sont distingués."
+          : "How AGAC tracks its results through 2027: each indicator has a definition, a baseline, a target, a value, a period, a means of verification, a source and a responsible team. Outputs, outcomes and impact are kept apart."}</p>
+        <ResultsFrameworkSection />
       </Section>
       <Section tone="white" className="border-t hairline">
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
