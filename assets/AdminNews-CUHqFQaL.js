@@ -1,0 +1,1 @@
+import{u as t,j as s}from"./index-Bl5RLy9S.js";import{S as a}from"./editorial-PeoSo2nf.js";function o(){const{lang:e}=t();return s.jsx(a,{title:e==="ar"?"إدارة الأخبار":e==="fr"?"Gestion des actualités":"News management"})}export{o as default};
