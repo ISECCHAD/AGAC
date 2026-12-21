@@ -91,6 +91,22 @@ const PROJECTS = [
   PRJ('p4', 'projet-en-revue', 'Projet en revue', 'Project under review', 'pending_validation', { stage: 'proposed', consent_on: null, summary_en: null }),
 ];
 const PRJ_SELECTS = [];
+// ── Lot 7: results framework
+const IND = (id, code, level, fr, en, status, extra = {}) => ({ id, code, level, display_order: 0, name_fr: fr, name_en: en, name_ar: null,
+  definition_fr: 'Définition ' + fr, definition_en: 'Definition ' + en, definition_ar: null, unit_fr: 'sessions', unit_en: 'sessions', unit_ar: null,
+  method_fr: 'Décompte à partir des listes de présence.', method_en: 'Count from attendance lists.', method_ar: null, data_source: 'Listes de présence', frequency: 'per_edition', owner: 'Équipe suivi et évaluation',
+  baseline_value: null, baseline_year: null, baseline_source: null, target_value: null, target_year: null, target_validated_by: null, target_validated_on: null,
+  latest_value: null, value_period_start: null, value_period_end: null, value_status: null, value_source: null, verified_by: null, verified_on: null, evidence_url: null,
+  status, published_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01', ...extra });
+const INDICATORS = [
+  IND('i1', 'R1.1', 'output', 'Sessions de formation tenues', 'Training sessions held', 'published', { target_value: 12, target_year: 2027, target_validated_by: 'Direction exécutive ISEC CHAD', target_validated_on: '2026-11-15',
+    latest_value: 8, value_period_start: '2025-10-01', value_period_end: '2025-12-31', value_status: 'declared', value_source: "Rapport d'activité 2025" }),
+  IND('i2', 'R1.2', 'output', 'Ressources publiées', 'Resources published', 'published', { target_value: 50, target_year: 2027 }),
+  IND('i3', 'R2.1', 'outcome', 'Participants appliquant une compétence', 'Participants applying a skill', 'published', { unit_fr: '%', unit_en: '%', latest_value: 64, value_period_end: '2026-06-30', value_status: 'declared', value_source: 'Enquête 2026' }),
+  IND('i4', 'R2.2', 'outcome', 'Projets de jeunes lancés', 'Youth projects started', 'published', { unit_fr: 'projets', unit_en: 'projects', latest_value: 9, value_period_start: '2026-01-01', value_period_end: '2026-06-30', value_status: 'verified', value_source: 'Suivi des projets',
+    verified_by: 'Cabinet Exemple', verified_on: '2026-09-10', evidence_url: 'https://example.org/evaluation' }),
+  IND('i5', 'R9.1', 'impact', 'Indicateur en revue', 'Indicator under review', 'pending_validation', { definition_en: null, owner: null }),
+];
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -307,6 +323,15 @@ async function mock(page, log) {
       if (method === 'PATCH') { const b2 = body(); if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
         filt(PROJECTS, url).forEach((o) => Object.assign(o, b2)); log.push('PATCH climate_projects ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
       if (method === 'DELETE') { if (!isAdmin) return denied(); filt(PROJECTS, url).forEach((o) => PROJECTS.splice(PROJECTS.indexOf(o), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/results_indicators') {
+      const vis = isStaff ? INDICATORS : INDICATORS.filter((o) => o.status === 'published');
+      if (method === 'GET') return rows(filt(vis, url));
+      if (!isStaff) return denied();
+      if (method === 'POST') { const b2 = body(); const row = { ...IND('i' + (INDICATORS.length + 1), '', 'output', '', '', 'draft'), ...b2 }; INDICATORS.unshift(row); log.push('INSERT results_indicators ' + JSON.stringify(b2)); return json(201, wantsObject ? { id: row.id } : [{ id: row.id }]); }
+      if (method === 'PATCH') { const b2 = body(); if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
+        filt(INDICATORS, url).forEach((o) => Object.assign(o, b2)); log.push('PATCH results_indicators ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { if (!isAdmin) return denied(); filt(INDICATORS, url).forEach((o) => INDICATORS.splice(INDICATORS.indexOf(o), 1)); return route.fulfill({ status: 204 }); }
     }
     if (path === '/rest/v1/opportunities') {
       const vis = isStaff ? OPPS : OPPS.filter((o) => o.status === 'published');
@@ -1049,6 +1074,60 @@ async function mock(page, log) {
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'editor signed out (lot 5)');
   await page.goto(U + '/fr/admin/projets');
   ok(await wait(page.getByRole('heading', { name: 'Connexion requise' })) && !(await page.getByRole('button', { name: 'Nouveau projet' }).count()), 'projects CMS requires sign-in');
+
+  // ── Lot 7: results framework (signed out, then editor)
+  await page.goto(U + '/fr/agac-2025#cadre-resultats');
+  const rf = page.locator('#cadre-resultats');
+  ok(await wait(rf.getByRole('heading', { name: 'Cadre de résultats' })) && await rf.locator('[data-results-chain] li').count() === 3, 'results framework: section and three-level results chain');
+  ok(await wait(rf.locator('li[data-indicator="R1.1"]')) && await rf.locator('li[data-indicator]').count() === 4 && !(await rf.getByText('Indicateur en revue').count()), 'results framework: only published indicators listed');
+  const r11 = rf.locator('li[data-indicator="R1.1"]');
+  ok(await wait(r11.getByText('Cible 2027 : 12 sessions')) && await wait(r11.getByText('Valeur déclarée', { exact: true })), 'validated target and declared output value shown in the summary');
+  await r11.locator('summary').click();
+  ok(await wait(r11.getByText(/Validée par Direction exécutive ISEC CHAD/)) && await wait(r11.getByText(/non vérifiée de façon indépendante/)) && await wait(r11.getByText('Équipe suivi et évaluation')), 'target validation, declared status and responsible team stated');
+  const r12 = rf.locator('li[data-indicator="R1.2"]');
+  ok(await wait(r12.getByText('Cible à définir', { exact: true })) && !(await r12.getByText(/50/).count()), 'target without validation shown as to be set, number hidden');
+  const r21 = rf.locator('li[data-indicator="R2.1"]');
+  await r21.locator('summary').click();
+  ok(await wait(r21.getByText('Aucune valeur publiée')) && !(await r21.getByText('64').count()), 'declared outcome value never displayed');
+  const r22 = rf.locator('li[data-indicator="R2.2"]');
+  await r22.locator('summary').click();
+  ok(await wait(r22.getByText('Valeur vérifiée', { exact: true })) && (await r22.getByRole('link', { name: /Document de preuve/ }).getAttribute('href')) === 'https://example.org/evaluation', 'verified outcome value shown with verifier and evidence link');
+  ok(await rf.locator('[data-level="impact"]').getByText('Aucun indicateur publié à ce niveau.').isVisible(), 'empty level stated, not filled');
+  await axeOk('results framework section');
+  await page.goto(U + '/fr/connexion?next=/fr/admin/resultats');
+  await page.getByLabel('Adresse e-mail').fill('editor@agac.test');
+  await page.getByLabel('Mot de passe').fill('correct-horse-2');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await page.waitForURL('**/fr/admin/resultats');
+  ok(await wait(page.getByRole('row', { name: /Indicateur en revue/ }).getByText(/Manque : .*définitions FR et EN.*équipe responsable/)), 'results CMS lists missing definition and responsible team');
+  ok(await wait(page.getByRole('row', { name: /Ressources publiées/ }).getByText(/validation \(instance et date\)/)), 'results CMS flags a target without validation');
+  ok(await wait(page.getByRole('row', { name: /Participants appliquant/ }).getByText(/un effet ou un impact doit être vérifié/)), 'results CMS flags an unverified outcome value');
+  await axeOk('results CMS');
+  await page.getByRole('button', { name: 'Nouvel indicateur' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByLabel('Code').fill('R 3');
+  await dlg.getByLabel('Nom (FR)').fill('Certificats délivrés');
+  await page.getByRole('button', { name: "Enregistrer l'indicateur" }).click();
+  ok(await wait(dlg.getByText(/Le code doit être court/)), 'indicator code format checked');
+  await dlg.getByLabel('Code').fill('R1.3');
+  await dlg.getByLabel('Équipe ou fonction responsable').fill('suivi@example.org');
+  await page.getByRole('button', { name: "Enregistrer l'indicateur" }).click();
+  ok(await wait(dlg.getByText(/pas une adresse e-mail/)), 'responsible party cannot be an email address');
+  await dlg.getByLabel('Équipe ou fonction responsable').fill('Équipe pédagogique');
+  ok(!(await dlg.getByLabel('Organisme indépendant').count()), 'no verifier fields until verified is chosen');
+  await dlg.getByLabel('Statut de la valeur').selectOption('verified');
+  ok(await wait(dlg.getByLabel('Organisme indépendant')), 'verifier fields appear for a verified value');
+  await dlg.getByLabel('Statut de la valeur').selectOption('');
+  await dlg.getByLabel('Valeur cible').fill('30');
+  await axeOk('indicator editor drawer');
+  await page.getByRole('button', { name: "Enregistrer l'indicateur" }).click();
+  ok(await wait(page.getByText('Indicateur enregistré.')), 'indicator saved');
+  ok(log.some((l) => l.startsWith('INSERT results_indicators') && l.includes('"code":"R1.3"') && l.includes('"status":"draft"') && l.includes('"target_value":30') && l.includes('"verified_by":null')), 'indicator inserted as draft with its target and no verifier');
+  ok(!(await page.getByRole('button', { name: /Valider & publier/ }).count()), 'editor has no indicator publish button');
+  await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+  ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'editor signed out (lot 7)');
+  await page.goto(U + '/fr/admin/resultats');
+  ok(await wait(page.getByRole('heading', { name: 'Connexion requise' })) && !(await page.getByRole('button', { name: 'Nouvel indicateur' }).count()), 'results CMS requires sign-in');
 
   // ── Phase 7: sign-in never redirects off-site (backslash / protocol-relative tricks)
   for (const evil of ['/\\evil.example', '//evil.example', 'https://evil.example', '/fr/../../evil']) {
