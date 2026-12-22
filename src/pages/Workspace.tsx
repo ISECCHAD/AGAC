@@ -3,7 +3,8 @@ import { intlLocale } from "@/i18n/locale";
 import { BASE } from "@/lib/base";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Sprout, Target, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Gauge, GraduationCap, Lightbulb, LogOut, MessagesSquare, Newspaper, Shield, Sparkles, Sprout, Target, UserCheck, Users } from "lucide-react";
+import { MyAlumni } from "@/components/AlumniMentoring";
 import { innovationApi, type Opportunity } from "@/lib/innovation";
 import { DeadlineBadge } from "./Innovation";
 import { LANG_NAME, THEMES, labelOf } from "@/content/library";
@@ -43,6 +44,7 @@ function WorkspaceInner() {
     { href: to("assistant"), icon: Sparkles, label: ar ? "مساعد الوثائق" : fr ? "Assistant documentaire" : "Document assistant", show: true },
     { href: to("adminCommunities"), icon: MessagesSquare, label: ar ? "المجتمعات (CMS)" : fr ? "Communautés (CMS)" : "Communities (CMS)", show: auth.isStaff },
     { href: to("connect"), icon: MessagesSquare, label: "AGAC Connect", show: !auth.isStaff },
+    { href: to("adminAlumni"), icon: UserCheck, label: ar ? "الخريجون والإرشاد (إدارة)" : fr ? "Anciens et mentorat (administration)" : "Alumni and mentoring (admin)", show: auth.isAdmin },
     { href: to("adminUsers"), icon: Users, label: ar ? "المستخدمون والأدوار" : fr ? "Utilisateurs et rôles" : "Users and roles", show: auth.isAdmin },
   ].filter((s) => s.show);
 
@@ -74,6 +76,7 @@ function WorkspaceInner() {
             <MyCourses />
             <MyCertificates />
             <MySaved />
+            <MyAlumni />
             <div>
               <h2 className="mb-4 text-h3">{ar ? "وحداتي" : fr ? "Mes modules" : "My modules"}</h2>
               <ul className="divide-y divide-line-subtle rounded-lg border hairline bg-surface-elevated">

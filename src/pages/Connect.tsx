@@ -15,6 +15,7 @@ import { GOV_AI } from "@/content/governanceAI";
 import { Boxes, BrainCircuit, Landmark } from "lucide-react";
 import { Seo } from "@/components/layout/Seo";
 import { ListSkeleton, LoadError } from "./News";
+import { AlumniMentoringSection } from "@/components/AlumniMentoring";
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 export const ROLE_PUBLIC: Record<string, L> = {
@@ -108,7 +109,16 @@ export default function Connect() {
             </ul>}
       </Section>
 
-      <Section id="ia-gouvernance" labelledBy="gov-ai-title">
+      <Section id="anciens-mentorat" labelledBy="alumni-title">
+        <div className="mb-8 max-w-measure space-y-3">
+          <p className="eyebrow">{ar ? "شبكة AGAC" : fr ? "Réseau AGAC" : "AGAC network"}</p>
+          <h2 id="alumni-title" className="text-h2">{ar ? "الخريجون والإرشاد" : fr ? "Anciens et mentorat" : "Alumni and mentoring"}</h2>
+          <p className="text-body-lg text-ink-secondary">{ar ? "شبكة تجمع المشاركين في دورات الأكاديمية، وإرشاد يقدّمه خريجون وخبراء معتمدون. تُفتح بعد أن تصادق ISEC CHAD على سياسة الموافقة وسياسة حماية الطفل." : fr ? "Un réseau qui rassemble les participants des éditions de l'Académie, et un mentorat assuré par des anciens et des experts reconnus. Il ouvre après la validation par ISEC CHAD de sa politique de consentement et de sa politique de protection de l'enfance." : "A network bringing together participants of the Academy's editions, and mentoring by alumni and recognised experts. It opens once ISEC CHAD has validated its consent policy and its child-protection policy."}</p>
+        </div>
+        <AlumniMentoringSection />
+      </Section>
+
+      <Section id="ia-gouvernance" tone="white" className="border-y hairline" labelledBy="gov-ai-title">
         <div className="max-w-measure space-y-3">
           <p className="eyebrow">{t(GOV_AI.eyebrow)}</p>
           <h2 id="gov-ai-title" className="text-h2">{t(GOV_AI.title)}</h2>
@@ -136,7 +146,7 @@ export default function Connect() {
         <Notice tone="info" className="mt-6 max-w-3xl" title={ar ? "قيد الإعداد" : fr ? "En préparation" : "In preparation"}>{t(GOV_AI.status)}</Notice>
       </Section>
 
-      <Section tone="white" className="border-t hairline">
+      <Section>
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <h2 className="mb-4 text-h3">{ar ? "إمكانات الوحدة" : fr ? "Capacités du module" : "Module capabilities"}</h2>

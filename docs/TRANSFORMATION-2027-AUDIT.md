@@ -97,7 +97,7 @@ Légende :
 | Catalogue, inscription, progression, quiz, certificats vérifiables | Conservé | Tables `courses`, `enrolments`, `module_progress`, `quizzes`, `certificates`. L'espace personnel affiche la progression. |
 | Parcours structurés et thèmes (données, SIG, IA responsable, politiques, adaptation, entrepreneuriat vert) | Amélioré (étape 4) | Les parcours s'ajoutent par le CMS. Il faut des contenus réels. |
 | Supports téléchargeables | Amélioré | Le champ média existe. Ajouter un lien de téléchargement par module. |
-| Mentorat, annuaire des anciens | Différé | Consentement explicite requis, à concevoir avec AGAC Connect |
+| Mentorat, annuaire des anciens | Structure prête (lot 8) | Fermé tant qu'ISEC CHAD n'a pas validé sa politique de consentement et sa politique de protection de l'enfance. Voir la section 11. |
 
 ### C. Intelligence climatique
 
@@ -148,7 +148,8 @@ La section existe déjà dans la navigation principale : aucune nouvelle entrée
 | Demande | État | Détail |
 |---|---|---|
 | Annuaire avec consentement, communautés modérées, signalements | Conservé | Consentement explicite et visibilité au choix. Aucune adresse e-mail ni aucun numéro n'est exposé. |
-| Anciens, mentorat, compétences, consultations des jeunes | Différé | Même modèle de consentement. Protection renforcée pour les mineurs et les personnes déplacées. |
+| Anciens et mentorat | Structure prête (lot 8) | Réservé aux adultes dans cette version. Fermé jusqu'à la validation des deux politiques. |
+| Compétences, consultations des jeunes | Différé | Même modèle de consentement. Protection renforcée pour les mineurs et les personnes déplacées. |
 
 ### I. Partenaires
 
@@ -193,7 +194,7 @@ Seule la déclaration d'accessibilité peut être rédigée tout de suite à par
 | 5 | Climate Solutions Lab et suivi des projets, avec statut de vérification | Aucune pour la structure ; projets réels pour le contenu |
 | 6 | À propos : théorie du changement, objectifs, gouvernance et redevabilité | Documents officiels d'ISEC CHAD |
 | 7 (fait, structure) | Cadre de résultats (suivi et évaluation) | Cibles et responsables validés pour le contenu |
-| 8 | Anciens et mentorat | Politique de consentement et de protection de l'enfance validée |
+| 8 (fait, structure) | Anciens et mentorat | Politique de consentement et de protection de l'enfance validée, pour ouvrir le réseau |
 
 Chaque lot fait l'objet d'une PR séparée et testée. Elle est publiée seulement après accord.
 
@@ -385,3 +386,42 @@ Page `/fr/admin/resultats` (CMS), accessible à l'équipe éditoriale, avec la l
 
 - Côté production : appliquer la migration `0014` sur le projet Supabase.
 - Côté ISEC CHAD : fournir la liste des indicateurs retenus, leurs cibles validées et les équipes responsables. Aucun indicateur n'a été saisi à leur place.
+
+## 11. Lot 8 : réalisé en structure (branche `anciens-mentorat`)
+
+### Principe
+
+Le réseau des anciens et le mentorat sont construits mais **fermés**. Ils ouvrent seulement quand un administrateur enregistre deux documents validés par ISEC CHAD : une politique de consentement pour le réseau des anciens et une politique de protection de l'enfance et de sauvegarde. Tant qu'il en manque un, la base de données refuse toute inscription, toute offre et toute demande, et les listes restent vides. Aucune donnée personnelle n'est collectée avant que les règles existent.
+
+### Base de données
+
+Migration `0015_alumni_mentoring.sql`, additive : cinq tables, quatre vues, quelques fonctions. Aucune table existante n'est modifiée.
+
+| Table | Rôle | Règles |
+|---|---|---|
+| `programme_policies` | Politiques validées | Instance validante (jamais une adresse e-mail), date passée, document public en https. Un enregistrement n'est jamais réécrit : une nouvelle version retire la précédente. Une seule version ouverte par politique. Lecture publique. |
+| `alumni_members` | Appartenance au réseau | Statut confirmé par un administrateur, jamais auto-déclaré. Attestation d'âge (18 ans ou plus) obligatoire. L'accord pour apparaître dans la liste est donné ou retiré par le membre seul, et rattaché à la version de la politique en vigueur. Un accord donné sous une version retirée devient caduc. |
+| `mentor_profiles` | Offres de mentorat | Approuvées par un administrateur. Le mentor doit être un ancien confirmé ou avoir le rôle expert ou formateur, et s'engager sur la politique de protection en vigueur. Une offre modifiée revient à l'examen. Aucune coordonnée dans la présentation. |
+| `mentorship_requests` | Demandes de mentorat | Attestation d'âge, aucune adresse e-mail ni numéro de téléphone dans le message, trois demandes en attente au plus, une seule demande ouverte par paire, capacité du mentor respectée. Transitions contrôlées (acceptée ou déclinée par le mentor, retirée par la personne qui demande, terminée par l'une ou l'autre ou par un administrateur). Conservées pour le suivi de la protection, effacées avec le compte. |
+| `safeguarding_reports` | Signalements | Déposés par tout membre, liés ou non à une demande. Lus et traités par les administrateurs seulement. Jamais réécrits. |
+
+Les vues `alumni_directory` et `mentor_directory` ne renvoient des lignes qu'aux membres connectés, seulement quand le réseau est ouvert, sans identifiant de compte ni adresse e-mail. La vue `programme_status` dit publiquement si le réseau est ouvert. Les données personnelles sont visibles par la personne concernée et par les administrateurs, pas par les éditeurs. Toutes les modifications sont journalisées.
+
+### Pages
+
+- **AGAC Connect** (`/fr/connect#anciens-mentorat`) : les sept règles du réseau, l'état des deux politiques (en vigueur avec lien vers le document, ou en attente de validation), puis, une fois ouvert et pour les membres connectés, la liste des anciens et celle des mentors, avec un formulaire de demande.
+- **Mon espace** : demande d'adhésion (édition, attestation d'âge, accord facultatif), retrait de l'accord, départ du réseau, offre de mentorat, suivi des demandes, signalement.
+- **Administration** (`/fr/admin/anciens`, administrateurs seulement) : enregistrement et retrait des politiques, confirmation des participations, approbation des mentors, suivi des demandes, traitement des signalements.
+
+Après l'acceptation d'une demande, aucune coordonnée n'est échangée par la plateforme : l'équipe AGAC fait la mise en relation.
+
+### Limites de cette version
+
+- Réservée aux adultes. L'accueil de mineurs demande que la politique de protection définisse le consentement parental et l'encadrement.
+- Pas de messagerie entre membres.
+- Le journal d'audit conserve l'historique des lignes, y compris après suppression d'un compte. La durée de conservation doit être fixée par la politique de consentement.
+
+### À faire
+
+- Côté production : appliquer la migration `0015` sur le projet Supabase.
+- Côté ISEC CHAD : faire valider et publier en ligne les deux politiques, puis demander à un administrateur de les enregistrer. Le réseau ouvrira à ce moment-là.

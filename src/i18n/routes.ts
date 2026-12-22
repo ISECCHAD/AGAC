@@ -28,6 +28,7 @@ export const ROUTES = {
   adminOpportunities: { fr: "admin/opportunites", en: "admin/opportunities", ar: "admin/opportunities" },
   adminProjects: { fr: "admin/projets", en: "admin/projects", ar: "admin/projects" },
   adminResults: { fr: "admin/resultats", en: "admin/results", ar: "admin/results" },
+  adminAlumni: { fr: "admin/anciens", en: "admin/alumni", ar: "admin/alumni" },
   assistant: { fr: "assistant", en: "assistant", ar: "assistant" },
   certificates: { fr: "certificats", en: "certificates", ar: "certificates" },
   privacy: { fr: "confidentialite", en: "privacy", ar: "privacy" },
