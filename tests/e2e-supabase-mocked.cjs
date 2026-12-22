@@ -107,6 +107,15 @@ const INDICATORS = [
     verified_by: 'Cabinet Exemple', verified_on: '2026-09-10', evidence_url: 'https://example.org/evaluation' }),
   IND('i5', 'R9.1', 'impact', 'Indicateur en revue', 'Indicator under review', 'pending_validation', { definition_en: null, owner: null }),
 ];
+// ── Lot 8: alumni and mentoring (closed until both policies are recorded)
+const MENTOR_USER = '00000000-0000-4000-8000-000000000009';
+const NAMES = { [MENTOR_USER]: 'Mentor Fixture' };
+const POLICIES = []; const ALUMNI = []; const REQUESTS = []; const SG_REPORTS = [];
+const MENTORS = [{ id: 'mp1', user_id: MENTOR_USER, topics: ['gouvernance'], languages: ['fr'], statement: 'Accompagner de jeunes porteurs de projets de gouvernance climatique.', capacity: 2, status: 'approved', commitment_policy_id: null, committed_at: null, decided_at: null, created_at: '2026-12-01' }];
+const TODAY = new Date().toISOString().slice(0, 10);
+const policyNow = (k) => POLICIES.filter((p) => p.kind === k && p.validated_on <= TODAY && (!p.retired_on || p.retired_on > TODAY)).sort((a, b) => b.validated_on.localeCompare(a.validated_on))[0];
+const programmeOpen = () => !!policyNow('alumni_consent') && !!policyNow('child_protection');
+const nameOf = (id) => byId(id)?.[1].name ?? NAMES[id] ?? null;
 // Minimal PostgREST filter: col=eq.value (other operators ignored).
 const filt = (arr, url) => arr.filter((r) => [...url.searchParams].every(([k, v]) => !v.startsWith('eq.') || String(r[k]) === v.slice(3)));
 
@@ -134,6 +143,9 @@ async function mock(page, log) {
     if (path === '/rest/v1/public_partners') return rows(PUBLIC);
     if (path === '/rest/v1/profiles') {
       if (!me) return rows([]);
+      const inIds = url.searchParams.get('id');
+      const lot8 = (id) => ALUMNI.some((a) => a.user_id === id) || MENTORS.some((m) => m.user_id === id);
+      if (method === 'GET' && inIds?.startsWith('in.') && me[1].roles.includes('admin') && inIds.slice(4, -1).split(',').every(lot8)) return rows(inIds.slice(4, -1).split(',').map((id) => ({ id, display_name: nameOf(id) })).filter((r) => r.display_name));
       if (method === 'PATCH') { const patch = JSON.parse(req.postData()); log.push('PROFILE ' + JSON.stringify(patch)); return rows([{ id: me[1].id, preferred_locale: 'fr', country_code: null, bio: null, visibility: 'private', consent_directory: false, consent_messaging: false, display_name: me[1].name, ...patch }]); }
       return rows([{ id: me[1].id, display_name: me[1].name, preferred_locale: 'fr', country_code: null, bio: null, visibility: 'private', consent_directory: false, consent_messaging: false, created_at: '2026-01-01T00:00:00Z' }]);
     }
@@ -332,6 +344,70 @@ async function mock(page, log) {
       if (method === 'PATCH') { const b2 = body(); if (b2.status === 'published' && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators can publish' });
         filt(INDICATORS, url).forEach((o) => Object.assign(o, b2)); log.push('PATCH results_indicators ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
       if (method === 'DELETE') { if (!isAdmin) return denied(); filt(INDICATORS, url).forEach((o) => INDICATORS.splice(INDICATORS.indexOf(o), 1)); return route.fulfill({ status: 204 }); }
+    }
+    // ── Lot 8
+    const closedErr = () => json(400, { code: 'P0001', message: 'The alumni programme is not open: the consent and child-protection policies must be validated first' });
+    if (path === '/rest/v1/programme_status') return rows([{ open: programmeOpen(), consent_policy_in_force: !!policyNow('alumni_consent'), child_protection_policy_in_force: !!policyNow('child_protection') }]);
+    if (path === '/rest/v1/programme_policies') {
+      if (method === 'GET') return rows(POLICIES);
+      if (!isAdmin) return denied();
+      if (method === 'POST') { const b2 = body(); if (b2.validated_on > TODAY) return json(400, { code: 'P0001', message: 'A policy can be recorded only once validated: the validation date cannot be in the future' });
+        POLICIES.push({ id: 'pol' + (POLICIES.length + 1), retired_on: null, created_at: TODAY, ...b2 }); log.push('INSERT programme_policies ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const b2 = body(); filt(POLICIES, url).forEach((o) => Object.assign(o, b2)); log.push('PATCH programme_policies ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/alumni_members') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const vis = isAdmin ? ALUMNI : ALUMNI.filter((a) => a.user_id === me[1].id);
+      if (method === 'GET') return rows(filt(vis, url));
+      if (method === 'POST') { if (!programmeOpen()) return closedErr(); const b2 = body();
+        ALUMNI.push({ id: 'al' + (ALUMNI.length + 1), user_id: me[1].id, status: 'requested', decided_at: null, created_at: TODAY, ...b2, consent_policy_id: b2.consent_listing ? policyNow('alumni_consent').id : null, consent_at: b2.consent_listing ? TODAY : null });
+        log.push('INSERT alumni_members ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const b2 = body(); if ('status' in b2 && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators confirm alumni status' });
+        filt(vis, url).forEach((a) => { Object.assign(a, b2); if ('consent_listing' in b2) a.consent_policy_id = b2.consent_listing ? policyNow('alumni_consent').id : null; });
+        log.push('PATCH alumni_members ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { filt(vis, url).forEach((a) => ALUMNI.splice(ALUMNI.indexOf(a), 1)); log.push('DELETE alumni_members'); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/mentor_profiles') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const vis = isAdmin ? MENTORS : MENTORS.filter((a) => a.user_id === me[1].id);
+      if (method === 'GET') return rows(filt(vis, url));
+      if (method === 'POST') { if (!programmeOpen()) return closedErr(); const b2 = body();
+        MENTORS.push({ id: 'mp' + (MENTORS.length + 1), user_id: me[1].id, status: 'pending', commitment_policy_id: policyNow('child_protection').id, created_at: TODAY, ...b2 });
+        log.push('INSERT mentor_profiles ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const b2 = body(); if ('status' in b2 && !isAdmin) return json(400, { code: 'P0001', message: 'Only administrators approve mentors' });
+        filt(vis, url).forEach((a) => Object.assign(a, b2)); log.push('PATCH mentor_profiles ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+      if (method === 'DELETE') { filt(vis, url).forEach((a) => MENTORS.splice(MENTORS.indexOf(a), 1)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/alumni_directory') {
+      if (!me) return json(401, { message: 'permission denied for view alumni_directory' });
+      if (!programmeOpen()) return rows([]);
+      return rows(ALUMNI.filter((a) => a.status === 'confirmed' && a.consent_listing && a.consent_policy_id === policyNow('alumni_consent').id)
+        .map((a) => ({ id: a.id, display_name: nameOf(a.user_id), edition_id: a.edition_id, headline: null, organisation: null, country_code: null })));
+    }
+    if (path === '/rest/v1/mentor_directory') {
+      if (!me) return json(401, { message: 'permission denied for view mentor_directory' });
+      if (!programmeOpen()) return rows([]);
+      return rows(MENTORS.filter((m) => m.status === 'approved').map((m) => ({ id: m.id, display_name: nameOf(m.user_id), topics: m.topics, languages: m.languages, statement: m.statement,
+        open_slots: m.capacity - REQUESTS.filter((r) => r.mentor_id === m.id && r.status === 'accepted').length, alumni_edition: null })));
+    }
+    if (path === '/rest/v1/mentorship_requests') {
+      if (!me) return json(401, { message: 'JWT required' });
+      if (method === 'POST') { if (!programmeOpen()) return closedErr(); const b2 = body();
+        if (REQUESTS.some((r) => r.mentor_id === b2.mentor_id && r.mentee_id === me[1].id && ['pending', 'accepted'].includes(r.status))) return json(409, { code: '23505', message: 'duplicate key value violates unique constraint' });
+        REQUESTS.push({ id: 'mr' + (REQUESTS.length + 1), mentee_id: me[1].id, status: 'pending', created_at: TODAY, decided_at: null, closed_at: null, ...b2 }); log.push('INSERT mentorship_requests ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'PATCH') { const b2 = body(); filt(REQUESTS, url).forEach((r) => Object.assign(r, b2)); log.push('PATCH mentorship_requests ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
+    }
+    if (path === '/rest/v1/mentorship_overview') {
+      if (!me) return json(401, { message: 'JWT required' });
+      const mentorUser = (r) => MENTORS.find((m) => m.id === r.mentor_id)?.user_id;
+      return rows(REQUESTS.filter((r) => r.mentee_id === me[1].id || mentorUser(r) === me[1].id || isAdmin).map((r) => ({ id: r.id, mentor_id: r.mentor_id, status: r.status, message: r.message, created_at: r.created_at, decided_at: r.decided_at, closed_at: r.closed_at,
+        my_role: r.mentee_id === me[1].id ? 'mentee' : mentorUser(r) === me[1].id ? 'mentor' : 'admin', mentor_name: nameOf(mentorUser(r)), mentee_name: nameOf(r.mentee_id) })));
+    }
+    if (path === '/rest/v1/safeguarding_reports') {
+      if (!me) return json(401, { message: 'JWT required' });
+      if (method === 'POST') { const b2 = body(); SG_REPORTS.push({ id: 'sg' + (SG_REPORTS.length + 1), reporter_id: me[1].id, created_at: TODAY, resolved_at: null, resolution_note: null, ...b2 }); log.push('INSERT safeguarding_reports ' + JSON.stringify(b2)); return route.fulfill({ status: 201 }); }
+      if (method === 'GET') return rows(SG_REPORTS.filter((r) => isAdmin || r.reporter_id === me[1].id));
+      if (method === 'PATCH') { if (!isAdmin) return denied(); const b2 = body(); filt(SG_REPORTS, url).forEach((r) => Object.assign(r, b2)); log.push('PATCH safeguarding_reports ' + JSON.stringify(b2)); return route.fulfill({ status: 204 }); }
     }
     if (path === '/rest/v1/opportunities') {
       const vis = isStaff ? OPPS : OPPS.filter((o) => o.status === 'published');
@@ -1128,6 +1204,127 @@ async function mock(page, log) {
   ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), 'editor signed out (lot 7)');
   await page.goto(U + '/fr/admin/resultats');
   ok(await wait(page.getByRole('heading', { name: 'Connexion requise' })) && !(await page.getByRole('button', { name: 'Nouvel indicateur' }).count()), 'results CMS requires sign-in');
+
+  // ── Lot 8: alumni and mentoring (closed, then opened by an administrator)
+  const signInAs = async (email, pw, next) => {
+    await page.goto(U + '/fr/connexion?next=' + next);
+    await page.getByLabel('Adresse e-mail').fill(email);
+    await page.getByLabel('Mot de passe').fill(pw);
+    await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+    await page.waitForURL('**' + next);
+  };
+  const signOut = async (label) => {
+    await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+    ok(await page.getByRole('link', { name: 'Mon espace' }).first().waitFor({ state: 'detached', timeout: 6000 }).then(() => true, () => false), label + ' signed out (lot 8)');
+  };
+  await page.goto(U + '/fr/connect#anciens-mentorat');
+  const am = page.locator('#anciens-mentorat');
+  ok(await wait(am.getByRole('heading', { name: 'Anciens et mentorat' })) && await am.locator('[data-alumni-rules] li').count() === 7, 'alumni: section and its seven rules');
+  ok(await wait(am.getByText('Ouverture après validation des politiques')) && await am.locator('[data-policy]').count() === 2 && await am.getByText('En attente de validation par ISEC CHAD.').count() === 2, 'alumni: closed, both policies awaiting validation');
+  ok(!(await am.locator('[data-alumni-list], [data-mentor-list]').count()), 'alumni: no list while closed');
+  ok(!log.some((l) => l.includes('/rest/v1/alumni_directory')), 'alumni: directories not even requested while closed and signed out');
+  await axeOk('alumni section (closed)');
+  await signInAs('learner@agac.test', 'correct-horse-3', '/fr/espace');
+  ok(await wait(page.locator('[data-my-alumni]').getByText(/ouvrira lorsque ISEC CHAD aura validé/)), 'workspace: alumni closed message, no form');
+  ok(!(await page.getByRole('button', { name: 'Envoyer ma demande' }).count()), 'workspace: no alumni request form while closed');
+  await page.goto(U + '/fr/admin/anciens');
+  ok(await wait(page.getByRole('heading', { name: 'Accès refusé' })), 'alumni admin refused to a learner');
+  await signOut('learner');
+  await signInAs('editor@agac.test', 'correct-horse-2', '/fr/espace');
+  await page.goto(U + '/fr/admin/anciens');
+  ok(await wait(page.getByRole('heading', { name: 'Accès refusé' })), 'alumni admin refused to an editor');
+  ok(!(await page.getByRole('link', { name: /Anciens et mentorat \(administration\)/ }).count()), 'editor has no alumni admin shortcut');
+  await signOut('editor');
+
+  await signInAs('admin@agac.test', 'correct-horse-1', '/fr/admin/anciens');
+  ok(await wait(page.getByText('Réseau fermé')), 'admin: network shown as closed');
+  await axeOk('alumni admin');
+  const pf = page.locator('form[aria-labelledby="pf-title"]');
+  await pf.getByLabel('Version').fill('1.0');
+  await pf.getByLabel('Titre du document').fill('Politique de consentement du réseau AGAC');
+  await pf.getByLabel(/Lien public du document/).fill('http://isec-chad.test/consentement.pdf');
+  await pf.getByLabel(/Validé par/).fill("Conseil d'administration");
+  await pf.getByLabel('Date de validation').fill('2026-11-20');
+  await pf.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText(/doit commencer par https/)), 'admin: policy link must be https');
+  await pf.getByLabel(/Lien public du document/).fill('https://isec-chad.test/consentement.pdf');
+  await pf.getByLabel(/Validé par/).fill('direction@isec-chad.test');
+  await pf.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText(/pas une adresse e-mail/)), 'admin: validating body is not an email address');
+  await pf.getByLabel(/Validé par/).fill("Conseil d'administration");
+  await pf.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText('Politique enregistrée.')) && log.some((l) => l.startsWith('INSERT programme_policies') && l.includes('"kind":"alumni_consent"') && l.includes('"validated_on":"2026-11-20"')), 'admin: consent policy recorded');
+  ok(await wait(page.getByText('Réseau fermé')), 'admin: one policy does not open the network');
+  await pf.locator('select').first().selectOption('child_protection');
+  await pf.getByLabel('Version').fill('1.0');
+  await pf.getByLabel('Titre du document').fill("Politique de protection de l'enfance");
+  await pf.getByLabel(/Lien public du document/).fill('https://isec-chad.test/protection.pdf');
+  await pf.getByLabel(/Validé par/).fill("Conseil d'administration");
+  await pf.getByLabel('Date de validation').fill('2026-11-20');
+  await pf.getByRole('button', { name: 'Enregistrer' }).click();
+  ok(await wait(page.getByText('Réseau ouvert')) && await page.locator('tr[data-policy-row]').count() === 2, 'admin: both policies open the network');
+  await pf.locator('select').first().selectOption('alumni_consent');
+  ok(await wait(pf.getByText(/retirez-la avant d'enregistrer/)), 'admin: a second open version of a policy is blocked');
+  await signOut('admin');
+
+  await signInAs('learner@agac.test', 'correct-horse-3', '/fr/espace');
+  const my = page.locator('[data-my-alumni]');
+  ok(await wait(my.getByRole('heading', { name: 'Rejoindre le réseau des anciens' })), 'workspace: alumni request form once open');
+  await my.getByRole('button', { name: 'Envoyer ma demande' }).click();
+  ok(await wait(my.getByText('Confirmez que vous avez 18 ans ou plus.')), 'workspace: adult attestation required');
+  await my.getByLabel("J'ai 18 ans ou plus.").first().check();
+  await my.getByLabel(/J'accepte d'apparaître dans la liste des anciens/).check();
+  ok((await my.getByRole('link', { name: /politique de consentement \(version 1.0\)/ }).getAttribute('href')) === 'https://isec-chad.test/consentement.pdf', 'workspace: consent links to the policy in force');
+  await axeOk('workspace alumni form');
+  await my.getByRole('button', { name: 'Envoyer ma demande' }).click();
+  ok(await wait(my.locator('[data-alumni-status="requested"]')) && log.some((l) => l.startsWith('INSERT alumni_members') && l.includes('"adult_attested":true') && l.includes('"consent_listing":true') && !l.includes('"status"')), 'workspace: alumni request sent without a self-declared status');
+  ok(await wait(my.getByText('Vous avez accepté d\'apparaître dans la liste des anciens.')), 'workspace: consent recorded against the policy in force');
+  await my.getByRole('button', { name: 'Préparer mon offre' }).click();
+  await my.getByRole('button', { name: 'Gouvernance' }).first().click().catch(() => {});
+  await my.getByLabel(/Présentation \(20 à 600/).fill('Écrivez-moi à moi@example.org pour un accompagnement.');
+  await my.getByRole('button', { name: 'Envoyer mon offre' }).click();
+  ok(await wait(my.getByText(/Choisissez au moins une langue|N'indiquez ni adresse/)), 'workspace: mentor offer checked before sending');
+  await page.goto(U + '/fr/connect#anciens-mentorat');
+  ok(await wait(am.locator('[data-alumni-list]').getByText(/Aucun ancien ou ancienne/)), 'connect: unconfirmed alumnus not listed');
+  const mc = am.locator('li[data-mentor="mp1"]');
+  ok(await wait(mc.getByText('Mentor Fixture', { exact: true }).first()) && await wait(mc.getByText('2 place(s) libre(s)')), 'connect: approved mentor listed with open places');
+  ok(!(await am.getByText(/@/).count()), 'connect: no email address shown');
+  await mc.getByRole('button', { name: /Demander un mentorat/ }).click();
+  await mc.getByLabel(/Votre message/).fill('Pouvez-vous me rappeler au +235 66 12 34 56 svp ?');
+  await mc.getByLabel("J'ai 18 ans ou plus.").check();
+  await mc.getByRole('button', { name: 'Envoyer la demande' }).click();
+  ok(await wait(mc.getByText(/N'indiquez ni adresse e-mail ni numéro/)), 'connect: no phone number in a mentoring request');
+  await mc.getByLabel(/Votre message/).fill('Je prépare un projet de reboisement communautaire et cherche un accompagnement.');
+  await axeOk('mentoring request form');
+  await mc.getByRole('button', { name: 'Envoyer la demande' }).click();
+  ok(await wait(mc.getByText(/Demande envoyée/)) && log.some((l) => l.startsWith('INSERT mentorship_requests') && l.includes('"mentor_id":"mp1"') && l.includes('"mentee_adult_attested":true')), 'connect: mentoring request sent');
+  await page.goto(U + '/fr/espace');
+  const ms = page.locator('[data-mentorships]');
+  ok(await wait(ms.getByText('À Mentor Fixture')) && await wait(ms.getByText('En attente de réponse')), 'workspace: own request listed with its status');
+  await ms.getByRole('button', { name: 'Retirer ma demande' }).click();
+  ok(await wait(ms.getByText('Demande retirée.')) && log.some((l) => l.startsWith('PATCH mentorship_requests') && l.includes('"status":"withdrawn"')), 'workspace: mentee withdraws a request');
+  await my.getByRole('button', { name: 'Faire un signalement' }).click();
+  await my.getByLabel("Ce qui s'est passé").fill('Un message reçu en dehors de la plateforme me met mal à l\'aise.');
+  await my.getByRole('button', { name: 'Envoyer le signalement' }).click();
+  ok(await wait(my.getByText(/Signalement transmis aux administrateurs/)) && log.some((l) => l.startsWith('INSERT safeguarding_reports')), 'workspace: safeguarding report sent');
+  await signOut('learner');
+
+  await signInAs('admin@agac.test', 'correct-horse-1', '/fr/admin/anciens');
+  const arow = page.locator('tr[data-alumni-row="requested"]');
+  ok(await wait(arow.getByRole('rowheader', { name: /Léa Learner/ })), 'admin: alumni request listed with the member name');
+  await arow.getByRole('button', { name: /^Confirmer/ }).click();
+  ok(await wait(page.locator('tr[data-alumni-row="confirmed"]')) && log.some((l) => l.startsWith('PATCH alumni_members') && l.includes('"status":"confirmed"')), 'admin: confirms an alumni participation');
+  const rep = page.locator('li[data-report="open"]');
+  ok(await wait(rep.getByText(/mal à l'aise/)), 'admin: safeguarding report visible to administrators');
+  await rep.getByLabel(/Note de suivi/).fill('Échange avec la personne le jour même.');
+  await rep.getByRole('button', { name: 'Marquer comme traité' }).click();
+  ok(await wait(page.locator('li[data-report="resolved"]')), 'admin: report marked as handled');
+  await page.goto(U + '/fr/connect#anciens-mentorat');
+  ok(await wait(am.locator('[data-alumni-list]').getByText('Léa Learner')), 'connect: confirmed and consenting alumnus listed for members');
+  await signOut('admin');
+  await page.goto(U + '/fr/connect#anciens-mentorat');
+  ok(await wait(am.getByRole('link', { name: 'Se connecter' })) && !(await am.locator('[data-alumni-list]').count()), 'connect: lists hidden from visitors once open');
+  ok(await wait(am.locator('[data-policy="child_protection"]').getByRole('link', { name: /Lire le document/ })), 'connect: policies in force linked publicly');
 
   // ── Phase 7: sign-in never redirects off-site (backslash / protocol-relative tricks)
   for (const evil of ['/\\evil.example', '//evil.example', 'https://evil.example', '/fr/../../evil']) {

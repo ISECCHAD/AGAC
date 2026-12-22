@@ -437,13 +437,13 @@ const definers = (await db.query(`select p.proname, p.proconfig from pg_proc p j
 const unpinned = definers.filter((f) => !(f.proconfig ?? []).some((c) => c.startsWith("search_path="))).map((f) => f.proname);
 ok(definers.length > 0 && unpinned.length === 0, `every SECURITY DEFINER function pins search_path (${definers.length} checked)` + (unpinned.length ? ": " + unpinned.join(", ") : ""));
 // Views run with their owner's rights unless security_invoker is set: each such view must be one we reviewed.
-const REVIEWED_OWNER_VIEWS = ["community_feed", "community_overview", "directory"];
+const REVIEWED_OWNER_VIEWS = ["alumni_directory", "community_feed", "community_overview", "directory", "mentor_directory", "mentorship_overview", "programme_status"];
 const ownerViews = (await db.query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'v' and not coalesce((select bool_or(o = 'security_invoker=true' or o = 'security_invoker=on') from unnest(c.reloptions) o), false) order by 1`)).rows.map((r) => r.relname);
 ok(JSON.stringify(ownerViews) === JSON.stringify(REVIEWED_OWNER_VIEWS), "owner-privileged views are exactly the reviewed set: " + ownerViews.join(", "));
 const anonExec = (await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute') order by 1`)).rows.map((r) => r.proname);
-const ANON_OK = ["audit_row", "can_moderate", "guard_post_update", "has_role", "is_member", "is_staff", "handle_new_user", "quiz_is_public", "verify_certificate"];
+const ANON_OK = ["alumni_programme_open", "audit_row", "can_moderate", "guard_post_update", "has_role", "is_member", "is_staff", "handle_new_user", "policy_in_force", "quiz_is_public", "verify_certificate"];
 const unexpected = anonExec.filter((f) => !ANON_OK.includes(f));
 ok(unexpected.length === 0, "anon can execute no privileged function beyond read-only helpers and triggers" + (unexpected.length ? ": " + unexpected.join(", ") : ""));
 const auditAnon = await anon(`select count(*)::int n from audit_logs`);
@@ -574,6 +574,125 @@ ok((auditAnon.error || auditAnon.rows[0].n === 0) && auditLearner.rows?.[0]?.n =
   ok((await one(`select count(*)::int n from results_indicators where id = '${D}'`)).n === 1, "0014: editors cannot delete indicators");
   ok(!(await AD(`delete from results_indicators where id = '${D}'`)).error && (await one(`select count(*)::int n from results_indicators where id = '${D}'`)).n === 0, "0014: admin deletes an indicator");
   ok((await one(`select count(*)::int n from audit_logs where table_name = 'results_indicators'`)).n > 0, "0014: indicator changes are audited");
+}
+
+// ================= Alumni and mentoring (0015) =================
+{
+  const A = await mk("m15-admin@example.org"), E = await mk("m15-editor@example.org");
+  const M = await mk("m15-mentor@example.org", { display_name: "Mentor Test" }), N = await mk("m15-mentee@example.org", { display_name: "Mentee Test" });
+  const P = await mk("m15-mentee2@example.org"), X = await mk("m15-outsider@example.org"), Q = await mk("m15-applicant@example.org");
+  await db.query(`insert into public.user_roles (user_id, role) values ($1, 'admin'), ($2, 'editor')`, [A, E]);
+  const AD = (sql, p) => as("authenticated", A, sql, p), ED = (sql, p) => as("authenticated", E, sql, p);
+  const U = (uid) => (sql, p) => as("authenticated", uid, sql, p);
+  const closed = /programme is not open/;
+  const join = (uid, extra = "") => U(uid)(`insert into alumni_members (edition_id, adult_attested${extra ? ", " + extra.split("=")[0] : ""}) values ('2025', true${extra ? ", " + extra.split("=")[1] : ""}) returning id, status`);
+  const offer = (uid, statement = "Accompagner de jeunes porteurs de projets climat.") => U(uid)(`insert into mentor_profiles (topics, languages, statement, adult_attested) values ('{climate}', '{fr}', $1, true) returning id, status`, [statement]);
+
+  // Closed until both policies are validated.
+  ok((await anon(`select open from programme_status`)).rows?.[0]?.open === false, "0015: visitors can see that the programme is closed");
+  ok(closed.test((await join(N)).error ?? ""), "0015: nobody can join the alumni network before the policies are validated");
+  ok(closed.test((await offer(M)).error ?? ""), "0015: nobody can offer mentoring before the policies are validated");
+  ok((await U(X)(`select * from alumni_directory`)).rows?.length === 0, "0015: the alumni directory is empty while closed");
+
+  // Recording policies.
+  const pol = (kind, version, extra = {}) => AD(`insert into programme_policies (kind, version, title, document_url, validated_by, validated_on) values ($1, $2, $3, $4, $5, $6) returning id`,
+    [kind, version, extra.title ?? "Politique", extra.url ?? "https://isec-chad.org/politique.pdf", extra.by ?? "Conseil d'administration d'ISEC CHAD", extra.on ?? "2026-01-15"]);
+  ok(!!(await ED(`insert into programme_policies (kind, version, title, document_url, validated_by, validated_on) values ('alumni_consent', 'x', 'Politique', 'https://a.org/p', 'Bureau', '2026-01-01')`)).error, "0015: editors cannot record a policy");
+  ok(/cannot be in the future/.test((await pol("alumni_consent", "1.0", { on: "2999-01-01" })).error ?? ""), "0015: a policy cannot be recorded before its validation date");
+  ok(!!(await pol("alumni_consent", "1.0", { url: "http://isec-chad.org/p.pdf" })).error, "0015: the policy document must be https");
+  ok(!!(await pol("alumni_consent", "1.0", { by: "direction@isec-chad.org" })).error, "0015: the validating body is not an email address");
+  const C1 = (await pol("alumni_consent", "1.0")).rows?.[0]?.id;
+  ok(!!C1 && (await anon(`select open, consent_policy_in_force from programme_status`)).rows?.[0]?.open === false, "0015: one policy is not enough to open the programme");
+  ok(!!(await pol("alumni_consent", "1.1")).error, "0015: only one open version of a policy at a time");
+  ok(/never rewritten/.test((await AD(`update programme_policies set title = 'Autre' where id = '${C1}'`)).error ?? ""), "0015: a validated policy is never rewritten");
+  const K1 = (await pol("child_protection", "1.0", { title: "Politique de protection de l'enfance" })).rows?.[0]?.id;
+  ok(!!K1 && (await anon(`select open from programme_status`)).rows?.[0]?.open === true, "0015: both validated policies open the programme");
+  ok((await anon(`select id from programme_policies`)).rows?.length === 2, "0015: visitors can read the policies in force");
+
+  // Joining the alumni network.
+  ok(!!(await U(N)(`insert into alumni_members (edition_id, adult_attested) values ('2025', false)`)).error, "0015: adults only: the age attestation is required");
+  const self = await U(N)(`insert into alumni_members (edition_id, adult_attested, status) values ('2025', true, 'confirmed') returning status`);
+  ok(self.rows?.[0]?.status === "requested", "0015: alumni status cannot be self-declared");
+  ok(/Only administrators confirm/.test((await U(N)(`update alumni_members set status = 'confirmed' where user_id = '${N}'`)).error ?? ""), "0015: a member cannot confirm their own alumni status");
+  ok((await ED(`select * from alumni_members`)).rows?.length === 0, "0015: editors cannot read alumni personal data");
+  ok((await U(X)(`select * from alumni_members`)).rows?.length === 0, "0015: members cannot read others' alumni records");
+  ok(!(await AD(`update alumni_members set status = 'confirmed' where user_id = '${N}'`)).error, "0015: an administrator confirms alumni status");
+  ok((await one(`select decided_by from alumni_members where user_id = '${N}'`)).decided_by === A, "0015: the confirming administrator is recorded");
+  ok(/Only the member/.test((await AD(`update alumni_members set consent_listing = true where user_id = '${N}'`)).error ?? ""), "0015: an administrator cannot consent on a member's behalf");
+  ok((await U(X)(`select * from alumni_directory`)).rows?.length === 0, "0015: a confirmed alumnus without consent is not listed");
+  await U(N)(`update alumni_members set consent_listing = true, consent_policy_id = null where user_id = '${N}'`);
+  ok((await one(`select consent_policy_id from alumni_members where user_id = '${N}'`)).consent_policy_id === C1, "0015: consent is recorded against the policy in force");
+  const listed = (await U(X)(`select * from alumni_directory`)).rows;
+  ok(listed?.length === 1 && listed[0].display_name === "Mentee Test" && !("user_id" in listed[0]) && !("email" in listed[0]), "0015: members see a consenting alumnus, without user id or email");
+  ok(!!(await anon(`select * from alumni_directory`)).error, "0015: visitors cannot read the alumni directory");
+
+  // A new version of the consent policy: earlier consent lapses.
+  ok(!(await AD(`update programme_policies set retired_on = '2026-02-01' where id = '${C1}'`)).error, "0015: an administrator retires a policy version");
+  const C2 = (await pol("alumni_consent", "2.0", { on: "2026-02-01" })).rows?.[0]?.id;
+  ok(!!C2 && (await U(X)(`select * from alumni_directory`)).rows?.length === 0, "0015: consent to a retired policy lapses");
+  await U(N)(`update alumni_members set consent_listing = false where user_id = '${N}'`);
+  await U(N)(`update alumni_members set consent_listing = true where user_id = '${N}'`);
+  ok((await U(X)(`select * from alumni_directory`)).rows?.length === 1, "0015: renewed consent lists the alumnus again");
+
+  // Mentors.
+  const qo = await offer(Q);
+  ok(qo.rows?.[0]?.status === "pending", "0015: a mentoring offer starts pending");
+  ok(/confirmed alumnus or hold the expert/.test((await AD(`update mentor_profiles set status = 'approved' where user_id = '${Q}'`)).error ?? ""), "0015: a mentor must be a confirmed alumnus, an expert or a trainer");
+  ok(!!(await offer(M, "Écrivez-moi à mentor@example.org pour commencer.")).error, "0015: no email address in a mentoring offer");
+  await join(M); await AD(`update alumni_members set status = 'confirmed' where user_id = '${M}'`);
+  const MO = (await offer(M)).rows?.[0]?.id;
+  ok(/Only administrators approve/.test((await U(M)(`update mentor_profiles set status = 'approved' where id = '${MO}'`)).error ?? ""), "0015: a mentor cannot approve themselves");
+  ok((await U(X)(`select * from mentor_directory`)).rows?.length === 0, "0015: a pending mentor is not listed");
+  ok(!(await AD(`update mentor_profiles set status = 'approved' where id = '${MO}'`)).error, "0015: an administrator approves a confirmed alumnus as mentor");
+  const md = (await U(X)(`select * from mentor_directory`)).rows;
+  ok(md?.length === 1 && md[0].open_slots === 1 && md[0].alumni_edition === "2025", "0015: members see the approved mentor with open places");
+  await U(M)(`update mentor_profiles set statement = 'Accompagner des projets climat et de gouvernance.' where id = '${MO}'`);
+  ok((await one(`select status from mentor_profiles where id = '${MO}'`)).status === "pending", "0015: editing an approved offer sends it back for review");
+  await AD(`update mentor_profiles set status = 'approved' where id = '${MO}'`);
+
+  // Mentorship requests.
+  const ask = (uid, msg = "Je souhaite être accompagné sur mon projet de reboisement.", adult = true) =>
+    U(uid)(`insert into mentorship_requests (mentor_id, message, mentee_adult_attested) values ($1, $2, $3) returning id, status`, [MO, msg, adult]);
+  ok(!!(await ask(N, "Appelez-moi au +235 66 12 34 56 pour en parler.")).error, "0015: no phone number in a mentorship request");
+  ok(!!(await ask(N, undefined, false)).error, "0015: the mentee attests being an adult");
+  ok(/from yourself/.test((await ask(M)).error ?? ""), "0015: a mentor cannot request themselves");
+  const R1 = (await ask(N)).rows?.[0]?.id;
+  ok(!!R1, "0015: a member requests mentoring");
+  ok(!!(await ask(N)).error, "0015: one open request per mentor and mentee");
+  ok((await U(X)(`select * from mentorship_requests`)).rows?.length === 0, "0015: others cannot read a mentorship request");
+  ok((await ED(`select * from mentorship_overview`)).rows?.length === 0, "0015: editors cannot read mentorships");
+  const ov = (await U(M)(`select * from mentorship_overview`)).rows?.[0];
+  ok(ov?.my_role === "mentor" && ov.mentee_name === "Mentee Test", "0015: the mentor sees the request with the mentee's display name");
+  ok(!!(await U(N)(`update mentorship_requests set status = 'accepted' where id = '${R1}'`)).error, "0015: a mentee cannot accept their own request");
+  ok(!!(await U(M)(`update mentorship_requests set message = 'changé changé changé changé' where id = '${R1}'`)).error, "0015: a request message is never rewritten");
+  ok(!(await U(M)(`update mentorship_requests set status = 'accepted' where id = '${R1}'`)).error, "0015: the mentor accepts a request");
+  const R2 = (await ask(P)).rows?.[0]?.id;
+  ok(/No mentoring place/.test((await U(M)(`update mentorship_requests set status = 'accepted' where id = '${R2}'`)).error ?? ""), "0015: a mentor cannot accept beyond their capacity");
+  ok((await U(X)(`select open_slots from mentor_directory`)).rows?.[0]?.open_slots === 0, "0015: the directory shows no place left");
+  ok(!(await U(P)(`update mentorship_requests set status = 'withdrawn' where id = '${R2}'`)).error, "0015: a mentee withdraws a pending request");
+
+  // Safeguarding reports.
+  const rep = (uid, req, reason = "Comportement inapproprié pendant l'échange.") => U(uid)(`insert into safeguarding_reports (request_id, reason) values ($1, $2) returning id`, [req, reason]);
+  ok(!!(await rep(X, R1)).error, "0015: only a party can report on a mentorship");
+  const S1 = (await rep(N, R1)).rows?.[0]?.id;
+  ok(!!S1, "0015: a party files a safeguarding report");
+  ok(!!(await rep(X, null)).rows?.[0]?.id, "0015: any member can file a general safeguarding report");
+  ok((await U(M)(`select * from safeguarding_reports`)).rows?.length === 0, "0015: the other party cannot read the report");
+  ok((await ED(`select * from safeguarding_reports`)).rows?.length === 0, "0015: editors cannot read safeguarding reports");
+  ok((await U(N)(`update safeguarding_reports set resolved_at = now() where id = '${S1}' returning id`)).rows?.length === 0, "0015: a reporter cannot resolve their report");
+  ok(!(await AD(`update safeguarding_reports set resolved_at = now(), resolution_note = 'Traité' where id = '${S1}'`)).error && (await one(`select resolved_by from safeguarding_reports where id = '${S1}'`)).resolved_by === A, "0015: an administrator resolves a report");
+  ok(!(await AD(`update mentorship_requests set status = 'closed' where id = '${R1}'`)).error, "0015: an administrator can close a mentorship");
+
+  // Closing the programme again hides everything.
+  await AD(`update programme_policies set retired_on = current_date where id = '${K1}'`);
+  ok((await U(X)(`select * from mentor_directory`)).rows?.length === 0 && (await U(X)(`select * from alumni_directory`)).rows?.length === 0, "0015: retiring the child-protection policy closes the directories");
+  ok(closed.test((await ask(P)).error ?? ""), "0015: no request while the programme is closed");
+
+  // Erasure and audit.
+  await db.query(`delete from auth.users where id = $1`, [P]);
+  ok((await one(`select count(*)::int n from mentorship_requests where mentee_id = '${P}'`)).n === 0, "0015: a member's requests are erased with the account");
+  ok((await one(`select count(*)::int n from audit_logs where table_name in ('alumni_members', 'mentor_profiles', 'mentorship_requests', 'programme_policies')`)).n > 0, "0015: changes are audited");
+  ok((await ED(`select * from audit_logs where table_name = 'alumni_members'`)).rows?.length === 0, "0015: editors cannot read the alumni audit trail");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
